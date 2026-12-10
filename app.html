@@ -328,7 +328,8 @@
           <button class="switch ${S.pausa ? 'on' : ''}" data-act="pausa" role="switch" aria-checked="${S.pausa}" aria-label="Pausar las llamadas"><span></span></button></div>
         <label class="group"><span class="label">Hora de la llamada</span><input class="time" type="time" data-bind="hora" value="${esc(S.mayor.hora)}"></label>
         <div class="group"><span class="label">Idioma</span><div class="chips">${langChips}</div></div>
-        <div class="group"><span class="label">Voz</span><div class="voices" role="radiogroup" aria-label="Voz">${list}</div></div>
+        <div class="group"><span class="label">Voz</span><div class="voices" role="radiogroup" aria-label="Voz">${list}</div>
+          <p class="note"${Yaya.notaVoces(S.idioma, S.voz).aviso ? ' style="color:var(--amber-ink)"' : ''}>${esc(Yaya.notaVoces(S.idioma, S.voz).texto)}</p></div>
         <div class="group" style="align-items:flex-start">
           <a class="link" href="alta.html" data-act="redo">Rehacer el alta</a>
           <button class="link" data-act="wipe">Borrar los datos de este prototipo</button>

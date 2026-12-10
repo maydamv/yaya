@@ -47,10 +47,10 @@
   };
 
   const PERSONAS = [
-    { id: 'elena', nombre: 'Elena', desc: 'Cálida y pausada', g: 'f', rate: 0.9, pitch: 1 },
-    { id: 'marta', nombre: 'Marta', desc: 'Alegre y cercana', g: 'f', rate: 1.05, pitch: 1.15 },
-    { id: 'antonio', nombre: 'Antonio', desc: 'Tranquilo y grave', g: 'm', rate: 0.92, pitch: 0.8 },
-    { id: 'rosa', nombre: 'Rosa', desc: 'Dulce y paciente', g: 'f', rate: 0.85, pitch: 1.08 }
+    { id: 'elena', nombre: 'Elena', desc: 'Cálida y pausada', g: 'f', rate: 0.95, pitch: 1 },
+    { id: 'marta', nombre: 'Marta', desc: 'Alegre y cercana', g: 'f', rate: 1.02, pitch: 1.04 },
+    { id: 'antonio', nombre: 'Antonio', desc: 'Tranquilo y grave', g: 'm', rate: 0.93, pitch: 0.97 },
+    { id: 'rosa', nombre: 'Rosa', desc: 'Dulce y paciente', g: 'f', rate: 0.9, pitch: 0.98 }
   ];
 
   const SAMPLE = {
@@ -148,30 +148,142 @@
     }
   }
 
-  /* Voces: usamos las del navegador. En el producto real serían voces propias. */
+  /* Voces. Si el servidor tiene voces neuronales (Azure), suenan esas: son las que más se parecen
+     a una persona. Si no, las del navegador: la mejor de cada idioma y siempre del género de la voz. */
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-  const NOVELTY = /(grandma|grandpa|eddy|flo\b|reed|rocko|sandy|shelley|bad news|bells|boing|bubbles|cellos|wobble|zarvox|trinoids|whisper|albert|jester|organ|superstar|good news|bahh|junior|ralph|kathy|fred)/i;
-  const MALE = /(jorge|diego|juan|carlos|pablo|enrique|[aá]lvaro|miguel|jordi|david|daniel|tom\b|alex|rishi|aaron|arthur|oliver|ra[uú]l|andr[eé]s|george|james|ryan|guy|male|hombre)/i;
   const norm = (l) => l.toLowerCase().replace('_', '-');
+  const JUGUETE = /(bad news|bells|boing|bubbles|cellos|wobble|zarvox|trinoids|whisper|albert|jester|organ|superstar|good news|bahh|junior|ralph|fred|kathy)/i;
+  const BASICA = /^(eddy|flo|reed|rocko|sandy|shelley|grandma|grandpa)\b/i;
+  const NATURAL = /(natural|online|neural|premium|enhanced|mejorad|siri)/i;
+  const HOMBRE = /\b(jorge|diego|juan|carlos|pablo|enrique|[aá]lvaro|miguel|jordi|enric|roi|ander|david|daniel|tom|alex|rishi|aaron|arthur|oliver|ra[uú]l|andr[eé]s|george|james|ryan|guy|thomas|eddy|reed|rocko|grandpa|dar[ií]o|el[ií]as|sa[uú]l|teo|nil|arnau|trist[aá]n|male|hombre)\b/i;
+  const MUJER = /\b(m[oó]nica|paulina|marisol|helena|laura|elvira|ximena|abril|estrella|irene|triana|vera|l[ií]a|laia|montse|joana|alba|sabela|ainhoa|sonia|libby|hollie|kate|serena|stephanie|martha|samantha|karen|moira|tessa|flo|sandy|shelley|grandma|female|mujer|google español|isabela|arabella|isidora)\b/i;
+  const genero = (v) => (MUJER.test(v.name) ? 'f' : HOMBRE.test(v.name) ? 'm' : null);
+  const idiomaDe = (v) => norm(v.lang).split('-')[0];
+  const nota = (v, lang) => (NATURAL.test(v.name) ? 4 : 0) - (BASICA.test(v.name) ? 3 : 0) + (norm(v.lang) === LANGS[lang].code.toLowerCase() ? 2 : 0);
 
   function langVoices(lang) {
     if (!synth) return [];
-    const pref = LANGS[lang].code.toLowerCase();
     return synth.getVoices()
-      .filter((v) => norm(v.lang).startsWith(lang) && !NOVELTY.test(v.name))
-      .sort((a, b) => (norm(b.lang) === pref) - (norm(a.lang) === pref));
+      .filter((v) => idiomaDe(v) === lang && !JUGUETE.test(v.name))
+      .sort((a, b) => nota(b, lang) - nota(a, lang));
   }
 
-  function voiceFor(pid, lang, offset) {
-    let list = langVoices(lang);
-    if (!list.length) list = langVoices('es');
-    if (!list.length && synth) list = synth.getVoices();
-    if (!list.length) return null;
+  /* Qué voz del navegador suena para cada persona, y si es del género y el idioma que toca. */
+  function elegir(pid, lang, offset) {
     const p = persona(pid);
-    const same = list.filter((v) => (p.g === 'm' ? MALE.test(v.name) : !MALE.test(v.name)));
-    const pool = same.length ? same : list;
+    let l = lang;
+    let list = langVoices(l);
+    if (!list.length) { l = 'es'; list = langVoices('es'); }
+    if (!list.length) return null;
+    /* Antes otro idioma que otro género: si no hay voz de hombre en catalán, lee una voz de hombre española. */
+    if (l !== 'es' && !list.some((v) => genero(v) === p.g) && langVoices('es').some((v) => genero(v) === p.g)) {
+      l = 'es'; list = langVoices('es');
+    }
+    const mismas = list.filter((v) => genero(v) === p.g);
+    const buenas = mismas.filter((v) => !BASICA.test(v.name));
+    const dudosas = list.filter((v) => genero(v) === null);
+    const pool = buenas.length ? buenas : mismas.length ? mismas : dudosas.length ? dudosas : list;
     const idx = PERSONAS.filter((x) => x.g === p.g).indexOf(p) + (offset || 0);
-    return pool[idx % pool.length];
+    const voice = pool[idx % pool.length];
+    return {
+      voice,
+      generoOk: genero(voice) === p.g || (genero(voice) === null && !mismas.length && !list.some((v) => genero(v) && genero(v) !== p.g)),
+      idiomaOk: l === lang,
+      natural: NATURAL.test(voice.name),
+      basica: BASICA.test(voice.name)
+    };
+  }
+  const voiceFor = (pid, lang, offset) => { const e = elegir(pid, lang, offset); return e && e.voice; };
+
+  /* Lo que se escribe no siempre se dice igual: «11:30» se dice «once y media». */
+  const NUM_ES = ['doce', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once'];
+  function horaEs(h, m) {
+    let hh = h % 12;
+    if (m === 45) hh = (hh + 1) % 12;
+    const resto = m === 0 ? '' : m === 15 ? ' y cuarto' : m === 30 ? ' y media' : m === 45 ? ' menos cuarto' : ` y ${m}`;
+    const franja = h >= 20 ? ' de la noche' : h >= 13 ? ' de la tarde' : '';
+    return { art: hh === 1 ? 'la' : 'las', txt: NUM_ES[hh] + resto + franja };
+  }
+  function hablado(text, lang) {
+    let t = String(text)
+      .replace(/\p{Extended_Pictographic}/gu, '')
+      .replace(/[«»“”"*_#·→]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (lang === 'es') {
+      t = t.replace(/\b(?:(las|la) )?([01]?\d|2[0-3]):([0-5]\d)\b/g, (all, art, h, m) => {
+        const r = horaEs(+h, +m);
+        return art ? `${r.art} ${r.txt}` : r.txt;
+      });
+    }
+    return t;
+  }
+
+  /* Voces neuronales del servidor, si las hay. */
+  const neural = { ok: false, catalogo: null, cache: new Map(), audio: null };
+  function nombreNeural(pid, lang, offset) {
+    const p = persona(pid);
+    const lista = neural.catalogo && neural.catalogo[lang] && neural.catalogo[lang][p.g];
+    if (!lista || !lista.length) return null;
+    const idx = PERSONAS.filter((x) => x.g === p.g).indexOf(p) + (offset || 0);
+    return lista[idx % lista.length].replace(/^[a-z]{2}-[A-Z]{2}-/, '').replace(/Neural$/, '');
+  }
+  if (typeof fetch === 'function' && /^https?:$/.test(location.protocol)) {
+    fetch('api/voz').then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (j && j.neural) { neural.ok = true; neural.catalogo = j.catalogo; speech.emit(); }
+    }).catch(() => {});
+  }
+  async function audioNeural(text, o, lang) {
+    const key = [o.voz, lang, o.offset || 0, text].join('|');
+    if (!neural.cache.has(key)) {
+      neural.cache.set(key, fetch('api/voz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texto: text, voz: o.voz, idioma: lang, variante: o.offset || 0 })
+      }).then((r) => {
+        if (r.status === 503) { neural.ok = false; speech.emit(); }
+        if (!r.ok) throw new Error('voz ' + r.status);
+        return r.blob();
+      })
+        .then((b) => URL.createObjectURL(b)));
+    }
+    try { return await neural.cache.get(key); } catch (e) { neural.cache.delete(key); throw e; }
+  }
+
+  let turno = 0;
+  const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function decirNavegador(text, o, lang, mio) {
+    const p = persona(o.voz);
+    const voice = voiceFor(o.voz, lang, o.offset);
+    const parts = (text.match(/[^.?!…]+[.?!…]+["»”]?|[^.?!…]+$/g) || [text]).map((s) => s.trim()).filter(Boolean);
+    return parts.reduce((prev, part) => prev.then(() => new Promise((resolve) => {
+      if (mio !== turno) { resolve(); return; }
+      const u = new SpeechSynthesisUtterance(part);
+      if (voice) u.voice = voice;
+      u.lang = voice ? voice.lang : LANGS[lang].code;
+      u.rate = o.rate || p.rate;
+      u.pitch = o.pitch || p.pitch;
+      let hecho = false;
+      const fin = () => { if (!hecho) { hecho = true; resolve(); } };
+      u.onend = fin;
+      u.onerror = fin;
+      setTimeout(fin, 2500 + part.length * 110);
+      synth.speak(u);
+    })).then(() => (mio === turno ? pausa(/\?$/.test(part) ? 380 : 260) : null)), Promise.resolve());
+  }
+
+  async function decirNeural(text, o, lang, mio) {
+    const url = await audioNeural(text, o, lang);
+    if (mio !== turno) return;
+    await new Promise((resolve) => {
+      const a = new Audio(url);
+      neural.audio = a;
+      a.onended = resolve;
+      a.onerror = resolve;
+      a.onpause = resolve;
+      a.play().catch(resolve);
+    });
   }
 
   const speech = {
@@ -180,39 +292,46 @@
     listeners: [],
     onChange(fn) { this.listeners.push(fn); },
     emit() { this.listeners.forEach((fn) => fn()); },
-    hasLang(lang) { return langVoices(lang).length > 0; },
-    ready() { return !!synth && synth.getVoices().length > 0; },
+    hasLang(lang) { return (neural.ok && !!nombreNeural('elena', lang)) || langVoices(lang).length > 0; },
+    ready() { return neural.ok || (!!synth && synth.getVoices().length > 0); },
+    get neural() { return neural.ok; },
 
-    /* Dice un texto y resuelve cuando termina o se cancela. */
-    say(text, opts) {
+    /* Qué voz suena de verdad para esa persona, para poder explicarlo en pantalla. */
+    describe(pid, lang, offset) {
+      if (neural.ok) {
+        const n = nombreNeural(pid, lang, offset);
+        if (n) return { nombre: n, fuente: 'neural', generoOk: true, idiomaOk: true, natural: true, basica: false };
+      }
+      const e = elegir(pid, lang, offset);
+      if (!e) return null;
+      return { nombre: e.voice.name.replace(/\s*\(.*\)\s*$/, ''), lang: e.voice.lang, fuente: 'navegador', generoOk: e.generoOk, idiomaOk: e.idiomaOk, natural: e.natural, basica: e.basica };
+    },
+
+    /* Dice un texto, frase a frase y con pausas, y resuelve cuando termina o se para. */
+    async say(text, opts) {
       const o = opts || {};
-      return new Promise((resolve) => {
-        if (!synth) { resolve(); return; }
-        const p = persona(o.voz);
-        const lang = o.idioma || 'es';
-        const voice = voiceFor(o.voz, lang, o.offset);
-        const parts = text.match(/[^.?!]+[.?!]+|[^.?!]+$/g) || [text];
-        let done = false;
-        const finish = () => { if (!done) { done = true; resolve(); } };
-        parts.forEach((part, i) => {
-          const u = new SpeechSynthesisUtterance(part.trim());
-          if (voice) u.voice = voice;
-          u.lang = voice ? voice.lang : LANGS[lang].code;
-          u.rate = o.rate || p.rate;
-          u.pitch = o.pitch || p.pitch;
-          if (i === parts.length - 1) u.onend = finish;
-          u.onerror = finish;
-          synth.speak(u);
-        });
-        setTimeout(finish, 45000);
-      });
+      const lang = o.idioma || 'es';
+      const t = hablado(text, lang);
+      const mio = turno;
+      if (!t) return;
+      if (neural.ok && nombreNeural(o.voz, lang, o.offset)) {
+        try { await decirNeural(t, o, lang, mio); return; } catch (e) { /* si falla, suena la del navegador */ }
+      }
+      if (!synth || mio !== turno) return;
+      await decirNavegador(t, o, lang, mio);
+    },
+
+    cortar() {
+      turno += 1;
+      if (synth) synth.cancel();
+      if (neural.audio) { neural.audio.pause(); neural.audio = null; }
     },
 
     /* Reproduce o para, según si esa misma clave ya está sonando. */
     toggle(key, text, opts) {
-      if (!synth) return;
+      if (!synth && !neural.ok) return;
       const was = this.key;
-      synth.cancel();
+      this.cortar();
       if (was === key) { this.key = null; this.emit(); return; }
       this.key = key;
       this.emit();
@@ -225,10 +344,31 @@
     },
 
     stop() {
-      if (synth) synth.cancel();
+      this.cortar();
       if (this.key !== null) { this.key = null; this.emit(); }
     }
   };
+
+  /* Una frase para debajo de la lista de voces: qué suena y qué falta. */
+  function notaVoces(lang, voz) {
+    const l = LANGS[lang].nombre;
+    if (!synth && !neural.ok) return { aviso: true, texto: 'Este navegador no puede reproducir voces. Ábrelo en Chrome, Safari o Edge para escucharlas.' };
+    if (!speech.ready()) return { aviso: false, texto: 'Toca ▶ para escuchar cada voz.' };
+    if (neural.ok && nombreNeural(voz, lang)) return { aviso: false, texto: 'Suenan con voces naturales, como en las llamadas de verdad.' };
+    if (!speech.hasLang(lang)) return { aviso: true, texto: `Tu navegador no tiene voz en ${l}, así que sonará con otra. En el producto, cada idioma tiene sus voces.` };
+    const sinHombre = !elegir('antonio', lang).generoOk;
+    const sinMujer = !elegir('elena', lang).generoOk;
+    if (sinHombre || sinMujer) {
+      return { aviso: true, texto: `Tu navegador no tiene voz de ${sinHombre ? 'hombre' : 'mujer'}, así que ${sinHombre ? 'Antonio' : 'ellas'} sonará con otra. En Microsoft Edge están todas.` };
+    }
+    const quien = elegir(voz, lang);
+    if (quien && !quien.idiomaOk) {
+      return { aviso: true, texto: `Tu navegador no tiene voz de ${persona(voz).g === 'm' ? 'hombre' : 'mujer'} en ${l}, así que ${persona(voz).nombre} lo leerá con una voz española. En Microsoft Edge están todas.` };
+    }
+    const d = speech.describe(voz, lang);
+    if (d && !d.natural) return { aviso: false, texto: `Ahora suena con ${d.nombre}, una voz de tu navegador. En Microsoft Edge las voces suenan mucho más naturales.` };
+    return { aviso: false, texto: `Ahora suena con ${d ? d.nombre : 'una voz de tu navegador'}.` };
+  }
 
   if (synth) {
     synth.getVoices();
@@ -367,7 +507,7 @@
   window.Yaya = {
     DEFAULT, PLANES, LANGS, PERSONAS, SAMPLE, ICON,
     load, save, reset, ejemplo, clone, esc, joinY, persona,
-    appLink, importFromHash, speech, greeting,
+    appLink, importFromHash, speech, greeting, notaVoces, hablado,
     perfil, guardarLlamada, fechaCorta, horaCorta, duracion, demoTurno, demoResumen
   };
 })();

@@ -5,7 +5,7 @@
   "description": "Yaya: a daily call for a parent who lives alone.",
   "scripts": {
     "dev": "node server.mjs",
-    "check": "node --check server.mjs && node --check lib/yaya-ai.mjs && node --check api/conversar.js && node --check api/resumen.js"
+    "check": "node --check server.mjs && node --check lib/yaya-ai.mjs && node --check api/conversar.js && node --check api/resumen.js && node --check api/voz.js && node --check lib/voz.mjs && node --check assets/yaya.js"
   },
   "engines": {
     "node": ">=20"

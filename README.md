@@ -66,6 +66,7 @@ sequenceDiagram
 - **Conversation** (`api/conversar.js`): Claude plays the chosen voice, in the chosen language, with what the family told us. Short spoken sentences, one question at a time. It says it is an AI, never gives medical advice and, if the parent mentions a fall or chest pain, tells them to call 112 and flags it.
 - **Summary** (`api/resumen.js`): Claude turns the transcript into a structured note (mood, food, each medication, topics, a literal quote, what to ask tomorrow, and an alert level). The schema is enforced with structured outputs.
 - **Memory**: the next call gets what to remember from the last three, so Yaya can ask *"how did Lucía's driving test go?"*.
+- **Voices** (`api/voz.js`): with an Azure AI Speech key, Yaya speaks with neural voices that sound like a person, a man's voice for Antonio and a woman's for Elena, Marta and Rosa, in all five languages. Without it, the page picks the best voice the browser has, always of the right gender, and says which one is playing. Times are read the way people say them ("a las once y media").
 - **Demo mode**: without a Claude key (for example on GitHub Pages), the call follows a short script and the summary uses simple rules. The page says which mode it is in.
 
 ## What is real and what is simulated
@@ -73,7 +74,7 @@ sequenceDiagram
 | Real | Simulated, for now |
 | --- | --- |
 | Sign-up flow with validation | Phone calls: you talk in the browser instead |
-| Voices you can hear (browser speech) and the parent's answers by microphone | Payment: read-only test card, nothing is charged |
+| Voices you can hear (neural with Azure, or the browser's) and the parent's answers by microphone | Payment: read-only test card, nothing is charged |
 | Conversation and summary written by Claude, when the server has a key | Accounts: data lives in your browser (`localStorage`) |
 | QR that opens the family app with the sign-up data | WhatsApp and push notifications |
 | Family app with every test call, its summary and transcript | The sample week in the app |
@@ -83,6 +84,8 @@ sequenceDiagram
 ```bash
 npm install
 export ANTHROPIC_API_KEY=sk-ant-...   # optional: without it, calls run in demo mode
+export AZURE_SPEECH_KEY=...            # optional: natural voices (Azure AI Speech)
+export AZURE_SPEECH_REGION=westeurope
 npm run dev
 ```
 
@@ -91,7 +94,7 @@ Open http://localhost:4173. The same server serves the pages and the `/api` func
 ## Deploy
 
 - **GitHub Pages** serves the static site (demo mode). It is what the live link above uses.
-- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `ANTHROPIC_API_KEY` as an environment variable, deploy. Calls then use Claude.
+- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `ANTHROPIC_API_KEY` (and optionally `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`) as environment variables, deploy. Calls then use Claude and natural voices. Azure's free tier covers 500,000 characters a month.
 
 ## Project structure
 
@@ -102,8 +105,9 @@ llamada.html        test call: voice in, voice out, summary
 app.html            family app: week, calls, alerts, settings
 assets/yaya.js      shared state, voices, demo script
 assets/base.css     design tokens and components
-api/                serverless functions (Vercel): conversar, resumen
+api/                serverless functions (Vercel): conversar, resumen, voz
 lib/yaya-ai.mjs     prompts, schemas and Claude calls
+lib/voz.mjs         neural voices (Azure AI Speech)
 server.mjs          local server for pages + /api
 docs/               HW2 deliverable (PDF) and Paper designs
 ```

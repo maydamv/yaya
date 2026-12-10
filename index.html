@@ -312,7 +312,7 @@
       call.dataset.who = line.who;
       bubble(line);
       if (sound && speech.supported) {
-        await speech.say(line.t, line.who === 'y' ? { voz: 'elena' } : { voz: 'rosa', rate: 0.86, pitch: 0.88, offset: 1 });
+        await speech.say(line.t, line.who === 'y' ? { voz: 'elena' } : { voz: 'marta', rate: 0.88, pitch: 0.97 });
       } else {
         await wait(700 + line.t.length * 34);
       }
@@ -350,13 +350,7 @@
         <div class="info"><div class="name">${p.nombre}</div><div class="desc">${p.desc}</div></div>
         <div class="radio">${voz === p.id ? ICON.check : ''}</div>
       </div>`).join('');
-    if (!speech.supported) {
-      noteEl.textContent = 'Este navegador no puede reproducir voces. Prueba con Chrome, Safari o Edge.';
-    } else if (speech.ready() && !speech.hasLang(idioma)) {
-      noteEl.textContent = `Tu navegador no tiene voz en ${LANGS[idioma].nombre}, así que sonará con otra. En el producto real serían voces propias.`;
-    } else {
-      noteEl.textContent = 'Toca el botón de cada voz para escucharla. En este prototipo suenan las voces de tu navegador.';
-    }
+    noteEl.textContent = Yaya.notaVoces(idioma, voz).texto;
   }
   document.getElementById('voces').addEventListener('click', (e) => {
     const lang = e.target.closest('[data-lang]');

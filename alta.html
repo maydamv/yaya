@@ -144,12 +144,8 @@
   function stepFour() {
     const langChips = Object.entries(LANGS).map(([k, l]) =>
       `<button class="chip ${S.idioma === k ? 'on' : ''}" data-act="idioma" data-v="${k}" aria-pressed="${S.idioma === k}">${l.nombre}</button>`).join('');
-    let warn = '';
-    if (!speech.supported) {
-      warn = '<div class="box warn">Este navegador no puede reproducir voces. Ábrelo en Chrome, Safari o Edge para escucharlas.</div>';
-    } else if (speech.ready() && !speech.hasLang(S.idioma)) {
-      warn = `<div class="box warn">Tu navegador no tiene voz en ${LANGS[S.idioma].nombre}, así que sonará con otra. En el producto real serían voces propias.</div>`;
-    }
+    const nv = Yaya.notaVoces(S.idioma, S.voz);
+    const warn = nv.aviso ? `<div class="box warn">${esc(nv.texto)}</div>` : '';
     const list = PERSONAS.map((p) => {
       const on = S.voz === p.id;
       return `
@@ -166,7 +162,8 @@
         <div class="group">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="label">Voz</span><span class="note">Toca ▶ para escuchar</span></div>
           ${warn}
-          <div class="voices" role="radiogroup" aria-label="Voz">${list}</div></div>`,
+          <div class="voices" role="radiogroup" aria-label="Voz">${list}</div>
+          ${nv.aviso ? '' : `<p class="note">${esc(nv.texto)}</p>`}</div>`,
       note: `Será siempre la misma voz, para que ${esc(nombreMayor())} la reconozca. Puedes cambiarla cuando quieras.`
     };
   }
