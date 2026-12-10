@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yaya · Llamada de prueba</title>
+<meta name="theme-color" content="#1C2620">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  html, body { min-height: 100%; }
+  body { background: var(--ink); color: var(--bg); }
+  .shell { max-width: 540px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 0 24px; }
+  .top { display: flex; align-items: center; justify-content: space-between; height: 72px; flex-shrink: 0; }
+  .top .logo { color: var(--sage); }
+  .badge { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 20px; background: rgba(244, 241, 234, .08); color: var(--sage); display: inline-flex; align-items: center; gap: 8px; }
+  .badge i { width: 8px; height: 8px; border-radius: 4px; background: var(--sage); }
+  .badge.ai i { background: #7FB069; box-shadow: 0 0 0 3px rgba(127, 176, 105, .25); }
+
+  /* Antes de descolgar */
+  .intro { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 24px 0 48px; }
+  .who { display: flex; align-items: center; gap: 14px; }
+  .face { width: 56px; height: 56px; border-radius: 28px; background: var(--green); color: var(--bg); font-weight: 700; font-size: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .who .n { font-size: 18px; font-weight: 700; }
+  .who .d { font-size: 14px; color: var(--sage); }
+  .intro h1 { font-size: 38px; line-height: 44px; font-weight: 700; letter-spacing: -.03em; }
+  .intro p { font-size: 17px; line-height: 26px; color: #C9D0C0; }
+  .intro .small { font-size: 14px; line-height: 21px; color: var(--sage); }
+  .intro .small a { color: var(--bg); }
+  .pickup { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+  .round { width: 72px; height: 72px; border-radius: 36px; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform .15s ease; }
+  .round:active { transform: scale(.94); }
+  .round svg { width: 28px; height: 28px; }
+  .round.go { background: #4E8A47; color: #fff; animation: ring 1.6s ease-in-out infinite; }
+  .round.end { background: var(--red); color: #fff; width: 60px; height: 60px; }
+  .round.end svg { transform: rotate(135deg); width: 24px; height: 24px; }
+  .round.mic { background: var(--bg); color: var(--ink); }
+  .round.mic.on { background: var(--amber); color: #fff; box-shadow: 0 0 0 8px rgba(184, 130, 26, .25); }
+  .round[disabled] { opacity: .35; cursor: default; }
+  @keyframes ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(78, 138, 71, .5); } 50% { box-shadow: 0 0 0 14px rgba(78, 138, 71, 0); } }
+  .pickup span { font-weight: 600; font-size: 17px; }
+
+  /* En la llamada */
+  .live { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .callhead { display: flex; align-items: center; gap: 14px; padding: 4px 0 16px; border-bottom: 1px solid rgba(244, 241, 234, .1); }
+  .callhead .txt { flex: 1; }
+  .callhead .timer { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--sage); }
+  .status { display: flex; align-items: center; gap: 12px; height: 44px; font-size: 15px; color: var(--sage); }
+  .wave { display: flex; align-items: center; gap: 3px; height: 22px; }
+  .wave i { width: 3px; height: 6px; border-radius: 2px; background: var(--sage); }
+  .speaking .wave i { animation: bar .9s ease-in-out infinite; }
+  .speaking .wave i:nth-child(2) { animation-delay: .1s; } .speaking .wave i:nth-child(3) { animation-delay: .2s; }
+  .speaking .wave i:nth-child(4) { animation-delay: .3s; } .speaking .wave i:nth-child(5) { animation-delay: .15s; }
+  @keyframes bar { 50% { height: 20px; } }
+  .thinking .wave i { animation: blink 1.2s ease-in-out infinite; }
+  .thinking .wave i:nth-child(2) { animation-delay: .2s; } .thinking .wave i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 8px 0 16px; min-height: 160px; }
+  .msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 16px; line-height: 23px; animation: pop .25s ease both; }
+  .msg b { display: block; font-size: 12px; font-weight: 600; opacity: .7; margin-bottom: 2px; }
+  .msg.yaya { background: rgba(244, 241, 234, .1); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.mayor { background: var(--bg); color: var(--ink); align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.interim { opacity: .6; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+  .controls { flex-shrink: 0; padding: 12px 0 calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; border-top: 1px solid rgba(244, 241, 234, .1); }
+  .say { display: flex; gap: 8px; }
+  .say input { flex: 1; min-width: 0; height: 48px; border-radius: 14px; border: 1.5px solid rgba(244, 241, 234, .2); background: rgba(244, 241, 234, .06); color: var(--bg); padding: 0 14px; font: inherit; font-size: 16px; outline: none; }
+  .say input:focus { border-color: var(--sage); }
+  .say input::placeholder { color: #8E9A8A; }
+  .say button { height: 48px; padding: 0 18px; border-radius: 14px; border: 0; background: var(--bg); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .say button[disabled] { opacity: .4; cursor: default; }
+  .buttons { display: flex; align-items: center; justify-content: space-between; }
+  .buttons .hint { font-size: 13px; color: var(--sage); max-width: 220px; text-align: center; }
+  .err { color: #F2B8B0; font-size: 14px; }
+
+  /* Resumen */
+  .result { flex: 1; padding: 8px 0 40px; display: flex; flex-direction: column; gap: 18px; }
+  .result .kicker { color: var(--sage); font-size: 14px; font-weight: 600; }
+  .result h1 { font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -.025em; }
+  .card { background: var(--bg); color: var(--ink); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px; animation: pop .35s ease both; }
+  .card .quote { font-style: italic; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
+  .card .row { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 21px; }
+  .card .row .k { width: 96px; flex-shrink: 0; color: var(--muted); }
+  .card .row .v b { font-weight: 600; }
+  .alert { border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 21px; }
+  .alert.vigilar { background: var(--amber-soft); color: var(--amber-ink); }
+  .alert.urgente { background: var(--red); color: #fff; }
+  .alert b { display: block; }
+  .result .actions { display: flex; flex-direction: column; gap: 10px; }
+  .result .btn.ghost { color: var(--bg); border-color: rgba(244, 241, 234, .4); }
+  .waiting { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: var(--sage); }
+  .waiting .wave i { animation: blink 1.2s ease-in-out infinite; background: var(--sage); }
+  .waiting .wave i:nth-child(2) { animation-delay: .2s; } .waiting .wave i:nth-child(3) { animation-delay: .4s; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) { .round.go, .wave i, .msg, .card { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script src="assets/yaya.js"></script>
+<script>
+(() => {
+  const { ICON, LANGS, esc, persona, speech, greeting } = Yaya;
+  const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg>';
+  const ANIMO = { bien: 'Bien', regular: 'Regular', bajo: 'Bajo', no_se_sabe: 'No salió' };
+  const COMIDA = { bien: 'Ha comido', poco: 'Come poco', no_ha_comido: 'No ha comido', no_se_sabe: 'No salió' };
+  const TOMA = { si: 'Tomada', no: 'No tomada', no_se_sabe: 'No salió' };
+  const HOLA = {
+    es: (n, v) => `Hola, ${n}. Soy ${v}, de Yaya. ¿Qué tal estás hoy?`,
+    ca: (n, v) => `Hola, ${n}. Sóc ${v}, de Yaya. Com estàs avui?`,
+    gl: (n, v) => `Ola, ${n}. Son ${v}, de Yaya. Que tal estás hoxe?`,
+    eu: (n, v) => `Kaixo, ${n}. ${v} naiz, Yayakoa. Zer moduz zaude gaur?`,
+    en: (n, v) => `Hello, ${n}. It's ${v} from Yaya. How are you today?`
+  };
+
+  let S = Yaya.load();
+  const ejemplo = !S.mayor.nombre.trim();
+  if (ejemplo) S = Yaya.ejemplo();
+  const P = () => Yaya.perfil(S);
+  const voz = persona(S.voz);
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  let mode = 'checking';          /* 'claude' | 'demo' */
+  let phase = 'intro';            /* intro | live | summary | done */
+  let activity = 'idle';          /* speaking | listening | thinking | idle */
+  let historial = [];
+  let started = 0;
+  let timer = null;
+  let rec = null;
+  let interim = '';
+  let error = '';
+  let result = null;
+  let ended = false;
+
+  /* ¿Hay servidor con Claude? Una petición vacía no llega a Claude: solo dice si hay clave. */
+  async function detectMode() {
+    try {
+      const r = await fetch('api/conversar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      mode = r.status === 400 ? 'claude' : 'demo';
+    } catch (e) {
+      mode = 'demo';
+    }
+    render();
+  }
+
+  const app = document.getElementById('app');
+  const announce = (t) => { document.getElementById('live').textContent = t; };
+
+  function badge() {
+    if (mode === 'checking') return '<span class="badge"><i></i>Comprobando…</span>';
+    return mode === 'claude'
+      ? '<span class="badge ai" title="Las respuestas las escribe Claude"><i></i>Con Claude</span>'
+      : '<span class="badge" title="Respuestas con guion, sin inteligencia artificial"><i></i>Modo demostración</span>';
+  }
+
+  function introView() {
+    const n = esc(P().nombre);
+    const quien = S.cuidador.nombre.trim() ? esc(S.cuidador.nombre.trim()) : 'su familia';
+    return `
+      <div class="top"><a class="logo" href="index.html">yaya</a>${badge()}</div>
+      <div class="intro">
+        <div class="who"><span class="face">${voz.nombre.charAt(0)}</span><div><div class="n">${voz.nombre} te está llamando</div><div class="d">${voz.desc}, en ${LANGS[S.idioma].nombre}</div></div></div>
+        <h1>Haz de ${n} y habla con Yaya.</h1>
+        <p>Contesta como si fueras ${n}, con el micrófono o escribiendo. Cuando ${voz.nombre} se despida, verás el resumen que le llegaría a ${quien}.</p>
+        <div class="pickup"><button class="round go" data-act="start" aria-label="Descolgar">${ICON.phone}</button><span>Descolgar</span></div>
+        <p class="small">${ejemplo ? 'Llamada con los datos de ejemplo de Carmen. <a href="alta.html">Haz el alta</a> para que llame a quien tú quieras. ' : ''}${mode === 'demo' ? 'En este modo las respuestas siguen un guion. Con el servidor de Yaya y una clave de Claude, la conversación es libre.' : ''}${!Rec ? ' Tu navegador no deja usar el micrófono aquí: contesta escribiendo.' : ''}</p>
+      </div>`;
+  }
+
+  function bubbles() {
+    const n = esc(P().nombre);
+    const rows = historial.map((t) => `<div class="msg ${t.rol}"><b>${t.rol === 'yaya' ? voz.nombre : n}</b>${esc(t.texto)}</div>`);
+    if (interim) rows.push(`<div class="msg mayor interim"><b>${n}</b>${esc(interim)}</div>`);
+    return rows.join('');
+  }
+
+  function statusText() {
+    if (activity === 'speaking') return `${voz.nombre} está hablando…`;
+    if (activity === 'listening') return 'Te escucho…';
+    if (activity === 'thinking') return `${voz.nombre} está pensando…`;
+    return ended ? 'Llamada terminada' : 'Te toca hablar';
+  }
+
+  function liveView() {
+    const busy = activity === 'speaking' || activity === 'thinking' || ended;
+    return `
+      <div class="top"><span class="logo">yaya</span>${badge()}</div>
+      <div class="live">
+        <div class="callhead"><span class="face">${voz.nombre.charAt(0)}</span>
+          <div class="txt"><div style="font-weight:700">${voz.nombre}, de Yaya</div><div style="font-size:14px;color:var(--sage)">Llamada a ${esc(P().nombre)}</div></div>
+          <span class="timer" id="timer">${clock()}</span></div>
+        <div class="status ${activity}" id="status"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>${statusText()}</span></div>
+        <div class="log" id="log">${bubbles()}</div>
+      </div>
+      <div class="controls">
+        ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
+        <form class="say" data-act="send"><label class="sr" for="said">Tu respuesta</label>
+          <input id="said" autocomplete="off" placeholder="Escribe lo que contestas" ${busy ? 'disabled' : ''}>
+          <button ${busy ? 'disabled' : ''}>Enviar</button></form>
+        <div class="buttons">
+          ${Rec ? `<button class="round mic ${activity === 'listening' ? 'on' : ''}" data-act="mic" aria-label="${activity === 'listening' ? 'Dejar de escuchar' : 'Hablar'}" ${busy ? 'disabled' : ''}>${MIC}</button>` : '<span style="width:72px"></span>'}
+          <span class="hint">${Rec ? 'Pulsa el micrófono y contesta en voz alta' : 'Contesta escribiendo'}</span>
+          <button class="round end" data-act="hangup" aria-label="Colgar">${ICON.phone}</button>
+        </div>
+      </div>`;
+  }
+
+  function waitingView() {
+    return `
+      <div class="top"><span class="logo">yaya</span>${badge()}</div>
+      <div class="waiting"><span class="wave"><i></i><i></i><i></i></span><p>Preparando el resumen para ${S.cuidador.nombre.trim() ? esc(S.cuidador.nombre.trim()) : 'la familia'}…</p></div>`;
+  }
+
+  function doneView() {
+    const r = result.resumen;
+    const meds = r.medicacion && r.medicacion.length
+      ? r.medicacion.map((m) => `${esc(m.nombre)}: <b>${TOMA[m.tomada] || m.tomada}</b>`).join('<br>') : 'Sin medicación apuntada';
+    const alert = r.alerta && r.alerta.nivel !== 'ninguna'
+      ? `<div class="alert ${r.alerta.nivel}"><b>${r.alerta.nivel === 'urgente' ? 'Aviso urgente' : 'A vigilar'}</b>${esc(r.alerta.motivo)}</div>` : '';
+    return `
+      <div class="top"><a class="logo" href="index.html">yaya</a>${badge()}</div>
+      <div class="result">
+        <span class="kicker">Lo que le llega a ${S.cuidador.nombre.trim() ? esc(S.cuidador.nombre.trim()) : 'la familia'} · ${Yaya.duracion(result.duracion)}</span>
+        <h1>${esc(r.titular)}</h1>
+        <div class="card">
+          ${alert}
+          ${r.frase ? `<p class="quote">«${esc(r.frase)}»</p>` : ''}
+          <div>
+            <div class="row"><span class="k">Ánimo</span><span class="v"><b>${ANIMO[r.animo] || r.animo}</b>. ${esc(r.animo_nota)}</span></div>
+            <div class="row"><span class="k">Comida</span><span class="v"><b>${COMIDA[r.comida] || r.comida}</b>. ${esc(r.comida_nota)}</span></div>
+            <div class="row"><span class="k">Medicación</span><span class="v">${meds}</span></div>
+            <div class="row"><span class="k">Hablaron de</span><span class="v">${esc((r.temas || []).join(', ') || 'Nada en especial')}</span></div>
+            <div class="row"><span class="k">Mañana</span><span class="v">${esc(r.recordar)}</span></div>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn block" href="app.html#llamada=${encodeURIComponent(result.id)}">Ver en la app de la familia</a>
+          <button class="btn ghost block" data-act="again">Llamar otra vez</button>
+        </div>
+        ${result.modo === 'demo' ? '<p class="note" style="color:var(--sage)">Resumen hecho con reglas sencillas (modo demostración). Con Claude lo escribe la inteligencia artificial a partir de la conversación.</p>' : ''}
+      </div>`;
+  }
+
+  function render() {
+    if (phase === 'intro') app.innerHTML = introView();
+    else if (phase === 'live') {
+      const typed = document.getElementById('said');
+      const keep = typed ? typed.value : '';
+      const hadFocus = typed && document.activeElement === typed;
+      app.innerHTML = liveView();
+      const log = document.getElementById('log');
+      log.scrollTop = log.scrollHeight;
+      const input = document.getElementById('said');
+      if (input) { input.value = keep; if (hadFocus && !input.disabled) input.focus(); }
+    } else if (phase === 'summary') app.innerHTML = waitingView();
+    else app.innerHTML = doneView();
+  }
+
+  const clock = () => {
+    const s = started ? Math.floor((Date.now() - started) / 1000) : 0;
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  async function yayaSays(texto) {
+    historial.push({ rol: 'yaya', texto });
+    activity = 'speaking';
+    render();
+    announce(`${voz.nombre}: ${texto}`);
+    await speech.say(texto, { voz: S.voz, idioma: S.idioma });
+    if (ended) return;
+    activity = 'idle';
+    render();
+  }
+
+  async function nextTurn() {
+    if (mode === 'claude') {
+      const r = await fetch('api/conversar', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ perfil: P(), historial })
+      }).catch(() => null);
+      if (r && r.ok) return r.json();
+      const body = r ? await r.json().catch(() => ({})) : {};
+      if (!r || r.status === 503 || r.status === 404) { mode = 'demo'; return Yaya.demoTurno(S, historial); }
+      throw new Error(body.error === 'rechazo' ? 'Yaya no ha podido responder a eso. Prueba a decirlo de otra forma.' : (body.error || 'No se ha podido hablar con Yaya.'));
+    }
+    return Yaya.demoTurno(S, historial);
+  }
+
+  async function send(texto) {
+    texto = texto.trim();
+    if (!texto || ended || activity === 'thinking' || activity === 'speaking') return;
+    error = '';
+    historial.push({ rol: 'mayor', texto });
+    activity = 'thinking';
+    render();
+    try {
+      const turno = await nextTurn();
+      if (ended) return;
+      await yayaSays(turno.texto);
+      if (turno.colgar) finish();
+      else if (usedMic && Rec) listen();
+    } catch (e) {
+      historial.pop();
+      error = e.message;
+      activity = 'idle';
+      render();
+      const input = document.getElementById('said');
+      if (input) input.value = texto;
+    }
+  }
+
+  let usedMic = false;
+  function listen() {
+    if (!Rec || ended) return;
+    if (rec) { rec.stop(); return; }
+    usedMic = true;
+    rec = new Rec();
+    rec.lang = LANGS[S.idioma].code;
+    rec.interimResults = true;
+    rec.continuous = false;
+    let finalText = '';
+    rec.onresult = (e) => {
+      let tmp = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+        else tmp += e.results[i][0].transcript;
+      }
+      interim = (finalText + ' ' + tmp).trim();
+      render();
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { error = 'Sin permiso para el micrófono. Contesta escribiendo.'; usedMic = false; }
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') error = 'No te he oído bien. Prueba otra vez o escribe.';
+    };
+    rec.onend = () => {
+      rec = null;
+      const said = (finalText || interim).trim();
+      interim = '';
+      if (said) send(said);
+      else { activity = 'idle'; render(); }
+    };
+    activity = 'listening';
+    error = '';
+    render();
+    try { rec.start(); } catch (e) { rec = null; activity = 'idle'; render(); }
+  }
+
+  async function start() {
+    speech.stop();
+    phase = 'live';
+    ended = false;
+    historial = [];
+    started = Date.now();
+    timer = setInterval(() => { const t = document.getElementById('timer'); if (t) t.textContent = clock(); }, 1000);
+    const primera = !(S.llamadas || []).length;
+    const saludo = primera ? greeting(S) : (HOLA[S.idioma] || HOLA.es)(P().nombre, voz.nombre);
+    await yayaSays(saludo);
+    if (Rec && !ended) listen();
+  }
+
+  async function finish() {
+    if (ended) return;
+    ended = true;
+    if (rec) { rec.onend = null; rec.abort(); rec = null; }
+    speech.stop();
+    clearInterval(timer);
+    const habló = historial.some((t) => t.rol === 'mayor');
+    if (!habló) { phase = 'intro'; activity = 'idle'; render(); return; }
+    phase = 'summary';
+    render();
+    let resumen = null;
+    let modo = mode;
+    if (mode === 'claude') {
+      const r = await fetch('api/resumen', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ perfil: P(), historial })
+      }).catch(() => null);
+      if (r && r.ok) resumen = await r.json().catch(() => null);
+    }
+    if (!resumen) { resumen = Yaya.demoResumen(S, historial); modo = 'demo'; }
+    result = {
+      id: 'c' + Date.now().toString(36),
+      fecha: new Date(started).toISOString(),
+      duracion: Math.round((Date.now() - started) / 1000),
+      modo, idioma: S.idioma, voz: S.voz,
+      transcripcion: historial.slice(),
+      resumen
+    };
+    Yaya.guardarLlamada(S, result);
+    phase = 'done';
+    render();
+    announce(resumen.titular);
+  }
+
+  app.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el || el.tagName === 'FORM') return;
+    const act = el.dataset.act;
+    if (act === 'start') start();
+    else if (act === 'mic') listen();
+    else if (act === 'hangup') finish();
+    else if (act === 'again') { phase = 'intro'; result = null; render(); }
+  });
+  app.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('said');
+    const v = input.value;
+    input.value = '';
+    send(v);
+  });
+  window.addEventListener('beforeunload', () => speech.stop());
+
+  render();
+  detectMode();
+})();
+</script>
+</body>
+</html>

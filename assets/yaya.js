@@ -18,7 +18,8 @@
     personas: [],
     idioma: 'es',
     voz: 'elena',
-    permisos: { resumen: true, frases: true, audio: false }
+    permisos: { resumen: true, frases: true, audio: false },
+    llamadas: []
   };
 
   const EJEMPLO = {
@@ -29,6 +30,8 @@
     gustos: ['Sus nietos', 'La cocina', 'Su pueblo', 'Las plantas'],
     personas: [{ nombre: 'Lucía', rel: 'su nieta' }, { nombre: 'Pepa', rel: 'su vecina' }]
   };
+
+  const MAX_LLAMADAS = 20;
 
   const PLANES = {
     mensual: { nombre: 'Mensual', precio: '9 €', per: 'al mes' },
@@ -256,9 +259,115 @@
     }
   }
 
+
+  /* ---------- Llamadas reales ---------- */
+
+  /* Lo que la llamada necesita saber, en el formato que espera /api. */
+  function perfil(S) {
+    const rel = S.cuidador.relacion;
+    return {
+      nombre: S.mayor.nombre.trim() || 'Carmen',
+      idioma: S.idioma,
+      voz: persona(S.voz).nombre,
+      hora: S.mayor.hora,
+      cuidador: S.cuidador.nombre.trim(),
+      relacion: rel === 'Otro' ? '' : rel,
+      gustos: S.gustos.concat(S.gustosExtra || []),
+      evitar: S.evitar.concat(S.evitarExtra || []),
+      personas: S.personas,
+      meds: S.mayor.meds,
+      memoria: (S.llamadas || []).slice(0, 3).map((c) => c.resumen ? `${fechaCorta(c.fecha)}: ${c.resumen.titular} Recordar: ${c.resumen.recordar}` : '').filter(Boolean)
+    };
+  }
+
+  function guardarLlamada(S, llamada) {
+    S.llamadas = [llamada].concat(S.llamadas || []).slice(0, MAX_LLAMADAS);
+    save(S);
+  }
+
+  function fechaCorta(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' });
+  }
+  function horaCorta(iso) {
+    return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  }
+  function duracion(seg) {
+    const m = Math.floor(seg / 60);
+    const s = Math.round(seg % 60);
+    return m ? `${m} min${s >= 30 ? ' y medio' : ''}` : `${s} s`;
+  }
+
+  /* Modo demostración: guion sencillo para cuando no hay servidor con Claude
+     (GitHub Pages o local sin clave). Reacciona a palabras clave. */
+  const URGENTE = /(me he ca[ií]do|me ca[ií]|dolor (en el|de) pecho|me duele (mucho )?el pecho|no puedo respirar|me falta el aire|me ahogo|socorro)/i;
+  const ADIOS = /(adi[oó]s|hasta mañana|tengo que colgar|te dejo|cuelgo)/i;
+  const SIN_HAMBRE = /(no tengo hambre|no me apetece|no he comido|no como|me he saltado|no voy a comer|nada de comer|no ceno)/i;
+  const TRISTE = /(triste|sola|solo|mal|cansad[ao]|aburrid[ao]|no he dormido|fatal)/i;
+  const SI = /\b(s[ií]|ya|claro|por supuesto|me la he tomado|me lo he tomado)\b/i;
+  const NO = /\b(no|todav[ií]a no|a[uú]n no|se me ha olvidado|se me olvid[oó])\b/i;
+
+  function demoTurno(S, historial) {
+    const p = perfil(S);
+    const dichos = historial.filter((t) => t.rol === 'mayor');
+    const ultimo = dichos.length ? dichos[dichos.length - 1].texto : '';
+    const n = dichos.length;
+    const med = p.meds[0];
+    const quien = p.personas[0];
+    const gusto = (p.gustos[0] || 'tus cosas').toLowerCase().replace(/^sus /, 'tus ').replace(/^su /, 'tu ');
+    const adios = `Me ha encantado hablar contigo, ${p.nombre}. Mañana te llamo a las ${p.hora}. Cuídate mucho.`;
+    if (URGENTE.test(ultimo)) {
+      return { texto: `${p.nombre}, no te preocupes, estoy contigo. Si es una emergencia, llama ahora al 112. Yo aviso ahora mismo a ${p.cuidador || 'tu familia'} para que te llame.`, colgar: false, alerta: true };
+    }
+    if (n > 1 && ADIOS.test(ultimo)) return { texto: adios, colgar: true };
+    if (n === 1) return { texto: TRISTE.test(ultimo) ? 'Vaya, lo siento. ¿Has podido descansar algo esta noche?' : 'Qué bien oírte. ¿Y qué tal has dormido esta noche?', colgar: false };
+    if (n === 2) return { texto: '¿Y hoy qué vas a comer? ¿Has cocinado algo?', colgar: false };
+    if (n === 3) {
+      if (SIN_HAMBRE.test(ultimo)) return { texto: 'Vaya. Aunque no tengas mucha hambre, algo ligero te sentará bien, ¿eh? Un caldito o una fruta.' + (med ? ` Por cierto, ¿te has tomado ya el ${med.nombre}?` : ''), colgar: false };
+      return { texto: 'Qué buena pinta.' + (med ? ` Por cierto, ¿te has tomado ya el ${med.nombre}?` : ` Cuéntame algo de ${gusto}.`), colgar: false };
+    }
+    if (n === 4) return { texto: quien ? `Muy bien. Oye, ¿y has sabido algo de ${quien.nombre}?` : `Muy bien. Cuéntame algo de ${gusto}, que me encanta escucharte.`, colgar: false };
+    if (n === 5) return { texto: 'Qué bonito. Me alegra mucho que me lo cuentes.', colgar: false };
+    return { texto: adios, colgar: true };
+  }
+
+  function demoResumen(S, historial) {
+    const p = perfil(S);
+    const dichos = historial.filter((t) => t.rol === 'mayor').map((t) => t.texto);
+    const todo = dichos.join(' ');
+    const urgente = URGENTE.test(todo);
+    const comida = SIN_HAMBRE.test(todo) ? 'poco' : /(com[ií]|lentejas|sopa|potaje|cocid|guis|tortilla|pescado|pollo|arroz|caldo)/i.test(todo) ? 'bien' : 'no_se_sabe';
+    const animo = TRISTE.test(todo) ? 'regular' : dichos.length ? 'bien' : 'no_se_sabe';
+    const medicacion = p.meds.map((m) => {
+      const i = historial.findIndex((t) => t.rol === 'yaya' && t.texto.includes(m.nombre));
+      const r = i >= 0 && historial[i + 1] ? historial[i + 1].texto : '';
+      return { nombre: m.nombre, tomada: !r ? 'no_se_sabe' : NO.test(r) && !SI.test(r) ? 'no' : SI.test(r) ? 'si' : 'no_se_sabe' };
+    });
+    const frase = dichos.slice().sort((a, b) => b.length - a.length)[0] || '';
+    const bajo = todo.toLowerCase();
+    const temas = p.gustos.filter((g) => bajo.includes(g.toLowerCase().replace(/^(sus|su|la|el|los|las) /, '')))
+      .concat(p.personas.filter((x) => bajo.includes(x.nombre.toLowerCase())).map((x) => `${x.nombre}, ${x.rel}`))
+      .slice(0, 3);
+    const alerta = urgente ? { nivel: 'urgente', motivo: 'Ha contado algo que puede ser una emergencia.' }
+      : comida === 'poco' ? { nivel: 'vigilar', motivo: 'Dice que no tiene hambre.' }
+      : medicacion.some((m) => m.tomada === 'no') ? { nivel: 'vigilar', motivo: 'No se había tomado la medicación.' }
+      : { nivel: 'ninguna', motivo: '' };
+    const titular = urgente ? `Llama a ${p.nombre} ahora.`
+      : comida === 'poco' ? `${p.nombre} está bien, pero hoy no tiene hambre.`
+      : animo === 'regular' ? `${p.nombre} tiene el ánimo un poco bajo.`
+      : `Un buen día para ${p.nombre}.`;
+    return {
+      titular, animo, animo_nota: animo === 'regular' ? 'Comentó que no se encuentra del todo bien.' : 'Habló con ganas.',
+      comida, comida_nota: comida === 'poco' ? 'Dijo que no le apetece comer.' : comida === 'bien' ? 'Contó lo que iba a comer.' : 'No salió el tema.',
+      medicacion, frase, temas: temas.length ? temas : ['Cómo ha dormido', 'La comida de hoy'],
+      alerta, recordar: comida === 'poco' ? 'Preguntarle si ha comido algo.' : 'Preguntarle por lo que contó hoy.'
+    };
+  }
+
   window.Yaya = {
     DEFAULT, PLANES, LANGS, PERSONAS, SAMPLE, ICON,
     load, save, reset, ejemplo, clone, esc, joinY, persona,
-    appLink, importFromHash, speech, greeting
+    appLink, importFromHash, speech, greeting,
+    perfil, guardarLlamada, fechaCorta, horaCorta, duracion, demoTurno, demoResumen
   };
 })();

@@ -1,0 +1,16 @@
+{
+  "name": "yaya",
+  "private": true,
+  "type": "module",
+  "description": "Yaya: a daily call for a parent who lives alone.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "check": "node --check server.mjs && node --check lib/yaya-ai.mjs && node --check api/conversar.js && node --check api/resumen.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0"
+  }
+}

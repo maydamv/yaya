@@ -26,6 +26,7 @@
   .back { background: none; border: 0; display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 600; cursor: pointer; padding: 4px 0; }
   .avatar { width: 36px; height: 36px; border-radius: 18px; background: var(--soft); color: var(--green); font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   main { flex: 1; overflow-y: auto; padding: 22px 24px 20px; display: flex; flex-direction: column; gap: 24px; }
+  main > * { flex-shrink: 0; }
   main.enter > * { animation: rise .3s ease both; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
   h1 { font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -.025em; }
@@ -61,7 +62,7 @@
   .plain { display: flex; flex-direction: column; gap: 10px; }
   .plain p { font-size: 17px; line-height: 24px; }
   .med { display: flex; align-items: center; gap: 10px; font-size: 17px; line-height: 24px; }
-  .med span:first-of-type { flex: 1; }
+  .med .nm { flex: 1; }
   .med .st { font-size: 14px; font-weight: 600; color: var(--green); }
   .med .st.p { color: var(--muted); }
   .ring { width: 20px; height: 20px; border-radius: 10px; border: 2px solid var(--muted); flex-shrink: 0; transform: scale(.8); }
@@ -73,6 +74,24 @@
   .tabs button.on { font-weight: 700; color: var(--ink); }
   .time { font-size: 20px; font-weight: 600; height: 44px; border-radius: 12px; border: 1.5px solid var(--chip); background: #FBF9F4; padding: 0 12px; outline: none; }
   .time:focus { border-color: var(--green); }
+  .last { display: flex; gap: 14px; align-items: flex-start; width: 100%; text-align: left; border: 0; border-radius: 18px; padding: 16px; background: var(--soft); cursor: pointer; }
+  .last.vigilar { background: var(--amber-soft); color: var(--amber-ink); }
+  .last.urgente { background: var(--red); color: #fff; }
+  .last .k { font-size: 13px; font-weight: 600; opacity: .75; }
+  .last .t { font-size: 18px; line-height: 24px; font-weight: 700; margin-top: 2px; }
+  .last .dot { width: 10px; height: 10px; border-radius: 5px; background: var(--green); margin-top: 6px; flex-shrink: 0; }
+  .last.vigilar .dot { background: var(--amber); }
+  .last.urgente .dot { background: #fff; }
+  .try { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px; background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
+  .calls .dot.r { background: var(--red); }
+  .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--soft); color: var(--green); margin-left: 6px; vertical-align: 2px; }
+  .alertbox { border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 21px; background: var(--amber-soft); color: var(--amber-ink); }
+  .alertbox.urgente { background: var(--red); color: #fff; }
+  .alertbox b { display: block; }
+  details.trans summary { cursor: pointer; font-weight: 600; font-size: 15px; color: var(--green); }
+  details.trans p { font-size: 15px; line-height: 22px; padding: 6px 0; border-top: 1px solid var(--line); }
+  details.trans p b { font-weight: 600; }
+  .sect { font-size: 14px; color: var(--muted); margin-bottom: -10px; }
   .empty { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 24px; }
 </style>
 </head>
@@ -102,11 +121,22 @@
   }
   if (S) Yaya.save(S); else S = local;
 
-  let view = { tab: 'semana', sub: null, call: null };
+  let view = { tab: 'semana', sub: null, call: null, real: null };
+  const ANIMO = { bien: 'Bien', regular: 'Regular', bajo: 'Bajo', no_se_sabe: 'No salió' };
+  const COMIDA = { bien: 'Ha comido', poco: 'Come poco', no_ha_comido: 'No ha comido', no_se_sabe: 'No salió' };
+  const TOMA = { si: 'Tomada', no: 'No tomada', no_se_sabe: 'No salió' };
+  const reales = () => S.llamadas || [];
+  const real = (id) => reales().find((c) => c.id === id);
+  const nivel = (c) => (c.resumen && c.resumen.alerta ? c.resumen.alerta.nivel : 'ninguna');
+  {
+    const m = location.hash.match(/llamada=([\w-]+)/);
+    if (m && real(m[1])) view = { tab: 'llamadas', sub: 'real', call: null, real: m[1] };
+    if (m) history.replaceState(null, '', location.pathname + location.search);
+  }
   let entering = true;
   const save = () => Yaya.save(S);
   const n = () => S.mayor.nombre.trim() || 'Tu familiar';
-  const hasData = () => S.alta || S.mayor.nombre.trim();
+  const hasData = () => S.alta || S.mayor.nombre.trim() || reales().length;
 
   function tabs() {
     const t = (id, label) => `<button class="${view.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}" aria-current="${view.tab === id ? 'page' : 'false'}">${label}</button>`;
@@ -140,6 +170,8 @@
     return `
       <div class="top"><span class="label">Semana del 7 al 13 de dic</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
       ${mainOpen()}
+        ${lastCard()}
+        ${reales().length ? '<p class="sect">Así se ve una semana entera (datos de ejemplo):</p>' : ''}
         <h1>${esc(n())} tiene buen ánimo, pero come poco.</h1>
         ${S.pausa ? '<div class="box warn">Las llamadas están en pausa. Puedes reanudarlas en Ajustes.</div>' : ''}
         <div>
@@ -155,6 +187,16 @@
         </div>
       </main>
       ${tabs()}`;
+  }
+
+  function lastCard() {
+    const c = reales()[0];
+    if (!c) return '<a class="try" href="llamada.html">' + ICON.phone + 'Probar una llamada con Yaya</a>';
+    const lv = nivel(c);
+    return `<button class="last ${lv === 'ninguna' ? '' : lv}" data-act="real" data-v="${esc(c.id)}">
+      <span class="dot"></span>
+      <span><span class="k" style="display:block">Última llamada, ${esc(Yaya.fechaCorta(c.fecha))} a las ${esc(Yaya.horaCorta(c.fecha))}</span>
+      <span class="t" style="display:block">${esc(c.resumen.titular)}</span></span></button>`;
   }
 
   function avisoView() {
@@ -184,10 +226,59 @@
     return `
       <div class="top"><span class="label">Llamadas de esta semana</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
       ${mainOpen()}
+        ${realRows()}
         <h1>Siete llamadas, siete días.</h1>
+        ${reales().length ? '<p class="sect" style="margin-top:-14px;margin-bottom:0">Semana de ejemplo</p>' : ''}
         <div class="calls">${rows}</div>
       </main>
       ${tabs()}`;
+  }
+
+  function realRows() {
+    const list = reales();
+    const btn = '<a class="try" href="llamada.html">' + ICON.phone + 'Probar una llamada con Yaya</a>';
+    if (!list.length) return btn;
+    const rows = list.map((c) => {
+      const lv = nivel(c);
+      return `<button data-act="real" data-v="${esc(c.id)}">
+        <span class="dot ${lv === 'urgente' ? 'r' : lv === 'vigilar' ? 'w' : ''}"></span>
+        <span class="txt"><span class="t" style="display:block">${esc(Yaya.fechaCorta(c.fecha))}<span class="tag">${c.modo === 'claude' ? 'Con Claude' : 'Demo'}</span></span>
+        <span class="d" style="display:block">${esc(c.resumen.titular)}</span></span>
+        <span class="min">${esc(Yaya.duracion(c.duracion))}</span>
+      </button>`;
+    }).join('');
+    return `<div><p class="sect" style="margin-bottom:8px">Tus llamadas de prueba</p><div class="calls">${rows}</div></div>${btn}`;
+  }
+
+  function realView() {
+    const c = real(view.real);
+    if (!c) return llamadasView();
+    const r = c.resumen;
+    const playing = speech.key === 'real-' + c.id;
+    const lv = nivel(c);
+    const meds = r.medicacion && r.medicacion.length
+      ? r.medicacion.map((m) => `<div class="med">${m.tomada === 'si' ? ICON.tick : '<span class="ring"></span>'}<span class="nm">${esc(m.nombre)}</span><span class="st ${m.tomada === 'si' ? '' : 'p'}">${TOMA[m.tomada] || esc(m.tomada)}</span></div>`).join('')
+      : '<p class="note">Sin medicación apuntada.</p>';
+    const quien = esc(n());
+    const trans = (c.transcripcion || []).map((t) => `<p><b>${t.rol === 'yaya' ? esc(Yaya.persona(c.voz).nombre) : quien}:</b> ${esc(t.texto)}</p>`).join('');
+    return `
+      <div class="top"><button class="back" data-act="closeSub">${ICON.back}Llamadas</button><span class="label">${esc(Yaya.duracion(c.duracion))}</span></div>
+      ${mainOpen()}
+        <span class="label">${esc(Yaya.fechaCorta(c.fecha))}, ${esc(Yaya.horaCorta(c.fecha))}</span>
+        <h1 style="margin-top:-12px">${esc(r.titular)}</h1>
+        ${lv !== 'ninguna' ? `<div class="alertbox ${lv}"><b>${lv === 'urgente' ? 'Aviso urgente' : 'A vigilar'}</b>${esc(r.alerta.motivo)}</div>` : ''}
+        ${r.frase ? `<p class="bigquote" style="font-size:24px;line-height:32px">«${esc(r.frase)}»</p>` : ''}
+        <button class="listen" data-act="listenReal"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? 'Parar' : 'Escuchar el resumen'}</button>
+        <div>
+          <div class="ind"><span class="dot ${r.animo === 'bien' ? '' : 'w'}"></span><span class="txt"><span class="t" style="display:block">Ánimo</span><span class="d" style="display:block">${esc(r.animo_nota)}</span></span><span class="st ${r.animo === 'bien' ? '' : 'w'}">${ANIMO[r.animo] || esc(r.animo)}</span></div>
+          <div class="ind"><span class="dot ${r.comida === 'bien' ? '' : 'w'}"></span><span class="txt"><span class="t" style="display:block">Comida</span><span class="d" style="display:block">${esc(r.comida_nota)}</span></span><span class="st ${r.comida === 'bien' ? '' : 'w'}">${COMIDA[r.comida] || esc(r.comida)}</span></div>
+        </div>
+        <div class="plain"><span class="label">Medicación</span>${meds}</div>
+        <div class="plain"><span class="label">Hablaron de</span>${(r.temas || []).map((t) => `<p>${esc(t)}</p>`).join('') || '<p>Nada en especial</p>'}</div>
+        <div class="box tomorrow"><span class="label">En la próxima llamada</span><span>${esc(r.recordar)}</span></div>
+        ${trans ? `<details class="trans"><summary>Ver la conversación</summary>${trans}</details>` : ''}
+        <p class="note">${c.modo === 'claude' ? 'Conversación y resumen hechos con Claude.' : 'Llamada en modo demostración: respuestas y resumen con reglas sencillas.'}</p>
+      </main>`;
   }
 
   function resumenHablado(c) {
@@ -200,7 +291,7 @@
     const meds = S.mayor.meds.length
       ? S.mayor.meds.map((m) => {
           const done = m.hora <= S.mayor.hora;
-          return `<div class="med">${done ? ICON.tick : '<span class="ring"></span>'}<span>${esc(m.nombre)}, ${esc(m.hora)}</span><span class="st ${done ? '' : 'p'}">${done ? 'Tomada' : 'Más tarde'}</span></div>`;
+          return `<div class="med">${done ? ICON.tick : '<span class="ring"></span>'}<span class="nm">${esc(m.nombre)}, ${esc(m.hora)}</span><span class="st ${done ? '' : 'p'}">${done ? 'Tomada' : 'Más tarde'}</span></div>`;
         }).join('')
       : '<p class="note">No hay medicación apuntada. Puedes añadirla rehaciendo el alta.</p>';
     const next = CALLS[view.call + 1];
@@ -254,6 +345,7 @@
     if (!hasData()) app.innerHTML = emptyView();
     else if (view.sub === 'aviso') app.innerHTML = avisoView();
     else if (view.sub === 'call') app.innerHTML = callView();
+    else if (view.sub === 'real') app.innerHTML = realView();
     else if (view.tab === 'llamadas') app.innerHTML = llamadasView();
     else if (view.tab === 'ajustes') app.innerHTML = ajustesView();
     else app.innerHTML = semanaView();
@@ -264,7 +356,7 @@
 
   function nav(next) {
     speech.stop();
-    view = Object.assign({ tab: view.tab, sub: null, call: null }, next);
+    view = Object.assign({ tab: view.tab, sub: null, call: null, real: null }, next);
     entering = true;
     render();
   }
@@ -273,6 +365,14 @@
     tab: (d) => nav({ tab: d.v }),
     aviso: () => nav({ tab: 'semana', sub: 'aviso' }),
     call: (d) => nav({ tab: 'llamadas', sub: 'call', call: Number(d.v) }),
+    real: (d) => nav({ tab: 'llamadas', sub: 'real', real: d.v }),
+    listenReal: () => {
+      const c = real(view.real);
+      if (!c) return;
+      const r = c.resumen;
+      const txt = `${r.titular} ${r.frase ? n() + ' dijo: ' + r.frase : ''} ${r.recordar ? 'En la próxima llamada: ' + r.recordar : ''}`;
+      speech.toggle('real-' + c.id, txt, { voz: S.voz, idioma: 'es' });
+    },
     closeSub: () => nav({}),
     demo: () => { S = Yaya.ejemplo(); save(); nav({ tab: 'semana' }); },
     noTel: () => { alert('No hay teléfono guardado en este móvil. En la app real se abriría la llamada.'); },
@@ -318,7 +418,7 @@
     }
   });
 
-  speech.onChange(() => { if (view.sub === 'call' || view.tab === 'ajustes') render(); });
+  speech.onChange(() => { if (view.sub === 'call' || view.sub === 'real' || view.tab === 'ajustes') render(); });
   render();
 })();
 </script>

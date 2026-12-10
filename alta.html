@@ -273,9 +273,10 @@
           ${row('Evitar', evitar.length ? esc(evitar.join(', ')) : 'Nada')}
           ${row('Verás', ver.length ? ver.join(', ') : 'Nada')}
         </div>
-        <p class="note">Esto es un prototipo: no se hace ninguna llamada real.</p>
+        <p class="note">Esto es un prototipo: Yaya no llama a ningún teléfono todavía. Con «Probar su primera llamada» haces de ${esc(cap(nombreMayor()))} y hablas con ${p.nombre} desde el navegador.</p>
       </main>
       <div class="foot">
+        <a class="btn block" href="llamada.html">Probar su primera llamada</a>
         <button class="btn ghost block" data-act="edit">Cambiar algo</button>
         <button class="link" data-act="reset">Empezar de nuevo</button>
       </div>`;

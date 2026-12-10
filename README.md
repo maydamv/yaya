@@ -1,33 +1,127 @@
-# Yaya
+<p align="center">
+  <img src="assets/icon.svg" width="72" alt="">
+</p>
 
-A daily phone call for a parent who lives alone, and a short summary for their family.
+<h1 align="center">Yaya</h1>
 
-This is a class prototype (Technical Product Management, HW2). It makes no real phone calls and charges nothing.
+<p align="center">
+  <b>A daily phone call for a parent who lives alone, and a short note for their family.</b><br>
+  An AI voice that chats with them for ten minutes, reminds them of their pills and tells you if something changes.
+</p>
 
-## What is here
+<p align="center">
+  <a href="https://maydamv.github.io/yaya/"><img src="https://img.shields.io/badge/live_demo-maydamv.github.io%2Fyaya-3D5A3A?style=flat-square" alt="Live demo"></a>
+  <img src="https://img.shields.io/badge/AI-Claude-B8821A?style=flat-square" alt="Claude">
+  <img src="https://img.shields.io/badge/stack-HTML_·_CSS_·_JS_·_Node-1C2620?style=flat-square" alt="Stack">
+  <img src="https://img.shields.io/badge/status-class_prototype-C9C4B5?style=flat-square" alt="Status">
+</p>
 
-| File | What it is |
+<p align="center">
+  <a href="https://maydamv.github.io/yaya/"><img src="docs/readme/web.png" alt="Yaya website: a sample call between Yaya and Carmen plays on the right"></a>
+</p>
+
+## The problem
+
+About two million people over 65 live alone in Spain (INE). Their children worry every day: *has she eaten, did she take her pills, is she all right?* They can't call every day, and their parents won't install or learn an app.
+
+Yaya calls the parent on their **usual phone**, every day at the same time, with the **same voice**. It talks about what they like, asks how they slept and what they ate, reminds them of their medication, and sends the family a two-line summary. If something is wrong, the family hears about it that same day.
+
+## Try it
+
+| | |
 | --- | --- |
-| `index.html` | Website: what Yaya does, a sample call, voices, price |
-| `alta.html` | Sign-up: who to call, topics, language and voice, consent, test payment, QR |
-| `app.html` | Family app: week summary, alert, calls, settings |
-| `assets/` | Shared styles (`base.css`) and logic (`yaya.js`) |
-| `docs/` | HW2 deliverable (PDF and its source) and the screen designs |
+| **Website** | [maydamv.github.io/yaya](https://maydamv.github.io/yaya/) |
+| **Sign up** (5 steps, test payment, QR) | [/alta.html](https://maydamv.github.io/yaya/alta.html) |
+| **Talk to Yaya** (you play the parent) | [/llamada.html](https://maydamv.github.io/yaya/llamada.html) |
+| **Family app** | [/app.html](https://maydamv.github.io/yaya/app.html) |
 
-## Run it
+> The interface is in Spanish, the first market. Use Chrome or Safari with the sound on: the voices are real.
 
-No build step. Serve the folder and open it:
+<p align="center">
+  <img src="docs/readme/pantallas.png" alt="Four phone screens: choosing a voice, a test call, the call summary and the week">
+</p>
+<p align="center"><sub>Screens with sample data.</sub></p>
 
-```bash
-python3 -m http.server 4173
+## How a call works
+
+```mermaid
+sequenceDiagram
+    participant F as Family (Laura)
+    participant Y as Yaya
+    participant C as Claude
+    participant P as Parent (Carmen)
+    F->>Y: Sign up: who, when, topics, pills, voice
+    Y->>P: 11:30 · "Hola, Carmen. Soy Elena, de Yaya…"
+    loop each turn
+        P->>Y: answers by voice
+        Y->>C: profile + conversation so far
+        C-->>Y: next line, and whether to hang up
+        Y->>P: says it with the chosen voice
+    end
+    Y->>C: full transcript
+    C-->>Y: summary: mood, food, pills, quote, alert
+    Y->>F: "Carmen is in good spirits, but isn't hungry today."
 ```
 
-Then go to http://localhost:4173.
+- **Conversation** (`api/conversar.js`): Claude plays the chosen voice, in the chosen language, with what the family told us. Short spoken sentences, one question at a time. It says it is an AI, never gives medical advice and, if the parent mentions a fall or chest pain, tells them to call 112 and flags it.
+- **Summary** (`api/resumen.js`): Claude turns the transcript into a structured note (mood, food, each medication, topics, a literal quote, what to ask tomorrow, and an alert level). The schema is enforced with structured outputs.
+- **Memory**: the next call gets what to remember from the last three, so Yaya can ask *"how did Lucía's driving test go?"*.
+- **Demo mode**: without a Claude key (for example on GitHub Pages), the call follows a short script and the summary uses simple rules. The page says which mode it is in.
 
-## How it works
+## What is real and what is simulated
 
-- Plain HTML, CSS and JavaScript.
-- What you enter is kept in the browser (`localStorage`); nothing is sent to a server.
-- Voices use the browser's Web Speech API, so they sound best in Chrome or Safari. The real product would use its own voices.
-- The QR on the last sign-up step opens `app.html` with the data in the URL fragment.
-- The payment step shows a read-only test card.
+| Real | Simulated, for now |
+| --- | --- |
+| Sign-up flow with validation | Phone calls: you talk in the browser instead |
+| Voices you can hear (browser speech) and the parent's answers by microphone | Payment: read-only test card, nothing is charged |
+| Conversation and summary written by Claude, when the server has a key | Accounts: data lives in your browser (`localStorage`) |
+| QR that opens the family app with the sign-up data | WhatsApp and push notifications |
+| Family app with every test call, its summary and transcript | The sample week in the app |
+
+## Run it locally
+
+```bash
+npm install
+export ANTHROPIC_API_KEY=sk-ant-...   # optional: without it, calls run in demo mode
+npm run dev
+```
+
+Open http://localhost:4173. The same server serves the pages and the `/api` functions.
+
+## Deploy
+
+- **GitHub Pages** serves the static site (demo mode). It is what the live link above uses.
+- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `ANTHROPIC_API_KEY` as an environment variable, deploy. Calls then use Claude.
+
+## Project structure
+
+```
+index.html          website
+alta.html           sign-up: 5 steps, plan and test payment, QR
+llamada.html        test call: voice in, voice out, summary
+app.html            family app: week, calls, alerts, settings
+assets/yaya.js      shared state, voices, demo script
+assets/base.css     design tokens and components
+api/                serverless functions (Vercel): conversar, resumen
+lib/yaya-ai.mjs     prompts, schemas and Claude calls
+server.mjs          local server for pages + /api
+docs/               HW2 deliverable (PDF) and Paper designs
+```
+
+## Roadmap
+
+- [x] Website, sign-up and family app
+- [x] Test call with Claude, voice in and out, structured summary
+- [ ] Real phone calls at the scheduled time (telephony API + speech-to-text)
+- [ ] Accounts and a database, so the family sees calls from any device
+- [ ] Real payments in test mode
+- [ ] WhatsApp summary and urgent alerts
+- [ ] Own voices, the same every day, in Spanish, Catalan, Galician, Basque and English
+
+## Privacy and safety
+
+This is a class prototype. Don't enter real health data. In the browser version everything stays on your device except the conversation and profile sent to Claude to produce each reply and the summary. Yaya always says it is an AI, the parent can say no and stop the calls, and the family only sees what the parent agreed to share.
+
+---
+
+<sub>Made by Mayda Morales Viera for the Technical Product Management course, December 2026. Designs in Paper · HW2 deliverable in <a href="docs/Yaya-HW2-Prototype.pdf">docs/</a>.</sub>
