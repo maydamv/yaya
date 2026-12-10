@@ -1,0 +1,13 @@
+{
+  "name": "Yaya",
+  "short_name": "Yaya",
+  "description": "Una llamada cada día para quien vive solo, y un resumen para su familia.",
+  "start_url": "app.html",
+  "display": "standalone",
+  "background_color": "#F4F1EA",
+  "theme_color": "#F4F1EA",
+  "lang": "es",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

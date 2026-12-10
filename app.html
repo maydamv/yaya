@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yaya</title>
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yaya">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  html, body { height: 100%; }
+  body { background: #E4E0D5; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .phone { width: 390px; height: 844px; max-height: calc(100vh - 40px); background: var(--bg); border-radius: 44px; box-shadow: 0 0 0 10px var(--ink), 0 30px 80px rgba(0, 0, 0, .25); overflow: hidden; display: flex; flex-direction: column; }
+  @media (max-width: 500px) {
+    body { background: var(--bg); align-items: stretch; }
+    .phone { width: 100%; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none; }
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 26px 24px 0; min-height: 62px; }
+  .back { background: none; border: 0; display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 600; cursor: pointer; padding: 4px 0; }
+  .avatar { width: 36px; height: 36px; border-radius: 18px; background: var(--soft); color: var(--green); font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  main { flex: 1; overflow-y: auto; padding: 22px 24px 20px; display: flex; flex-direction: column; gap: 24px; }
+  main.enter > * { animation: rise .3s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  h1 { font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -.025em; }
+  h1 em { font-style: normal; color: var(--red); }
+  .lead { font-size: 16px; line-height: 24px; color: var(--muted); margin-top: -10px; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 60px; }
+  .bars i { flex: 1; border-radius: 10px; background: var(--green); transform-origin: bottom; animation: grow .6s cubic-bezier(.2, .9, .3, 1.1) both; animation-delay: calc(var(--i) * 50ms); }
+  .bars i.w { background: var(--amber); }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .days { display: flex; gap: 6px; margin-top: 8px; }
+  .days span { flex: 1; text-align: center; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--muted); }
+  .days span.w { font-weight: 700; color: var(--ink); }
+  .ind { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-bottom: 0; }
+  button.ind { cursor: pointer; }
+  .ind .dot, .calls .dot { width: 10px; height: 10px; border-radius: 5px; background: var(--green); flex-shrink: 0; }
+  .ind .dot.w, .calls .dot.w { background: var(--amber); }
+  .ind .txt { flex: 1; }
+  .ind .t { font-size: 17px; line-height: 22px; font-weight: 600; }
+  .ind .d { font-size: 14px; line-height: 20px; color: var(--muted); }
+  .ind .st { width: 76px; text-align: right; flex-shrink: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--green); }
+  .ind .st.w { color: #845A0A; }
+  .quotes .q { display: flex; align-items: baseline; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .quotes .q:last-child { border-bottom: 1px solid var(--line); }
+  .quotes .day { width: 40px; flex-shrink: 0; }
+  .quotes .say { flex: 1; font-style: italic; font-size: 18px; line-height: 26px; font-weight: 500; }
+  .bigquote { font-style: italic; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.02em; }
+  .calls { display: flex; flex-direction: column; }
+  .calls button { display: flex; align-items: center; gap: 14px; padding: 14px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; width: 100%; }
+  .calls .txt { flex: 1; min-width: 0; }
+  .calls .t { font-size: 17px; line-height: 22px; font-weight: 600; }
+  .calls .d { font-size: 14px; line-height: 20px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .calls .min { width: 52px; text-align: right; flex-shrink: 0; font-size: 14px; color: var(--muted); }
+  .plain { display: flex; flex-direction: column; gap: 10px; }
+  .plain p { font-size: 17px; line-height: 24px; }
+  .med { display: flex; align-items: center; gap: 10px; font-size: 17px; line-height: 24px; }
+  .med span:first-of-type { flex: 1; }
+  .med .st { font-size: 14px; font-weight: 600; color: var(--green); }
+  .med .st.p { color: var(--muted); }
+  .ring { width: 20px; height: 20px; border-radius: 10px; border: 2px solid var(--muted); flex-shrink: 0; transform: scale(.8); }
+  .tomorrow { display: flex; flex-direction: column; gap: 6px; }
+  .tomorrow .label { color: var(--green); font-weight: 600; }
+  .actions { display: flex; flex-direction: column; gap: 12px; padding: 12px 24px 24px; }
+  .tabs { display: flex; border-top: 1px solid var(--line); padding: 6px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .tabs button { flex: 1; height: 48px; background: none; border: 0; font-size: 15px; font-weight: 500; color: var(--muted); cursor: pointer; border-radius: 12px; }
+  .tabs button.on { font-weight: 700; color: var(--ink); }
+  .time { font-size: 20px; font-weight: 600; height: 44px; border-radius: 12px; border: 1.5px solid var(--chip); background: #FBF9F4; padding: 0 12px; outline: none; }
+  .time:focus { border-color: var(--green); }
+  .empty { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 24px; }
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+
+<script src="assets/yaya.js"></script>
+<script>
+(() => {
+  const { LANGS, PERSONAS, SAMPLE, ICON, esc, persona, speech } = Yaya;
+
+  const CALLS = [
+    { d: 'Lunes', s: 'L', f: '7 dic', min: 8, ok: true, frase: 'Ha venido la vecina y hemos tomado café en el patio.', temas: ['La visita de la vecina', 'Las macetas del patio'] },
+    { d: 'Martes', s: 'M', f: '8 dic', min: 9, ok: true, frase: 'Hoy he hecho lentejas como las de mi madre.', temas: ['El examen de conducir de su nieta', 'Las lentejas de su madre', 'La cita con el cardiólogo'] },
+    { d: 'Miércoles', s: 'X', f: '9 dic', min: 7, ok: true, frase: 'Me he reído mucho con la radio esta mañana.', temas: ['El programa de la radio', 'El frío que hace'] },
+    { d: 'Jueves', s: 'J', f: '10 dic', min: 8, ok: true, frase: 'Ya he ido al cardiólogo y está todo bien.', temas: ['La visita al cardiólogo', 'El autobús de vuelta'] },
+    { d: 'Viernes', s: 'V', f: '11 dic', min: 5, ok: false, frase: 'Ya he picado algo, no ceno.', temas: ['Que no le apetece cenar', 'El examen de su nieta'] },
+    { d: 'Sábado', s: 'S', f: '12 dic', min: 4, ok: false, frase: 'Hoy no tengo hambre.', temas: ['Que no tiene hambre', 'El tiempo'] },
+    { d: 'Domingo', s: 'D', f: '13 dic', min: 4, ok: false, frase: 'Me he saltado la comida.', temas: ['Que se ha saltado la comida', 'Los planes de la semana'] }
+  ];
+
+  const local = Yaya.load();
+  let S = Yaya.importFromHash();
+  if (S && local.alta && local.mayor.nombre === S.mayor.nombre) {
+    local.voz = S.voz; local.idioma = S.idioma; local.mayor.hora = S.mayor.hora;
+    S = local;
+  }
+  if (S) Yaya.save(S); else S = local;
+
+  let view = { tab: 'semana', sub: null, call: null };
+  let entering = true;
+  const save = () => Yaya.save(S);
+  const n = () => S.mayor.nombre.trim() || 'Tu familiar';
+  const hasData = () => S.alta || S.mayor.nombre.trim();
+
+  function tabs() {
+    const t = (id, label) => `<button class="${view.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}" aria-current="${view.tab === id ? 'page' : 'false'}">${label}</button>`;
+    return `<nav class="tabs" aria-label="Secciones">${t('semana', 'Semana')}${t('llamadas', 'Llamadas')}${t('ajustes', 'Ajustes')}</nav>`;
+  }
+  const mainOpen = () => `<main class="${entering ? 'enter' : ''}">`;
+
+  function emptyView() {
+    return `
+      <div class="top"><span class="logo">yaya</span></div>
+      <div class="empty">
+        <h1>Todavía no hay nadie a quien llamar.</h1>
+        <p class="lead" style="margin-top:0">Da de alta a tu madre, a tu padre o a quien quieras cuidar, y aquí verás cómo está cada día.</p>
+        <a class="btn block" href="alta.html">Empezar el alta</a>
+        <button class="btn ghost block" data-act="demo">Ver un ejemplo con Carmen</button>
+      </div>`;
+  }
+
+  function semanaView() {
+    const max = Math.max(...CALLS.map((c) => c.min));
+    const bars = CALLS.map((c, i) => `<i class="${c.ok ? '' : 'w'}" style="--i:${i};height:${Math.round((c.min / max) * 100)}%"></i>`).join('');
+    const days = CALLS.map((c) => `<span class="${c.ok ? '' : 'w'}">${c.s}</span>`).join('');
+    const quien = S.personas[0] ? esc(S.personas[0].nombre) : 'su familia';
+    const totalTomas = Math.max(S.mayor.meds.length, 1) * 7;
+    const ind = (t, d, st, warn, act) => `
+      <${act ? 'button data-act="' + act + '"' : 'div'} class="ind">
+        <span class="dot ${warn ? 'w' : ''}"></span>
+        <span class="txt"><span class="t" style="display:block">${t}</span><span class="d" style="display:block">${d}</span></span>
+        <span class="st ${warn ? 'w' : ''}">${st}</span>
+      </${act ? 'button' : 'div'}>`;
+    return `
+      <div class="top"><span class="label">Semana del 7 al 13 de dic</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      ${mainOpen()}
+        <h1>${esc(n())} tiene buen ánimo, pero come poco.</h1>
+        ${S.pausa ? '<div class="box warn">Las llamadas están en pausa. Puedes reanudarlas en Ajustes.</div>' : ''}
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="label">Minutos de llamada</span><span style="font-size:14px;font-weight:600">7 de 7 días</span></div>
+          <div class="bars">${bars}</div>
+          <div class="days">${days}</div>
+        </div>
+        <div>
+          ${ind('Ánimo', `Habló mucho de ${quien}`, 'Bien', false)}
+          ${ind('Comida', 'Tres días seguidos sin hambre', 'A vigilar', true, 'aviso')}
+          ${ind('Memoria', 'Recordó sin ayuda la cita del jueves', 'Bien', false)}
+          ${ind('Medicación', `${totalTomas - 1} de ${totalTomas} tomas confirmadas`, 'Bien', false)}
+        </div>
+      </main>
+      ${tabs()}`;
+  }
+
+  function avisoView() {
+    const last = CALLS.slice(4).map((c) => `<div class="q"><span class="label day">${c.d.slice(0, 3)}</span><span class="say">«${esc(c.frase)}»</span></div>`).join('');
+    const tel = S.mayor.telefono.replace(/[^\d+]/g, '');
+    return `
+      <div class="top"><button class="back" data-act="closeSub">${ICON.back}Semana</button>
+        <span class="label" style="display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600"><span style="width:10px;height:10px;border-radius:5px;background:var(--red)"></span>Aviso de hoy</span></div>
+      ${mainOpen()}
+        <h1>${esc(n())} lleva <em>3 días</em> diciendo que no tiene hambre.</h1>
+        <p class="lead">Suele contarle a Yaya lo que cocina. Desde el viernes no ha hablado de ninguna comida.</p>
+        <div class="quotes">${last}</div>
+      </main>
+      <div class="actions">
+        ${tel ? `<a class="btn block" href="tel:${esc(tel)}">${ICON.phone}Llamar a ${esc(n())}</a>` : `<button class="btn block" data-act="noTel">${ICON.phone}Llamar a ${esc(n())}</button>`}
+        <button class="btn ghost block" data-act="tab" data-v="llamadas">Ver las tres llamadas</button>
+      </div>`;
+  }
+
+  function llamadasView() {
+    const rows = CALLS.map((c, i) => ({ c, i })).reverse().map(({ c, i }) => `
+      <button data-act="call" data-v="${i}">
+        <span class="dot ${c.ok ? '' : 'w'}"></span>
+        <span class="txt"><span class="t" style="display:block">${c.d} ${c.f}</span><span class="d" style="display:block">«${esc(c.frase)}»</span></span>
+        <span class="min">${c.min} min</span>
+      </button>`).join('');
+    return `
+      <div class="top"><span class="label">Llamadas de esta semana</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      ${mainOpen()}
+        <h1>Siete llamadas, siete días.</h1>
+        <div class="calls">${rows}</div>
+      </main>
+      ${tabs()}`;
+  }
+
+  function resumenHablado(c) {
+    return `Resumen de la llamada del ${c.d.toLowerCase()}. Duró ${c.min} minutos. ${n()} contó: ${c.frase} Hablaron de ${Yaya.joinY(c.temas.map((t) => t.charAt(0).toLowerCase() + t.slice(1)))}.`;
+  }
+
+  function callView() {
+    const c = CALLS[view.call];
+    const playing = speech.key === 'call-' + view.call;
+    const meds = S.mayor.meds.length
+      ? S.mayor.meds.map((m) => {
+          const done = m.hora <= S.mayor.hora;
+          return `<div class="med">${done ? ICON.tick : '<span class="ring"></span>'}<span>${esc(m.nombre)}, ${esc(m.hora)}</span><span class="st ${done ? '' : 'p'}">${done ? 'Tomada' : 'Más tarde'}</span></div>`;
+        }).join('')
+      : '<p class="note">No hay medicación apuntada. Puedes añadirla rehaciendo el alta.</p>';
+    const next = CALLS[view.call + 1];
+    return `
+      <div class="top"><button class="back" data-act="closeSub">${ICON.back}Llamadas</button><span class="label">${c.min} min</span></div>
+      ${mainOpen()}
+        <span class="label">${c.d} ${c.f}, ${esc(S.mayor.hora)}</span>
+        <p class="bigquote" style="margin-top:-12px">«${esc(c.frase)}»</p>
+        <button class="listen" data-act="listen"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? 'Parar' : 'Escuchar el resumen'}</button>
+        <div class="plain"><span class="label">Hablaron de</span>${c.temas.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+        <div class="plain"><span class="label">Medicación</span>${meds}</div>
+        <div class="box tomorrow"><span class="label">${next ? 'Al día siguiente' : 'Mañana'}</span>
+          <span>Yaya le preguntará por ${esc(c.temas[c.temas.length - 1].charAt(0).toLowerCase() + c.temas[c.temas.length - 1].slice(1))}.</span></div>
+      </main>`;
+  }
+
+  function ajustesView() {
+    const langChips = Object.entries(LANGS).map(([k, l]) =>
+      `<button class="chip ${S.idioma === k ? 'on' : ''}" data-act="idioma" data-v="${k}" aria-pressed="${S.idioma === k}">${l.nombre}</button>`).join('');
+    const list = PERSONAS.map((p) => {
+      const on = S.voz === p.id;
+      return `
+        <div class="voice ${on ? 'on' : ''}" data-act="voz" data-v="${p.id}" role="radio" aria-checked="${on}" tabindex="0">
+          <button class="play" data-act="sample" data-v="${p.id}" aria-label="Escuchar a ${p.nombre}">${speech.key === 'sample-' + p.id ? ICON.pause : ICON.play}</button>
+          <div class="info"><div class="name">${p.nombre}</div><div class="desc">${p.desc}</div></div>
+          <div class="radio">${on ? ICON.check : ''}</div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="top"><span class="label">Ajustes</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      ${mainOpen()}
+        <h1>Las llamadas de ${esc(n())}</h1>
+        <div class="toggle-row" style="border-top:1px solid var(--line)"><div class="txt"><div class="t">Pausar las llamadas</div><div class="d">Si está de viaje o ingresada en el hospital</div></div>
+          <button class="switch ${S.pausa ? 'on' : ''}" data-act="pausa" role="switch" aria-checked="${S.pausa}" aria-label="Pausar las llamadas"><span></span></button></div>
+        <label class="group"><span class="label">Hora de la llamada</span><input class="time" type="time" data-bind="hora" value="${esc(S.mayor.hora)}"></label>
+        <div class="group"><span class="label">Idioma</span><div class="chips">${langChips}</div></div>
+        <div class="group"><span class="label">Voz</span><div class="voices" role="radiogroup" aria-label="Voz">${list}</div></div>
+        <div class="group" style="align-items:flex-start">
+          <a class="link" href="alta.html" data-act="redo">Rehacer el alta</a>
+          <button class="link" data-act="wipe">Borrar los datos de este prototipo</button>
+        </div>
+        <p class="note">Prototipo: los datos de la semana son de ejemplo y no se hace ninguna llamada real.</p>
+      </main>
+      ${tabs()}`;
+  }
+
+  function render() {
+    const app = document.getElementById('app');
+    const old = app.querySelector('main');
+    const y = old ? old.scrollTop : 0;
+    if (!hasData()) app.innerHTML = emptyView();
+    else if (view.sub === 'aviso') app.innerHTML = avisoView();
+    else if (view.sub === 'call') app.innerHTML = callView();
+    else if (view.tab === 'llamadas') app.innerHTML = llamadasView();
+    else if (view.tab === 'ajustes') app.innerHTML = ajustesView();
+    else app.innerHTML = semanaView();
+    const main = app.querySelector('main');
+    if (main && !entering) main.scrollTop = y;
+    entering = false;
+  }
+
+  function nav(next) {
+    speech.stop();
+    view = Object.assign({ tab: view.tab, sub: null, call: null }, next);
+    entering = true;
+    render();
+  }
+
+  const ACTIONS = {
+    tab: (d) => nav({ tab: d.v }),
+    aviso: () => nav({ tab: 'semana', sub: 'aviso' }),
+    call: (d) => nav({ tab: 'llamadas', sub: 'call', call: Number(d.v) }),
+    closeSub: () => nav({}),
+    demo: () => { S = Yaya.ejemplo(); save(); nav({ tab: 'semana' }); },
+    noTel: () => { alert('No hay teléfono guardado en este móvil. En la app real se abriría la llamada.'); },
+    listen: () => {
+      const c = CALLS[view.call];
+      speech.toggle('call-' + view.call, resumenHablado(c), { voz: S.voz, idioma: 'es' });
+    },
+    pausa: () => { S.pausa = !S.pausa; save(); render(); },
+    idioma: (d) => { speech.stop(); S.idioma = d.v; save(); render(); },
+    voz: (d) => { S.voz = d.v; save(); render(); },
+    sample: (d) => {
+      speech.toggle('sample-' + d.v, SAMPLE[S.idioma](persona(d.v).nombre, S.mayor.hora || '11:30'), { voz: d.v, idioma: S.idioma });
+      return false;
+    },
+    redo: () => { S.step = 1; save(); },
+    wipe: () => {
+      if (!confirm('Se borran los datos de esta alta en este dispositivo. ¿Seguir?')) return;
+      speech.stop(); S = Yaya.reset(); nav({ tab: 'semana' });
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    const play = e.target.closest('[data-act="sample"]');
+    const el = play || e.target.closest('[data-act]');
+    if (!el) return;
+    const fn = ACTIONS[el.dataset.act];
+    if (fn) fn(el.dataset);
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.dataset && e.target.dataset.bind === 'hora' && e.target.value) {
+      S.mayor.hora = e.target.value; save();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('voice')) {
+      e.preventDefault();
+      S.voz = t.dataset.v; save(); render();
+      const again = document.querySelector(`.voice[data-v="${t.dataset.v}"]`);
+      if (again) again.focus();
+    }
+  });
+
+  speech.onChange(() => { if (view.sub === 'call' || view.tab === 'ajustes') render(); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yaya · Alta</title>
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 560px; width: 100%; margin: 0 auto; padding: 24px 24px 0; min-height: 60px; }
+  .back { background: none; border: 0; display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 600; cursor: pointer; padding: 4px 0; }
+  .progress { display: flex; gap: 6px; max-width: 560px; width: 100%; margin: 0 auto; padding: 14px 24px 0; }
+  .progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background .3s ease; }
+  .progress span.on { background: var(--green); }
+  main { flex: 1; max-width: 560px; width: 100%; margin: 0 auto; padding: 32px 24px 16px; display: flex; flex-direction: column; gap: 26px; }
+  main.enter > * { animation: rise .35s ease both; }
+  main.enter > *:nth-child(2) { animation-delay: 40ms; }
+  main.enter > *:nth-child(3) { animation-delay: 80ms; }
+  main.enter > *:nth-child(n+4) { animation-delay: 120ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  h1 { font-size: clamp(30px, 6vw, 40px); line-height: 1.12; font-weight: 700; letter-spacing: -.03em; }
+  .lead { font-size: 16px; line-height: 24px; color: var(--muted2); margin-top: -12px; }
+  .foot { position: sticky; bottom: 0; background: linear-gradient(to bottom, rgba(244, 241, 234, 0), var(--bg) 22%); max-width: 560px; width: 100%; margin: 0 auto; padding: 28px 24px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .quote { font-style: italic; font-size: 18px; line-height: 28px; font-weight: 500; }
+  .summary .row { align-items: flex-start; }
+  .summary .k { width: 112px; flex-shrink: 0; font-size: 13px; line-height: 24px; font-weight: 500; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+  .summary .v { flex: 1; font-size: 16px; line-height: 24px; }
+  .includes { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .includes li { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 24px; }
+  .card { border: 1.5px solid var(--chip); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #FBF9F4; }
+  .card .cardrow { display: flex; gap: 10px; }
+  .card input { height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); padding: 0 12px; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--muted2); width: 100%; min-width: 0; outline: none; }
+  .qr { display: flex; gap: 20px; align-items: center; padding: 18px; border-radius: 24px; background: var(--ink); color: var(--bg); }
+  .qr .code { background: #fff; border-radius: 14px; padding: 8px; flex-shrink: 0; line-height: 0; }
+  .qr .code svg, .qr .code img { width: 148px; height: 148px; display: block; }
+  .qr h2 { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .qr p { font-size: 15px; line-height: 22px; color: var(--sage); margin-top: 6px; }
+  .qr a { display: inline-block; margin-top: 12px; font-weight: 600; font-size: 15px; color: var(--bg); text-underline-offset: 3px; }
+  @media (max-width: 480px) { .qr { flex-direction: column; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<div id="app" style="display:contents"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="assets/yaya.js"></script>
+<script>
+(() => {
+  const { LANGS, PERSONAS, SAMPLE, PLANES, ICON, esc, persona, speech, greeting } = Yaya;
+  const STEPS = 5;
+  const PAY = 6;
+  const DONE = 7;
+
+  const RELACIONES = ['Hija', 'Hijo', 'Nieta', 'Nieto', 'Otro'];
+  const AVISOS = ['WhatsApp', 'Notificación', 'Llamada'];
+  const GUSTOS = ['Sus nietos', 'La cocina', 'Su pueblo', 'Las plantas', 'La radio', 'El fútbol', 'La música', 'Los viajes'];
+  const EVITAR = ['Su pareja fallecida', 'El hospital', 'La política', 'El dinero'];
+
+  let S = Yaya.load();
+  let error = '';
+  let paying = false;
+  let entering = true;
+
+  const save = () => Yaya.save(S);
+  const nombreMayor = () => S.mayor.nombre.trim() || 'tu familiar';
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  function chips(list, selected, act, cls = '') {
+    return list.map((v) => {
+      const on = Array.isArray(selected) ? selected.includes(v) : selected === v;
+      return `<button class="chip ${cls} ${on ? 'on' : ''}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`;
+    }).join('');
+  }
+
+  function stepOne() {
+    const c = S.cuidador;
+    return {
+      title: 'Primero, cuéntanos quién eres.',
+      body: `
+        <label class="field" id="f-nombre"><span class="label">Te llamas</span>
+          <input data-bind="cuidador.nombre" value="${esc(c.nombre)}" placeholder="Tu nombre" autocomplete="given-name"></label>
+        <div class="group"><span class="label">Eres su</span><div class="chips">${chips(RELACIONES, c.relacion, 'rel')}</div></div>
+        <label class="field" id="f-movil"><span class="label">Tu móvil</span>
+          <input data-bind="cuidador.movil" value="${esc(c.movil)}" placeholder="600 123 456" inputmode="tel" autocomplete="tel"></label>
+        <div class="group"><span class="label">Te avisamos por</span><div class="chips">${chips(AVISOS, c.aviso, 'aviso')}</div></div>`,
+      note: 'Te escribimos con el resumen de cada semana, y antes solo si algo cambia.'
+    };
+  }
+
+  function stepTwo() {
+    const m = S.mayor;
+    const meds = m.meds.map((x, i) => `
+      <div class="row"><span class="grow">${esc(x.nombre)}</span><span class="side">${esc(x.hora)}</span>
+      <button class="x" data-act="delMed" data-i="${i}" aria-label="Quitar ${esc(x.nombre)}">×</button></div>`).join('');
+    return {
+      title: '¿A quién llamamos cada día?',
+      body: `
+        <label class="field" id="f-mnombre"><span class="label">Se llama</span>
+          <input data-bind="mayor.nombre" value="${esc(m.nombre)}" placeholder="Por ejemplo, Carmen"></label>
+        <label class="field" id="f-mtel"><span class="label">Su teléfono</span>
+          <input data-bind="mayor.telefono" value="${esc(m.telefono)}" placeholder="Fijo o móvil" inputmode="tel"></label>
+        <label class="field big" id="f-hora"><span class="label">La llamada es a las</span>
+          <input type="time" data-bind="mayor.hora" value="${esc(m.hora)}"></label>
+        <div class="group"><span class="label">Medicación que le recordamos</span>
+          ${meds ? `<div class="rows">${meds}</div>` : ''}
+          <div class="adder">
+            <input id="medName" placeholder="Medicina" aria-label="Nombre de la medicina" data-enter="addMed">
+            <input id="medTime" type="time" value="09:00" aria-label="Hora de la toma" data-enter="addMed">
+            <button data-act="addMed">Añadir</button>
+          </div></div>`,
+      note: 'No tiene que instalar nada: Yaya llama a su teléfono de siempre.'
+    };
+  }
+
+  function stepThree() {
+    const people = S.personas.map((p, i) => `
+      <div class="row"><span class="grow">${esc(p.nombre)}</span><span class="side">${esc(p.rel)}</span>
+      <button class="x" data-act="delPersona" data-i="${i}" aria-label="Quitar ${esc(p.nombre)}">×</button></div>`).join('');
+    return {
+      title: `¿De qué le gusta hablar a ${esc(nombreMayor())}?`,
+      body: `
+        <div class="group"><span class="label">Le encanta hablar de</span>
+          <div class="chips">${chips(GUSTOS.concat(S.gustosExtra), S.gustos.concat(S.gustosExtra), 'gusto')}</div>
+          <div class="adder"><input id="gustoNew" placeholder="Otro tema" aria-label="Otro tema que le gusta" data-enter="addGusto"><button data-act="addGusto">Añadir</button></div></div>
+        <div class="group"><span class="label">Mejor no sacar</span>
+          <div class="chips">${chips(EVITAR.concat(S.evitarExtra), S.evitar.concat(S.evitarExtra), 'evitar', 'warn')}</div>
+          <div class="adder"><input id="evitarNew" placeholder="Otro tema" aria-label="Otro tema a evitar" data-enter="addEvitar"><button data-act="addEvitar">Añadir</button></div></div>
+        <div class="group"><span class="label">Personas de su vida</span>
+          ${people ? `<div class="rows">${people}</div>` : ''}
+          <div class="adder">
+            <input id="perName" placeholder="Nombre" aria-label="Nombre de la persona" data-enter="addPersona">
+            <input id="perRel" placeholder="Quién es: su nieta…" aria-label="Quién es" data-enter="addPersona">
+            <button data-act="addPersona">Añadir</button>
+          </div></div>`,
+      note: 'Yaya lo usa para sacar conversación y aprende más con cada llamada.'
+    };
+  }
+
+  function stepFour() {
+    const langChips = Object.entries(LANGS).map(([k, l]) =>
+      `<button class="chip ${S.idioma === k ? 'on' : ''}" data-act="idioma" data-v="${k}" aria-pressed="${S.idioma === k}">${l.nombre}</button>`).join('');
+    let warn = '';
+    if (!speech.supported) {
+      warn = '<div class="box warn">Este navegador no puede reproducir voces. Ábrelo en Chrome, Safari o Edge para escucharlas.</div>';
+    } else if (speech.ready() && !speech.hasLang(S.idioma)) {
+      warn = `<div class="box warn">Tu navegador no tiene voz en ${LANGS[S.idioma].nombre}, así que sonará con otra. En el producto real serían voces propias.</div>`;
+    }
+    const list = PERSONAS.map((p) => {
+      const on = S.voz === p.id;
+      return `
+        <div class="voice ${on ? 'on' : ''}" data-act="voz" data-v="${p.id}" role="radio" aria-checked="${on}" tabindex="0">
+          <button class="play" data-act="sample" data-v="${p.id}" aria-label="Escuchar a ${p.nombre}">${speech.key === 'sample-' + p.id ? ICON.pause : ICON.play}</button>
+          <div class="info"><div class="name">${p.nombre}</div><div class="desc">${p.desc}</div></div>
+          <div class="radio">${on ? ICON.check : ''}</div>
+        </div>`;
+    }).join('');
+    return {
+      title: 'Elige la voz de sus llamadas.',
+      body: `
+        <div class="group"><span class="label">Idioma de las llamadas</span><div class="chips">${langChips}</div></div>
+        <div class="group">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="label">Voz</span><span class="note">Toca ▶ para escuchar</span></div>
+          ${warn}
+          <div class="voices" role="radiogroup" aria-label="Voz">${list}</div></div>`,
+      note: `Será siempre la misma voz, para que ${esc(nombreMayor())} la reconozca. Puedes cambiarla cuando quieras.`
+    };
+  }
+
+  function stepFive() {
+    const p = S.permisos;
+    const t = (key, title, desc) => `
+      <div class="toggle-row"><div class="txt"><div class="t">${title}</div><div class="d">${desc}</div></div>
+      <button class="switch ${p[key] ? 'on' : ''}" data-act="perm" data-v="${key}" role="switch" aria-checked="${p[key]}" aria-label="${title}"><span></span></button></div>`;
+    return {
+      title: `${esc(cap(nombreMayor()))} tiene la última palabra.`,
+      body: `
+        <p class="lead">En la primera llamada, Yaya le dice que es una inteligencia artificial y le pide permiso. Si dice que no, no volvemos a llamar.</p>
+        <div class="group"><span class="label">Lo que verás tú</span>
+          <div>
+            ${t('resumen', 'Resumen de cada llamada', 'Ánimo, comida, memoria y medicación')}
+            ${t('frases', 'Frases suyas', 'Lo que cuenta, con sus palabras')}
+            ${t('audio', 'Audio de las llamadas', 'Solo si da su permiso en la llamada')}
+          </div></div>
+        <div class="box">Puede decirle a Yaya que deje de llamar cuando quiera. Te avisaremos.</div>`,
+      note: 'Sus datos de salud se guardan cifrados y no se usan para nada más.'
+    };
+  }
+
+  function payView() {
+    const plans = Object.entries(PLANES).map(([k, p]) => `
+      <button class="plan ${S.plan === k ? 'on' : ''}" data-act="plan" data-v="${k}" aria-pressed="${S.plan === k}">
+        <span class="label">${p.nombre}</span><span class="price">${p.precio}</span><span class="per">${p.per}</span>
+      </button>`).join('');
+    const inc = ['Una llamada cada día, a su hora', 'Resumen semanal y avisos al momento', 'Recordatorios de medicación y citas', 'Hasta 4 familiares en la misma cuenta']
+      .map((x) => `<li>${ICON.tick}${x}</li>`).join('');
+    const fin = new Date(Date.now() + 7 * 864e5).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+    return `
+      <div class="top"><button class="back" data-act="back">${ICON.back}Atrás</button><span class="label">Último paso</span></div>
+      <div class="progress">${'<span class="on"></span>'.repeat(STEPS)}</div>
+      <main class="${entering ? 'enter' : ''}">
+        <h1>La primera semana corre de nuestra cuenta.</h1>
+        <div class="plans">${plans}</div>
+        <ul class="includes">${inc}</ul>
+        <div class="group">
+          <span class="label">Pago de prueba</span>
+          <div class="card">
+            <input value="4242 4242 4242 4242" readonly aria-label="Tarjeta de prueba">
+            <div class="cardrow"><input value="12 / 30" readonly aria-label="Caducidad de prueba"><input value="123" readonly aria-label="Código de prueba"></div>
+            <p class="note">Esto es un prototipo: la tarjeta es de mentira, no se puede editar y no se cobra ni se guarda nada.</p>
+          </div>
+        </div>
+      </main>
+      <div class="foot">
+        <p class="note">No se cobra nada hasta el ${fin}. Cancelas cuando quieras.</p>
+        <button class="btn block" data-act="pay" ${paying ? 'disabled' : ''}>${paying ? 'Activando la prueba…' : 'Empezar la semana gratis'}</button>
+      </div>`;
+  }
+
+  function qrBlock() {
+    const url = Yaya.appLink(S);
+    const local = location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname);
+    let code = '';
+    try {
+      const qr = window.qrcode(0, 'L');
+      qr.addData(url);
+      qr.make();
+      code = qr.createSvgTag(4, 0);
+    } catch (e) { code = ''; }
+    return `
+      <div class="qr">
+        ${code ? `<div class="code" aria-label="Código QR para abrir la app">${code}</div>` : ''}
+        <div>
+          <h2>Llévate Yaya en el móvil</h2>
+          <p>${code
+            ? (local ? 'Este QR funcionará desde el móvil cuando la web esté publicada. Mientras tanto, abre la app aquí.' : 'Escanea el código con la cámara del móvil para abrir la app con los datos de esta alta.')
+            : 'No se ha podido crear el código QR. Abre la app desde este enlace.'}</p>
+          <a href="${esc(url)}">Abrir la app aquí</a>
+        </div>
+      </div>`;
+  }
+
+  function doneView() {
+    const m = S.mayor;
+    const c = S.cuidador;
+    const p = persona(S.voz);
+    const playing = speech.key === 'greeting';
+    const meds = m.meds.length ? m.meds.map((x) => `${esc(x.nombre)} a las ${esc(x.hora)}`).join('<br>') : 'Ninguna';
+    const gustos = S.gustos.concat(S.gustosExtra);
+    const evitar = S.evitar.concat(S.evitarExtra);
+    const ver = [S.permisos.resumen && 'Resumen', S.permisos.frases && 'Frases suyas', S.permisos.audio && 'Audio, si da permiso'].filter(Boolean);
+    const row = (k, v) => `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+    return `
+      <div class="top"><a class="logo" href="index.html">yaya</a><span class="label">Todo listo</span></div>
+      <main class="${entering ? 'enter' : ''}">
+        <h1>Yaya llamará a ${esc(cap(nombreMayor()))} cada día a las ${esc(m.hora)}.</h1>
+        <div class="group">
+          <span class="label">Así empezará su primera llamada</span>
+          <p class="quote">«${esc(greeting(S))}»</p>
+          <button class="listen" data-act="greeting"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? 'Parar' : `Escuchar a ${p.nombre}`}</button>
+        </div>
+        ${qrBlock()}
+        <div class="rows summary">
+          ${row('Plan', `${PLANES[S.plan].nombre}, ${PLANES[S.plan].precio} ${PLANES[S.plan].per}`)}
+          ${row('Voz', `${p.nombre}, en ${LANGS[S.idioma].nombre}`)}
+          ${row('Te avisamos', `${esc(c.aviso)} al ${esc(c.movil)}`)}
+          ${row('Medicación', meds)}
+          ${row('Le gusta', gustos.length ? esc(gustos.join(', ')) : 'Sin temas')}
+          ${row('Evitar', evitar.length ? esc(evitar.join(', ')) : 'Nada')}
+          ${row('Verás', ver.length ? ver.join(', ') : 'Nada')}
+        </div>
+        <p class="note">Esto es un prototipo: no se hace ninguna llamada real.</p>
+      </main>
+      <div class="foot">
+        <button class="btn ghost block" data-act="edit">Cambiar algo</button>
+        <button class="link" data-act="reset">Empezar de nuevo</button>
+      </div>`;
+  }
+
+  const VIEWS = [null, stepOne, stepTwo, stepThree, stepFour, stepFive];
+
+  function render() {
+    const app = document.getElementById('app');
+    const y = window.scrollY;
+    if (S.step >= DONE) {
+      app.innerHTML = doneView();
+    } else if (S.step === PAY) {
+      app.innerHTML = payView();
+    } else {
+      const s = VIEWS[S.step]();
+      const bars = Array.from({ length: STEPS }, (_, i) => `<span class="${i < S.step ? 'on' : ''}"></span>`).join('');
+      app.innerHTML = `
+        <div class="top">
+          ${S.step > 1 ? `<button class="back" data-act="back">${ICON.back}Atrás</button>` : '<a class="logo" href="index.html">yaya</a>'}
+          <span class="label">Paso ${S.step} de ${STEPS}</span>
+        </div>
+        <div class="progress">${bars}</div>
+        <main class="${entering ? 'enter' : ''}"><h1>${s.title}</h1>${s.body}</main>
+        <div class="foot">
+          ${error ? `<p class="error" role="alert">${error}</p>` : `<p class="note">${s.note}</p>`}
+          <button class="btn block" data-act="next">Continuar</button>
+        </div>`;
+    }
+    if (entering) window.scrollTo(0, 0); else window.scrollTo(0, y);
+    entering = false;
+  }
+
+  function go(step) {
+    speech.stop();
+    error = '';
+    S.step = step;
+    save();
+    entering = true;
+    render();
+  }
+
+  function markInvalid(ids) {
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) el.classList.add('invalid'); });
+    const first = document.getElementById(ids[0]);
+    if (first) first.querySelector('input').focus();
+  }
+
+  function validate() {
+    if (S.step === 1) {
+      const bad = [];
+      if (!S.cuidador.nombre.trim()) bad.push('f-nombre');
+      if (S.cuidador.movil.replace(/\D/g, '').length < 9) bad.push('f-movil');
+      if (bad.length) return { msg: 'Escribe tu nombre y un móvil de 9 cifras para poder avisarte.', bad };
+    }
+    if (S.step === 2) {
+      const bad = [];
+      if (!S.mayor.nombre.trim()) bad.push('f-mnombre');
+      if (S.mayor.telefono.replace(/\D/g, '').length < 9) bad.push('f-mtel');
+      if (!S.mayor.hora) bad.push('f-hora');
+      if (bad.length) return { msg: 'Necesitamos su nombre, un teléfono de 9 cifras y la hora de la llamada.', bad };
+    }
+    return null;
+  }
+
+  function addTo(listKey, extraKey, inputId, presets) {
+    const input = document.getElementById(inputId);
+    const v = input.value.trim();
+    if (!v) { input.focus(); return; }
+    const label = cap(v);
+    if (presets.includes(label)) {
+      if (!S[listKey].includes(label)) S[listKey].push(label);
+    } else if (!S[extraKey].includes(label)) {
+      S[extraKey].push(label);
+    }
+    save(); render();
+    const again = document.getElementById(inputId);
+    if (again) again.focus();
+  }
+
+  function toggleIn(listKey, extraKey, v) {
+    if (S[extraKey].includes(v)) S[extraKey] = S[extraKey].filter((x) => x !== v);
+    else if (S[listKey].includes(v)) S[listKey] = S[listKey].filter((x) => x !== v);
+    else S[listKey].push(v);
+  }
+
+  const NAV = ['back', 'next', 'edit', 'reset', 'pay'];
+  const ACTIONS = {
+    back: () => go(S.step - 1),
+    next: () => {
+      const bad = validate();
+      if (bad) { error = bad.msg; render(); markInvalid(bad.bad); return; }
+      go(S.step + 1);
+    },
+    rel: (d) => { S.cuidador.relacion = d.v; },
+    aviso: (d) => { S.cuidador.aviso = d.v; },
+    addMed: () => {
+      const name = document.getElementById('medName');
+      const time = document.getElementById('medTime');
+      if (!name.value.trim()) { name.focus(); return false; }
+      S.mayor.meds.push({ nombre: name.value.trim(), hora: time.value || '09:00' });
+      save(); render();
+      document.getElementById('medName').focus();
+      return false;
+    },
+    delMed: (d) => { S.mayor.meds.splice(Number(d.i), 1); },
+    gusto: (d) => toggleIn('gustos', 'gustosExtra', d.v),
+    evitar: (d) => toggleIn('evitar', 'evitarExtra', d.v),
+    addGusto: () => { addTo('gustos', 'gustosExtra', 'gustoNew', GUSTOS); return false; },
+    addEvitar: () => { addTo('evitar', 'evitarExtra', 'evitarNew', EVITAR); return false; },
+    addPersona: () => {
+      const name = document.getElementById('perName');
+      const rel = document.getElementById('perRel');
+      if (!name.value.trim()) { name.focus(); return false; }
+      S.personas.push({ nombre: name.value.trim(), rel: rel.value.trim() });
+      save(); render();
+      document.getElementById('perName').focus();
+      return false;
+    },
+    delPersona: (d) => { S.personas.splice(Number(d.i), 1); },
+    idioma: (d) => { speech.stop(); S.idioma = d.v; },
+    voz: (d) => { S.voz = d.v; },
+    sample: (d) => {
+      speech.toggle('sample-' + d.v, SAMPLE[S.idioma](persona(d.v).nombre, S.mayor.hora || '11:30'), { voz: d.v, idioma: S.idioma });
+      return false;
+    },
+    perm: (d) => { S.permisos[d.v] = !S.permisos[d.v]; },
+    plan: (d) => { S.plan = d.v; },
+    pay: () => {
+      if (paying) return;
+      paying = true; render();
+      setTimeout(() => { paying = false; S.alta = true; go(DONE); }, 1100);
+    },
+    greeting: () => { speech.toggle('greeting', greeting(S), { voz: S.voz, idioma: S.idioma }); return false; },
+    edit: () => go(1),
+    reset: () => { speech.stop(); S = Yaya.reset(); go(1); }
+  };
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const fn = ACTIONS[el.dataset.act];
+    if (!fn) return;
+    const result = fn(el.dataset);
+    if (result === false || NAV.includes(el.dataset.act)) return;
+    save(); render();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (e.key === 'Enter' && t.dataset && t.dataset.enter) {
+      e.preventDefault();
+      ACTIONS[t.dataset.enter]();
+      return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('voice')) {
+      e.preventDefault();
+      S.voz = t.dataset.v; save(); render();
+      const again = document.querySelector(`.voice[data-v="${t.dataset.v}"]`);
+      if (again) again.focus();
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    const path = e.target.dataset && e.target.dataset.bind;
+    if (!path) return;
+    const [a, b] = path.split('.');
+    S[a][b] = e.target.value;
+    const field = e.target.closest('.field');
+    if (field) field.classList.remove('invalid');
+    save();
+  });
+
+  speech.onChange(() => { if (S.step === 4 || S.step >= DONE) render(); });
+  render();
+})();
+</script>
+</body>
+</html>

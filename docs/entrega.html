@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yaya · HW2 Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 16mm 16mm 14mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #1C2620; --green: #3D5A3A; --soft: #E2E7DA; --muted: #5A665D; --line: #D8D3C6; --bg: #F4F1EA; --amber: #B8821A; }
+  body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  section { break-after: page; }
+  section:last-child { break-after: auto; }
+  .logo { font-weight: 800; font-size: 15pt; color: var(--green); letter-spacing: -.03em; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 22px; }
+  .head span { color: var(--muted); font-size: 9pt; }
+  h1 { font-size: 30pt; line-height: 1.08; letter-spacing: -.03em; font-weight: 700; max-width: 15cm; }
+  h2 { font-size: 17pt; letter-spacing: -.02em; font-weight: 700; margin-bottom: 4px; }
+  h3 { font-size: 11pt; font-weight: 700; margin-bottom: 2px; }
+  p { max-width: 16cm; }
+  .sub { color: var(--muted); margin-bottom: 14px; }
+  .by { color: var(--muted); margin: 10px 0 26px; }
+  .block { margin-bottom: 20px; }
+  .num { color: var(--green); font-weight: 700; }
+  .link { display: block; background: var(--soft); border-radius: 10px; padding: 12px 14px; margin: 8px 0; }
+  .link a { color: var(--green); font-weight: 700; font-size: 12pt; text-decoration: none; }
+  .link small { display: block; color: var(--muted); font-size: 9pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin-top: 6px; }
+  td { border-top: 1px solid var(--line); padding: 6px 8px 6px 0; vertical-align: top; }
+  td:first-child { color: var(--muted); width: 3.6cm; }
+
+  /* Wireframes de baja fidelidad */
+  .wfs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 12px; margin-top: 10px; }
+  .wfs figure { break-inside: avoid; }
+  .wf { border: 1.5px solid #555; border-radius: 12px; height: 268px; padding: 12px 9px 9px; display: flex; flex-direction: column; gap: 6px; background: #fff; font-size: 6.5pt; color: #555; }
+  .wf .t { height: 7px; background: #444; border-radius: 2px; width: 82%; }
+  .wf .t.s { width: 50%; margin-bottom: 4px; }
+  .wf .l { font-size: 6pt; text-transform: uppercase; letter-spacing: .06em; margin-top: 3px; }
+  .wf .in { border-bottom: 1.2px solid #999; height: 13px; }
+  .wf .big { font-size: 13pt; font-weight: 700; color: #444; line-height: 1; }
+  .wf .chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .wf .chips i { border: 1px solid #888; border-radius: 9px; height: 11px; width: 30px; }
+  .wf .chips i.on { background: #666; }
+  .wf .row { display: flex; align-items: center; gap: 5px; border: 1px solid #bbb; border-radius: 6px; padding: 4px 5px; }
+  .wf .row.on { background: #e4e4e4; border-color: #555; }
+  .wf .row b { width: 12px; height: 12px; border-radius: 6px; border: 1px solid #555; flex-shrink: 0; font-size: 5pt; line-height: 11px; text-align: center; font-weight: 400; }
+  .wf .row u { flex: 1; height: 4px; background: #999; border-radius: 2px; text-decoration: none; }
+  .wf .row em { width: 9px; height: 9px; border-radius: 5px; border: 1px solid #555; flex-shrink: 0; }
+  .wf .row.on em { background: #444; }
+  .wf .sw { margin-left: auto; width: 16px; height: 9px; border-radius: 5px; background: #666; flex-shrink: 0; }
+  .wf .two { display: flex; gap: 5px; }
+  .wf .two div { flex: 1; border: 1px solid #888; border-radius: 6px; height: 34px; padding: 4px; font-weight: 700; color: #444; }
+  .wf .two div.on { border-width: 2px; background: #eee; }
+  .wf .card { border: 1px dashed #888; border-radius: 6px; padding: 5px; }
+  .wf .qr { width: 54px; height: 54px; align-self: center; background: repeating-conic-gradient(#444 0 25%, #fff 0 50%) 0 0 / 9px 9px; border: 3px solid #fff; outline: 1px solid #888; }
+  .wf .bars { display: flex; align-items: flex-end; gap: 3px; height: 30px; }
+  .wf .bars i { flex: 1; background: #777; border-radius: 3px; }
+  .wf .bars i.w { background: #bbb; }
+  .wf .sp { flex: 1; }
+  .wf .btn { height: 18px; border-radius: 9px; background: #444; color: #fff; font-size: 6.5pt; display: flex; align-items: center; justify-content: center; }
+  .wf .tabs { display: flex; justify-content: space-around; border-top: 1px solid #bbb; padding-top: 5px; }
+  figcaption { font-size: 8.5pt; margin-top: 6px; line-height: 1.35; }
+  figcaption b { display: block; }
+  figcaption span { color: var(--muted); }
+
+  .shots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 10px; margin-top: 10px; }
+  .shots img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .shots figcaption { font-size: 8pt; color: var(--muted); }
+
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; break-inside: avoid; }
+  .task .say { font-style: italic; font-weight: 500; font-size: 11pt; margin: 4px 0 8px; }
+  .task dl { display: grid; grid-template-columns: 2.6cm 1fr; gap: 3px 8px; font-size: 9.5pt; }
+  .task dt { color: var(--muted); }
+  ul { padding-left: 16px; font-size: 9.5pt; }
+  li { margin-bottom: 2px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<section>
+  <div class="head"><span class="logo">yaya</span><span>HW2 · Prototype · Technical Product Management</span></div>
+  <h1>A daily phone call for a parent who lives alone, set up by their family in five minutes.</h1>
+  <p class="by">Mayda Morales Viera · December 2026</p>
+
+  <div class="block">
+    <h2><span class="num">1.</span> Problem</h2>
+    <p>Adults whose elderly parents live alone worry every day about whether they are fine, have eaten and have taken their medication, but they cannot phone daily and their parents will not install or learn an app. Yaya is an AI voice that calls the parent on their usual phone every day and tells the family how they are. The feature prototyped here is the <b>family sign-up</b>: in one short flow the son or daughter says who to call and when, what to talk about, and chooses the language and the voice that will always make the calls, because without that setup, and without a voice the parent accepts, there is no product.</p>
+  </div>
+
+  <div class="block">
+    <h2><span class="num">3.</span> Prototype</h2>
+    <p class="sub">Working code, not a clickable mockup. Open it on a laptop or a phone.</p>
+    <div class="link"><a href="https://maydamv.github.io/yaya/">https://maydamv.github.io/yaya/</a><small>Website. “Empezar la semana gratis” starts the sign-up.</small></div>
+    <table>
+      <tr><td>What works</td><td>Five-step sign-up with validation, medication list, topics, language and voice selection with <b>audible voice samples</b>, consent settings, plan choice with a test payment, confirmation with the first-call greeting read aloud, a QR that opens the family app with the data just entered, and the app itself (week summary, alert, call list, settings).</td></tr>
+      <tr><td>Stack</td><td>Static HTML, CSS and vanilla JavaScript, no build step. State in <code>localStorage</code>; voices through the browser's Web Speech API. Ready to deploy as a live service for HW3 (GitHub Pages, Vercel or Netlify).</td></tr>
+      <tr><td>Source</td><td>github.com/maydamv/yaya</td></tr>
+      <tr><td>Simulated</td><td>No real phone calls are made and nothing is charged: the payment step shows a read-only test card. The week shown in the app is sample data.</td></tr>
+      <tr><td>Language</td><td>The interface is in Spanish (first market: Spain). Button names are quoted in Spanish in the test script.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="head"><span class="logo">yaya</span><span>Wireframes · low fidelity</span></div>
+  <h2><span class="num">2.</span> Wireframes</h2>
+  <p class="sub">Key flow, before any code: from “about you” to the QR that opens the family app.</p>
+  <div class="wfs">
+    <figure><div class="wf"><div class="t"></div><div class="t s"></div><span class="l">Your name</span><div class="in"></div><span class="l">You are their</span><div class="chips"><i class="on"></i><i></i><i></i><i></i></div><span class="l">Your mobile</span><div class="in"></div><span class="l">Alert me by</span><div class="chips"><i class="on"></i><i></i><i></i></div><div class="sp"></div><div class="btn">Continue</div></div>
+      <figcaption><b>1 · About you</b><span>Who receives the summaries and alerts.</span></figcaption></figure>
+    <figure><div class="wf"><div class="t"></div><div class="t s"></div><span class="l">Their name</span><div class="in"></div><span class="l">Their phone</span><div class="in"></div><span class="l">Call time</span><div class="big">11:30</div><span class="l">Medication</span><div class="row"><u></u><span>09:00</span><span>×</span></div><div class="row"><u></u><span>+ Add</span></div><div class="sp"></div><div class="btn">Continue</div></div>
+      <figcaption><b>2 · Who we call</b><span>Name, landline, time, medication reminders.</span></figcaption></figure>
+    <figure><div class="wf"><div class="t"></div><div class="t s"></div><span class="l">Loves talking about</span><div class="chips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="in"></div><span class="l">Better avoid</span><div class="chips"><i></i><i></i><i></i></div><span class="l">People in their life</span><div class="row"><u></u><span>×</span></div><div class="sp"></div><div class="btn">Continue</div></div>
+      <figcaption><b>3 · Getting to know them</b><span>Topics, things to avoid, people.</span></figcaption></figure>
+    <figure><div class="wf"><div class="t"></div><span class="l">Language</span><div class="chips"><i class="on"></i><i></i><i></i><i></i><i></i></div><span class="l">Voice</span><div class="row"><b>▶</b><u></u><em></em></div><div class="row on"><b>▶</b><u></u><em></em></div><div class="row"><b>▶</b><u></u><em></em></div><div class="row"><b>▶</b><u></u><em></em></div><div class="sp"></div><div class="btn">Continue</div></div>
+      <figcaption><b>4 · Language and voice</b><span>Play each voice, pick the one that always calls.</span></figcaption></figure>
+    <figure><div class="wf"><div class="t"></div><div class="t s"></div><div class="card">First call: Yaya says it is an AI and asks permission.</div><span class="l">What the family sees</span><div class="row"><u></u><span class="sw"></span></div><div class="row"><u></u><span class="sw"></span></div><div class="row"><u></u><span class="sw" style="background:#ccc"></span></div><div class="sp"></div><div class="btn">Continue</div></div>
+      <figcaption><b>5 · Their consent</b><span>The parent has the last word.</span></figcaption></figure>
+    <figure><div class="wf"><div class="t"></div><div class="t s"></div><div class="two"><div class="on">9 €<br><span style="font-weight:400">month</span></div><div>90 €<br><span style="font-weight:400">year</span></div></div><div class="row"><u></u></div><div class="row"><u></u></div><span class="l">Test payment</span><div class="card">4242 4242 4242 4242</div><div class="sp"></div><div class="btn">Start free week</div></div>
+      <figcaption><b>6 · Plan and payment</b><span>7 days free, test card only.</span></figcaption></figure>
+    <figure><div class="wf"><div class="t"></div><div class="t s"></div><div class="card">“Hola, Carmen. Soy Elena, de Yaya…”</div><div class="row on"><b>▶</b><u></u></div><div class="qr"></div><span style="text-align:center">Scan to open the app</span><div class="row"><u></u></div><div class="row"><u></u></div><div class="sp"></div></div>
+      <figcaption><b>7 · All set</b><span>First-call greeting, QR for the app, summary.</span></figcaption></figure>
+    <figure><div class="wf"><span class="l">This week</span><div class="t"></div><div class="t s"></div><div class="bars"><i style="height:80%"></i><i style="height:95%"></i><i style="height:75%"></i><i style="height:85%"></i><i class="w" style="height:55%"></i><i class="w" style="height:45%"></i><i class="w" style="height:45%"></i></div><div class="row"><u></u><span>OK</span></div><div class="row on"><u></u><span>Watch</span></div><div class="row"><u></u><span>OK</span></div><div class="sp"></div><div class="tabs"><span>Week</span><span>Calls</span><span>Settings</span></div></div>
+      <figcaption><b>8 · Family app</b><span>Weekly summary; “Watch” opens the alert.</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><span class="logo">yaya</span><span>Designs · Paper</span></div>
+  <h2>Screen designs</h2>
+  <p class="sub">The wireframes taken to high fidelity in Paper, before writing the code. Top row: sign-up. Bottom row: what the family sees afterwards.</p>
+  <div class="shots">
+    <figure><img src="designs/01-sobre-ti.png" alt=""><figcaption>1 · About you</figcaption></figure>
+    <figure><img src="designs/02-alta.png" alt=""><figcaption>2 · Who we call</figcaption></figure>
+    <figure><img src="designs/03-conocer.png" alt=""><figcaption>3 · Getting to know them</figcaption></figure>
+    <figure><img src="designs/04-idioma-y-voz.png" alt=""><figcaption>4 · Language and voice</figcaption></figure>
+    <figure><img src="designs/05-permiso.png" alt=""><figcaption>5 · Their consent</figcaption></figure>
+    <figure><img src="designs/06-plan.png" alt=""><figcaption>6 · Plan and price</figcaption></figure>
+    <figure><img src="designs/07-semana.png" alt=""><figcaption>7 · Weekly summary</figcaption></figure>
+    <figure><img src="designs/08-aviso.png" alt=""><figcaption>8 · Alert</figcaption></figure>
+    <figure><img src="designs/09-llamada.png" alt=""><figcaption>9 · Call detail</figcaption></figure>
+    <figure><img src="designs/10-notificaciones.png" alt=""><figcaption>10 · Notifications</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><span class="logo">yaya</span><span>Test script</span></div>
+  <h2><span class="num">4.</span> Test script</h2>
+  <p class="sub">For Monday. Open the link, use Chrome or Safari with the sound on, and think aloud. Read each task to the tester and do not help unless they are stuck for more than a minute.</p>
+
+  <div class="task">
+    <h3>Task 1 · Set up the daily call</h3>
+    <p class="say">“Your mother Carmen lives alone. Sign up so Yaya calls her every day at 10:15 and reminds her to take one medicine in the morning.”</p>
+    <dl>
+      <dt>Starts at</dt><dd>The website. They must find “Empezar la semana gratis” themselves.</dd>
+      <dt>Done when</dt><dd>They reach step 3 of 5 with a name, a phone number, 10:15 as call time and one medicine in the list.</dd>
+      <dt>Watch for</dt><dd>Do they notice the medicine is only saved after “Añadir”? Is the phone error message clear?</dd>
+    </dl>
+  </div>
+  <div class="task">
+    <h3>Task 2 · Choose the voice</h3>
+    <p class="say">“Carmen speaks Catalan at home. Make Yaya call her in Catalan, listen to at least two voices and keep the one you would trust to talk to your mother.”</p>
+    <dl>
+      <dt>Starts at</dt><dd>Step 3, where task 1 ended.</dd>
+      <dt>Done when</dt><dd>Language is “Català”, they have played two or more samples, and a voice is selected in step 4.</dd>
+      <dt>Watch for</dt><dd>Do they understand that ▶ plays and the row selects? Do they realise the choice is permanent (“always the same voice”)?</dd>
+    </dl>
+  </div>
+  <div class="task">
+    <h3>Task 3 · Finish, pay and check on her</h3>
+    <p class="say">“Finish the sign-up with the yearly plan. Then open the family app and tell me what Yaya is worried about this week.”</p>
+    <dl>
+      <dt>Starts at</dt><dd>Step 4, where task 2 ended.</dd>
+      <dt>Done when</dt><dd>They complete the test payment, open the app (QR on a phone, or “Abrir la app aquí”), and say that Carmen has not been hungry for three days.</dd>
+      <dt>Watch for</dt><dd>Do they hesitate at the card (it is a test card)? Do they find the alert by tapping “Comida”, or do they look in “Llamadas”?</dd>
+    </dl>
+  </div>
+
+  <div class="cols">
+    <div><h3>After the three tasks, ask</h3>
+      <ul><li>What did you expect to happen after you paid?</li><li>Would you let this voice call your own mother? Why?</li><li>What was missing before you would give a real phone number?</li></ul></div>
+    <div><h3>What I record</h3>
+      <ul><li>Completed without help, with help, or abandoned.</li><li>Time per task and the first place they tapped.</li><li>Any sentence they read twice or misunderstood.</li></ul></div>
+  </div>
+</section>
+
+</body>
+</html>
