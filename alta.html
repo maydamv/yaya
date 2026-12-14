@@ -21,6 +21,9 @@
   .progress::before { content: ''; position: absolute; left: 24px; right: 24px; bottom: 0; height: 4px; border-radius: 2px; background: var(--line); }
   .progress span { position: relative; height: 4px; border-radius: 2px; background: var(--green); width: calc(var(--w) * 1); flex: none; min-width: 4px; transition: width .4s ease; }
   .qhead { display: flex; flex-direction: column; gap: 10px; }
+  .own { display: flex; flex-direction: column; gap: 8px; }
+  .own .label { color: var(--muted2); text-transform: none; letter-spacing: 0; font-size: 15px; line-height: 21px; font-weight: 600; }
+  .adder:has(input:not([type=time]):not(:placeholder-shown)) button { background: var(--green); color: #fff; }
   .qhead .lead { margin-top: 0; }
   .field.solo input { font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -.01em; }
   .chips.big .chip { height: 48px; padding: 0 20px; font-size: 17px; border-radius: 24px; }
@@ -134,11 +137,13 @@
     { id: 'gustos', sec: 'secThem', optional: () => !filled(S.gustos.concat(S.gustosExtra)),
       view: () => ({ title: t('s3Title', esc(nombreMayor())), lead: t('qLikesLead'), body: `
         <div class="chips">${chips(GUSTOS.concat(S.gustosExtra), S.gustos.concat(S.gustosExtra), 'gusto', '', topicLabel)}</div>
-        <div class="adder"><input id="gustoNew" placeholder="${t('s3OtherPh')}" aria-label="${t('s3OtherLikeAria')}" data-enter="addGusto"><button data-act="addGusto">${t('add')}</button></div>` }) },
+        <div class="own"><label class="label" for="gustoNew">${t('ownLike')}</label>
+        <div class="adder"><input id="gustoNew" placeholder="${t('ownLikePh')}" data-enter="addGusto"><button data-act="addGusto">${t('add')}</button></div></div>` }) },
     { id: 'evitar', sec: 'secThem', optional: () => !filled(S.evitar.concat(S.evitarExtra)),
       view: () => ({ title: t('qAvoid'), lead: t('qAvoidLead'), body: `
         <div class="chips">${chips(EVITAR.concat(S.evitarExtra), S.evitar.concat(S.evitarExtra), 'evitar', 'warn', topicLabel)}</div>
-        <div class="adder"><input id="evitarNew" placeholder="${t('s3OtherPh')}" aria-label="${t('s3OtherAvoidAria')}" data-enter="addEvitar"><button data-act="addEvitar">${t('add')}</button></div>` }) },
+        <div class="own"><label class="label" for="evitarNew">${t('ownAvoid')}</label>
+        <div class="adder"><input id="evitarNew" placeholder="${t('ownAvoidPh')}" data-enter="addEvitar"><button data-act="addEvitar">${t('add')}</button></div></div>` }) },
     { id: 'personas', sec: 'secThem', optional: () => !filled(S.personas),
       view: () => {
         const people = S.personas.map((x, i) => `
@@ -329,7 +334,17 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
     return S.step === 1 && Q().check ? Q().check() : null;
   }
 
+  /* Lo que se ha escrito y no se ha añadido no se pierde al continuar. */
+  function flushAdders() {
+    const has = (id) => { const el = document.getElementById(id); return !!(el && el.value.trim()); };
+    if (has('gustoNew')) ACTIONS.addGusto();
+    if (has('evitarNew')) ACTIONS.addEvitar();
+    if (has('medName')) ACTIONS.addMed();
+    if (has('perName')) ACTIONS.addPersona();
+  }
+
   function next() {
+    if (S.step === 1) flushAdders();
     const bad = validate();
     if (bad) { error = bad.msg; render(); markInvalid(bad.bad); return; }
     if (S.step === 1 && S.q < N) go(1, S.q + 1);
@@ -446,6 +461,13 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
   });
 
   document.addEventListener('input', (e) => {
+    const adder = e.target.closest && e.target.closest('.adder');
+    if (adder && S.step === 1) {
+      const btn = document.querySelector('[data-act=next]');
+      const typed = [...adder.querySelectorAll('input:not([type=time])')].some((i) => i.value.trim());
+      const skip = Q().optional && Q().optional();
+      if (btn) btn.textContent = typed || !skip ? t('next') : t('skip');
+    }
     const path = e.target.dataset && e.target.dataset.bind;
     if (!path) return;
     const [a, b] = path.split('.');

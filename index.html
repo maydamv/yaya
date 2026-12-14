@@ -121,7 +121,7 @@
   .home-tag b { display: block; font-size: 13px; line-height: 17px; }
   .home-tag span { display: block; font-size: 12px; line-height: 16px; color: var(--sage); }
 
-  section { padding: 96px 0; }
+  section { padding: 76px 0; }
   .split { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: start; }
   .split .lead { font-size: 18px; line-height: 28px; color: var(--muted2); margin-top: 20px; max-width: 34ch; }
 
@@ -137,7 +137,7 @@
   .alerts { background: var(--ink); color: var(--bg); }
   .alerts h2 { max-width: 18ch; }
   .alerts .lead { color: var(--sage); }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-top: 56px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; margin-top: 56px; }
   .ncard .when { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sage); margin: 0 0 8px 6px; }
   .ncard .n { display: flex; gap: 12px; padding: 16px; border-radius: 20px; background: var(--bg); color: var(--ink); height: calc(100% - 28px); }
   .ncard b { font-size: 16px; line-height: 22px; display: block; }
@@ -192,8 +192,6 @@
     <a class="logo" href="index.html">yaya</a>
     <nav aria-label="Secciones" data-i18n-aria="navAria">
       <a href="#dia" data-i18n="navHow">Cómo funciona</a>
-      <a href="#avisos" data-i18n="navAlerts">Avisos</a>
-      <a href="#voces" data-i18n="navVoices">Voces</a>
       <a href="#precio" data-i18n="navPrice">Precio</a>
       <a href="llamada.html" data-i18n="navTalk">Habla con Yaya</a>
     </nav>
@@ -216,7 +214,6 @@
         <a class="btn" href="alta.html" data-i18n="cta">Empezar la semana gratis</a>
         <button class="btn ghost" id="listenCall" data-i18n="listen">Escuchar una llamada</button>
       </div>
-      <p class="note fine" data-i18n-html="heroFine"></p>
     </div>
 
     <div class="stage">
@@ -271,11 +268,9 @@
       <p class="lead" data-i18n="dayLead">Diez minutos de conversación para ella. Un mensaje corto para ti.</p>
     </div>
     <ol class="timeline" id="timeline">
-      <li><time data-i18n="t0time">Día 1</time><span class="dot"></span><div><h3 data-i18n="t0h"></h3><p data-i18n="t0p"></p></div></li>
-      <li><time>11:30</time><span class="dot"></span><div><h3 data-i18n="t1h">Suena su teléfono de siempre</h3><p data-i18n="t1p">Sin app ni pantallas. Carmen descuelga y al otro lado está la misma voz de todos los días.</p></div></li>
-      <li><time>11:32</time><span class="dot"></span><div><h3 data-i18n="t2h">Hablan de lo suyo</h3><p data-i18n="t2p">De sus nietos, de lo que cocina, del pueblo. Yaya le recuerda las pastillas y la cita del médico.</p></div></li>
-      <li><time>11:40</time><span class="dot"></span><div><h3 data-i18n="t3h">Te llega el resumen</h3><p data-i18n="t3p">Cómo está de ánimo, si ha comido, si se ha tomado la medicación y la frase del día.</p></div></li>
-      <li><time data-i18n="t4time">Dom.</time><span class="dot"></span><div><h3 data-i18n="t4h">Ves la semana entera</h3><p data-i18n="t4p">Para comparar con las anteriores. Si algo cambia antes del domingo, lo sabes ese mismo día.</p></div></li>
+      <li><time>1</time><span class="dot"></span><div><h3 data-i18n="t0h"></h3><p data-i18n="t0p"></p></div></li>
+      <li><time>2</time><span class="dot"></span><div><h3 data-i18n="t1h">Suena su teléfono de siempre</h3><p data-i18n="t1p">Sin app ni pantallas. Carmen descuelga y al otro lado está la misma voz de todos los días.</p></div></li>
+      <li><time>3</time><span class="dot"></span><div><h3 data-i18n="t3h">Te llega el resumen</h3><p data-i18n="t3p">Cómo está de ánimo, si ha comido, si se ha tomado la medicación y la frase del día.</p></div></li>
     </ol>
   </div>
 </section>
@@ -283,12 +278,10 @@
 <section class="alerts" id="avisos">
   <div class="wrap">
     <h2 data-i18n="alertsTitle">Lo que te llega al móvil</h2>
-    <p class="lead" style="font-size:18px;line-height:28px;margin-top:20px" data-i18n="alertsLead">Un mensaje después de cada llamada, y uno distinto cuando hace falta que hagas algo.</p>
-    <div class="cards" id="cards">
+       <div class="cards" id="cards">
       <div class="ncard" style="--n:0"><p class="when" data-i18n="a1when">Después de cada llamada</p><div class="n"><div class="yicon">y</div><div><b data-i18n="goodDay">Un buen día para Carmen</b><p data-i18n="a1p">Hablaron 9 min. Hizo lentejas, se acordó de la cita del jueves y se tomó el Enalapril.</p></div></div></div>
-      <div class="ncard" style="--n:1"><p class="when" data-i18n="a2when">Si no contesta</p><div class="n"><div class="yicon">y</div><div><b data-i18n="a2t">Carmen no coge el teléfono</b><p data-i18n="a2p">La hemos llamado a las 11:30 y a las 11:45. Volvemos a probar a las 12:30.</p></div></div></div>
-      <div class="ncard" style="--n:2"><p class="when" data-i18n="a3when">Si algo cambia</p><div class="n"><div class="yicon amber">y</div><div><b data-i18n="a3t">Tercer día sin hambre</b><p data-i18n="a3p">Hoy dice que se ha saltado la comida. Toca para ver qué ha dicho estos días.</p></div></div></div>
-      <div class="ncard" style="--n:3"><p class="when" data-i18n="a4when">Si es urgente</p><div class="n"><div class="yicon red">y</div><div><b class="urgent" data-i18n="a4t">Carmen se ha caído</b><p data-i18n="a4p">Está consciente y hablando con Yaya. Llámala ya; seguimos con ella en la línea.</p></div></div></div>
+      <div class="ncard" style="--n:1"><p class="when" data-i18n="a3when">Si algo cambia</p><div class="n"><div class="yicon amber">y</div><div><b data-i18n="a3t">Tercer día sin hambre</b><p data-i18n="a3p">Hoy dice que se ha saltado la comida. Toca para ver qué ha dicho estos días.</p></div></div></div>
+      <div class="ncard" style="--n:2"><p class="when" data-i18n="a4when">Si es urgente</p><div class="n"><div class="yicon red">y</div><div><b class="urgent" data-i18n="a4t">Carmen se ha caído</b><p data-i18n="a4p">Está consciente y hablando con Yaya. Llámala ya; seguimos con ella en la línea.</p></div></div></div>
     </div>
   </div>
 </section>
@@ -333,7 +326,6 @@
         <li><span data-i18n="inc1">Una llamada cada día, a su hora</span></li>
         <li><span data-i18n="inc2">Resumen semanal y avisos al momento</span></li>
         <li><span data-i18n="inc3">Recordatorios de medicación y citas</span></li>
-        <li><span data-i18n="inc4">Hasta 4 familiares en la misma cuenta</span></li>
       </ul>
       <a class="btn" href="alta.html" data-i18n="cta">Empezar la semana gratis</a>
     </div>

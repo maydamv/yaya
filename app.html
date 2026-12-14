@@ -84,6 +84,23 @@
   .last.urgente .dot { background: #fff; }
   .try { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px; background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
   .calls .dot.r { background: var(--red); }
+  .try.soft { background: var(--soft); color: var(--green); }
+  .last .go { font-size: 14px; font-weight: 600; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tile { background: var(--soft); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .tile .k { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .v { font-size: 16px; line-height: 22px; font-weight: 700; color: var(--green); }
+  .tile.w { background: var(--amber-soft); }
+  .tile.w .k, .tile.w .v { color: var(--amber-ink); }
+  .wkhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
+  .wk { display: flex; gap: 6px; }
+  .wk span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; line-height: 16px; color: var(--muted); }
+  .wk i { width: 26px; height: 26px; border-radius: 13px; background: var(--green); }
+  .wk .w { color: var(--ink); font-weight: 700; }
+  .wk .w i { background: var(--amber); }
+  .grp { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .pill { flex-shrink: 0; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 11px; background: var(--amber-soft); color: var(--amber-ink); }
+  .pill.r { background: var(--red); color: #fff; }
   .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--soft); color: var(--green); margin-left: 6px; vertical-align: 2px; }
   .alertbox { border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 21px; background: var(--amber-soft); color: var(--amber-ink); }
   .alertbox.urgente { background: var(--red); color: #fff; }
@@ -159,42 +176,36 @@
 
   function semanaView() {
     const CALLS = calls();
-    const max = Math.max(...CALLS.map((c) => c.min));
-    const bars = CALLS.map((c, i) => `<i class="${c.ok ? '' : 'w'}" style="--i:${i};height:${Math.round((c.min / max) * 100)}%"></i>`).join('');
-    const days = CALLS.map((c) => `<span class="${c.ok ? '' : 'w'}">${c.s}</span>`).join('');
-    const quien = S.personas[0] ? esc(S.personas[0].nombre) : t('family');
-    const totalTomas = Math.max(S.mayor.meds.length, 1) * 7;
-    const ind = (tit, d, st, warn, act) => `
-      <${act ? 'button data-act="' + act + '"' : 'div'} class="ind">
-        <span class="dot ${warn ? 'w' : ''}"></span>
-        <span class="txt"><span class="t" style="display:block">${tit}</span><span class="d" style="display:block">${d}</span></span>
-        <span class="st ${warn ? 'w' : ''}">${st}</span>
-      </${act ? 'button' : 'div'}>`;
+    const days = CALLS.map((c) => `<span class="${c.ok ? '' : 'w'}"><i></i>${c.s}</span>`).join('');
+    const tile = (k, v, warn) => `<div class="tile ${warn ? 'w' : ''}"><span class="k">${k}</span><span class="v">${v}</span></div>`;
     return `
       <div class="top"><span class="label">${t('weekRange')}</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
       ${mainOpen()}
-        ${lastCard()}
         ${reales().length ? `<p class="sect">${t('weekSample')}</p>` : ''}
         <h1>${t('weekTitle', esc(n()))}</h1>
         ${S.pausa ? `<div class="box warn">${t('paused')}</div>` : ''}
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="label">${t('callMinutes')}</span><span style="font-size:14px;font-weight:600">${t('daysOf')}</span></div>
-          <div class="bars">${bars}</div>
-          <div class="days">${days}</div>
+        <button class="last vigilar" data-act="aviso">
+          <span class="dot"></span>
+          <span style="flex:1"><span class="k" style="display:block">${t('attention')}</span>
+          <span class="t" style="display:block">${t('foodNote')}</span>
+          <span class="go" style="display:block">${t('attentionCta')}</span></span></button>
+        <div class="tiles">
+          ${tile(t('mood'), t('good'), false)}
+          ${tile(t('food'), t('watch'), true)}
+          ${tile(t('meds'), t('good'), false)}
         </div>
         <div>
-          ${ind(t('mood'), t('moodNote', quien), t('good'), false)}
-          ${ind(t('food'), t('foodNote'), t('watch'), true, 'aviso')}
-          ${ind(t('memory'), t('memoryNote'), t('good'), false)}
-          ${ind(t('meds'), t('medsNote', totalTomas - 1, totalTomas), t('good'), false)}
+          <div class="wkhead"><span class="label">${t('callsWeek')}</span><span>${t('answered')}</span></div>
+          <div class="wk">${days}</div>
         </div>
+        ${lastCard()}
       </main>
       ${tabs()}`;
   }
 
   function lastCard() {
     const c = reales()[0];
-    if (!c) return '<a class="try" href="llamada.html">' + ICON.phone + t('tryCall') + '</a>';
+    if (!c) return '<a class="try soft" href="llamada.html">' + ICON.phone + t('tryCall') + '</a>';
     const lv = nivel(c);
     return `<button class="last ${lv === 'ninguna' ? '' : lv}" data-act="real" data-v="${esc(c.id)}">
       <span class="dot"></span>
@@ -220,37 +231,41 @@
   }
 
   function llamadasView() {
-    const rows = calls().map((c, i) => ({ c, i })).reverse().map(({ c, i }) => `
-      <button data-act="call" data-v="${i}">
-        <span class="dot ${c.ok ? '' : 'w'}"></span>
-        <span class="txt"><span class="t" style="display:block">${esc(c.d)} ${esc(c.f)}</span><span class="d" style="display:block">«${esc(c.frase)}»</span></span>
-        <span class="min">${t('min', c.min)}</span>
-      </button>`).join('');
-    return `
-      <div class="top"><span class="label">${t('callsTop')}</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
-      ${mainOpen()}
-        ${realRows()}
-        <h1>${t('callsTitle')}</h1>
-        ${reales().length ? `<p class="sect" style="margin-top:-14px;margin-bottom:0">${t('sampleWeek')}</p>` : ''}
-        <div class="calls">${rows}</div>
-      </main>
-      ${tabs()}`;
-  }
-
-  function realRows() {
-    const list = reales();
-    const btn = '<a class="try" href="llamada.html">' + ICON.phone + t('tryCall') + '</a>';
-    if (!list.length) return btn;
-    const rows = list.map((c) => {
+    const solo = view.filter === 'watch';
+    const CALLS = calls();
+    const reals = reales();
+    const flagged = CALLS.filter((c) => !c.ok).length + reals.filter((c) => nivel(c) !== 'ninguna').length;
+    const total = CALLS.length + reals.length;
+    const right = (warn, urgent, min) => (warn || urgent
+      ? `<span class="pill ${urgent ? 'r' : ''}">${urgent ? t('urgentShort') : t('watch')}</span>`
+      : `<span class="min">${min}</span>`);
+    const realRows = reals.filter((c) => !solo || nivel(c) !== 'ninguna').map((c) => {
       const lv = nivel(c);
       return `<button data-act="real" data-v="${esc(c.id)}">
         <span class="dot ${lv === 'urgente' ? 'r' : lv === 'vigilar' ? 'w' : ''}"></span>
-        <span class="txt"><span class="t" style="display:block">${esc(Yaya.fechaCorta(c.fecha))}<span class="tag">${c.modo === 'claude' ? t('withClaude') : t('demo')}</span></span>
+        <span class="txt"><span class="t" style="display:block">${esc(Yaya.fechaCorta(c.fecha))}, ${esc(Yaya.horaCorta(c.fecha))}</span>
         <span class="d" style="display:block">${esc(c.resumen.titular)}</span></span>
-        <span class="min">${esc(Yaya.duracion(c.duracion))}</span>
+        ${right(lv === 'vigilar', lv === 'urgente', esc(Yaya.duracion(c.duracion)))}
       </button>`;
     }).join('');
-    return `<div><p class="sect" style="margin-bottom:8px">${t('testCalls')}</p><div class="calls">${rows}</div></div>${btn}`;
+    const rows = CALLS.map((c, i) => ({ c, i })).reverse().filter(({ c }) => !solo || !c.ok).map(({ c, i }) => `
+      <button data-act="call" data-v="${i}">
+        <span class="dot ${c.ok ? '' : 'w'}"></span>
+        <span class="txt"><span class="t" style="display:block">${esc(c.d)} ${esc(c.f)}</span><span class="d" style="display:block">«${esc(c.frase)}»</span></span>
+        ${right(!c.ok, false, t('min', c.min))}
+      </button>`).join('');
+    const chip = (id, label) => `<button class="chip ${(view.filter || 'all') === id ? 'on' : ''}" data-act="filter" data-v="${id}" aria-pressed="${(view.filter || 'all') === id}">${label}</button>`;
+    return `
+      <div class="top"><span class="label">${t('tabCalls')}</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      ${mainOpen()}
+        <h1>${t('callsH', flagged, total)}</h1>
+        <div class="chips" style="margin-top:-8px">${chip('all', t('fAll', total))}${chip('watch', t('fWatch', flagged))}</div>
+        ${realRows ? `<div><p class="grp">${t('testCalls')}</p><div class="calls">${realRows}</div></div>` : ''}
+        ${rows ? `<div><p class="grp">${reals.length ? t('sampleWeek') + ' · ' : ''}${t('weekRange')}</p><div class="calls">${rows}</div></div>` : ''}
+        ${!rows && !realRows ? `<p class="lead" style="margin-top:0">${t('noneWatch')}</p>` : ''}
+        <a class="try soft" href="llamada.html">${ICON.phone}${t('tryCall')}</a>
+      </main>
+      ${tabs()}`;
   }
 
   function realView() {
@@ -295,23 +310,22 @@
     const CALLS = calls();
     const c = CALLS[view.call];
     const playing = speech.key === 'call-' + view.call;
-    const meds = S.mayor.meds.length
-      ? S.mayor.meds.map((m) => {
-          const done = m.hora <= S.mayor.hora;
-          return `<div class="med">${done ? ICON.tick : '<span class="ring"></span>'}<span class="nm">${esc(m.nombre)}, ${esc(m.hora)}</span><span class="st ${done ? '' : 'p'}">${done ? t('taken') : t('later')}</span></div>`;
-        }).join('')
-      : `<p class="note">${t('noMedsRedo')}</p>`;
+    const tile = (k, v, warn) => `<div class="tile ${warn ? 'w' : ''}"><span class="k">${k}</span><span class="v">${v}</span></div>`;
     const next = CALLS[view.call + 1];
     return `
       <div class="top"><button class="back" data-act="closeSub">${ICON.back}${t('tabCalls')}</button><span class="label">${t('min', c.min)}</span></div>
       ${mainOpen()}
         <span class="label">${esc(c.d)} ${esc(c.f)}, ${esc(S.mayor.hora)}</span>
         <p class="bigquote" style="margin-top:-12px">«${esc(c.frase)}»</p>
-        <button class="listen" data-act="listen"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? t('stop') : t('listen')}</button>
+        <div class="tiles">
+          ${tile(t('mood'), t('animo').bien, false)}
+          ${tile(t('food'), c.ok ? t('comida').bien : t('comida').poco, !c.ok)}
+          ${tile(t('meds'), S.mayor.meds.length ? t('taken') : '–', false)}
+        </div>
         <div class="plain"><span class="label">${t('talkedAbout')}</span>${c.temas.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
-        <div class="plain"><span class="label">${t('meds')}</span>${meds}</div>
         <div class="box tomorrow"><span class="label">${next ? t('nextDay') : t('tomorrow')}</span>
           <span>${esc(t('askAbout', c.temas[c.temas.length - 1]))}</span></div>
+        <button class="listen" data-act="listen"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? t('stop') : t('listen')}</button>
       </main>`;
   }
 
@@ -366,7 +380,7 @@
 
   function nav(next) {
     speech.stop();
-    view = Object.assign({ tab: view.tab, sub: null, call: null, real: null }, next);
+    view = Object.assign({ tab: view.tab, sub: null, call: null, real: null, filter: view.filter }, next);
     entering = true;
     render();
   }
@@ -374,6 +388,7 @@
   const ACTIONS = {
     tab: (d) => nav({ tab: d.v }),
     aviso: () => nav({ tab: 'semana', sub: 'aviso' }),
+    filter: (d) => { view.filter = d.v; render(); },
     call: (d) => nav({ tab: 'llamadas', sub: 'call', call: Number(d.v) }),
     real: (d) => nav({ tab: 'llamadas', sub: 'real', real: d.v }),
     listenReal: () => {

@@ -228,7 +228,10 @@
   const MUJER = /\b(m[oó]nica|paulina|marisol|helena|laura|elvira|ximena|abril|estrella|irene|triana|vera|l[ií]a|laia|montse|joana|alba|sabela|ainhoa|sonia|libby|hollie|kate|serena|stephanie|martha|samantha|karen|moira|tessa|flo|sandy|shelley|grandma|female|mujer|google español|isabela|arabella|isidora|milena|katya|svetlana|dariya|irina|anna)\b/i;
   const genero = (v) => (MUJER.test(v.name) ? 'f' : HOMBRE.test(v.name) ? 'm' : null);
   const idiomaDe = (v) => norm(v.lang).split('-')[0];
-  const nota = (v, lang) => (NATURAL.test(v.name) ? 4 : 0) - (BASICA.test(v.name) ? 3 : 0) + (norm(v.lang) === codeOf(lang).toLowerCase() ? 2 : 0);
+  /* De más a menos humana: las neuronales de Edge, las «premium» y «mejoradas» del sistema, las de Google
+     en Chrome, y al final las compactas que vienen de serie. */
+  const calidad = (v) => (/(natural|online|neural)/i.test(v.name) ? 8 : /premium/i.test(v.name) ? 7 : /(enhanced|mejorad|siri)/i.test(v.name) ? 6 : /^google/i.test(v.name) ? 3 : 0);
+  const nota = (v, lang) => calidad(v) - (BASICA.test(v.name) ? 3 : 0) + (norm(v.lang) === codeOf(lang).toLowerCase() ? 2 : 0);
 
   function langVoices(lang) {
     if (!synth) return [];
@@ -295,7 +298,7 @@
     const lista = neural.catalogo && neural.catalogo[lang] && neural.catalogo[lang][p.g];
     if (!lista || !lista.length) return null;
     const idx = PERSONAS.filter((x) => x.g === p.g).indexOf(p) + (offset || 0);
-    return lista[idx % lista.length].replace(/^[a-z]{2}-[A-Z]{2}-/, '').replace(/Neural$/, '');
+    return lista[idx % lista.length].replace(/^[a-z]{2}-[A-Z]{2}-/, '').replace(/(Multilingual)?Neural$/, '');
   }
   if (typeof fetch === 'function' && /^https?:$/.test(location.protocol)) {
     fetch('api/voz').then((r) => (r.ok ? r.json() : null)).then((j) => {
@@ -322,24 +325,37 @@
   let turno = 0;
   const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  /* Para que la voz del navegador no suene a lectura de corrido: cada frase va con un ritmo
+     un poco distinto, las preguntas suben, las frases cortas («Vaya.», «Qué bien.») van más despacio
+     y las pausas no duran siempre lo mismo. */
   function decirNavegador(text, o, lang, mio) {
     const p = persona(o.voz);
     const voice = voiceFor(o.voz, lang, o.offset);
+    const fina = !!voice && calidad(voice) >= 6;
     const parts = (text.match(/[^.?!…]+[.?!…]+["»”]?|[^.?!…]+$/g) || [text]).map((s) => s.trim()).filter(Boolean);
-    return parts.reduce((prev, part) => prev.then(() => new Promise((resolve) => {
+    const vaiven = (n) => (Math.random() * 2 - 1) * n;
+    return parts.reduce((prev, part, i) => prev.then(() => new Promise((resolve) => {
       if (mio !== turno) { resolve(); return; }
+      const pregunta = /\?["»”]?$/.test(part);
+      const corta = part.length < 24;
       const u = new SpeechSynthesisUtterance(part);
       if (voice) u.voice = voice;
       u.lang = voice ? voice.lang : codeOf(lang);
-      u.rate = o.rate || p.rate;
-      u.pitch = o.pitch || p.pitch;
+      const rate = (o.rate || p.rate) * (corta ? 0.94 : 1) * (i === 0 ? 0.97 : 1) + vaiven(0.025);
+      u.rate = Math.max(0.8, Math.min(1.1, rate));
+      /* A las voces neuronales no se les toca el tono: se deforman. */
+      u.pitch = fina ? 1 : (o.pitch || p.pitch) + (pregunta ? 0.05 : 0) + vaiven(0.02);
       let hecho = false;
       const fin = () => { if (!hecho) { hecho = true; resolve(); } };
       u.onend = fin;
       u.onerror = fin;
       setTimeout(fin, 2500 + part.length * 110);
       synth.speak(u);
-    })).then(() => (mio === turno ? pausa(/\?$/.test(part) ? 380 : 260) : null)), Promise.resolve());
+    })).then(() => {
+      if (mio !== turno || i === parts.length - 1) return null;
+      const base = /\?["»”]?$/.test(part) ? 460 : part.length < 24 ? 200 : /…$/.test(part) ? 520 : 300;
+      return pausa(base + vaiven(70));
+    }), Promise.resolve());
   }
 
   async function decirNeural(text, o, lang, mio) {

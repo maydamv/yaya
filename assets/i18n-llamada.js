@@ -27,6 +27,16 @@
       thinking: (v) => `${v} está pensando…`,
       callEnded: 'Llamada terminada',
       yourTurn: 'Te toca hablar',
+      turnMic: 'Te toca: pulsa el micrófono y contesta en voz alta',
+      turnType: 'Te toca: escribe tu respuesta',
+      typeInstead: 'Prefiero escribir',
+      hideType: 'Ocultar teclado',
+      callLang: 'Idioma de la llamada',
+      introSteps: (n, v, c) => [
+        ['Descuelga.', `${v} te saluda.`],
+        [`Contesta como ${n}.`, 'En voz alta, o escribiendo si lo prefieres.'],
+        ['Despídete.', `Verás el resumen que le llega a ${c || 'la familia'}.`]
+      ],
       yourAnswer: 'Tu respuesta',
       typeHere: 'Escribe lo que contestas',
       send: 'Enviar',
@@ -81,6 +91,16 @@
       thinking: (v) => `${v} is thinking…`,
       callEnded: 'Call ended',
       yourTurn: 'Your turn to speak',
+      turnMic: 'Your turn: tap the microphone and answer out loud',
+      turnType: 'Your turn: type your reply',
+      typeInstead: 'Type instead',
+      hideType: 'Hide keyboard',
+      callLang: 'Call language',
+      introSteps: (n, v, c) => [
+        ['Pick up.', `${v} says hello.`],
+        [`Answer as ${n}.`, 'Out loud, or by typing if you prefer.'],
+        ['Say goodbye.', `You’ll see the summary ${c || 'the family'} gets.`]
+      ],
       yourAnswer: 'Your reply',
       typeHere: 'Type your reply',
       send: 'Send',

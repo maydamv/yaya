@@ -194,7 +194,7 @@
       <tr><td>A5</td><td>4/14 · Which phone…</td><td>Type <b>958 123 456</b>. Tap <span class="btnq">Continue</span>.</td><td>Fewer than 9 digits shows an error.</td></tr>
       <tr><td>A6</td><td>5/14 · What time…</td><td>Set <b>10:15</b>. Tap <span class="btnq">Continue</span>.</td><td></td></tr>
       <tr><td>A7</td><td>6/14 · Remind any medicine?</td><td>Type <b>Enalapril</b>, set <b>09:00</b>, tap <span class="btnq">Add</span>, then <span class="btnq">Continue</span>.</td><td>The medicine appears in a list above.</td></tr>
-      <tr><td>A8</td><td>7/14 · What does she like…</td><td>Tap two topics. Tap <span class="btnq">Continue</span>.</td><td>Selected topics turn green.</td></tr>
+      <tr><td>A8</td><td>7/14 · What does she like…</td><td>Tap two topics. To add your own, type it and tap <span class="btnq">Add</span>. Then <span class="btnq">Continue</span>.</td><td>Selected topics turn green.</td></tr>
       <tr><td>A9</td><td>8/14 and 9/14 · Topics to avoid, people</td><td>Optional: tap <span class="btnq">Not now, continue</span> on both.</td><td></td></tr>
       <tr><td>A10</td><td>10/14 · Which language…</td><td>Tap <span class="btnq">English</span>.</td><td>It moves on by itself.</td></tr>
       <tr><td>A11</td><td>11/14 · Choose the voice</td><td>Tap ▶ on at least two voices to hear them, tap the one you prefer, then <span class="btnq">Continue</span>.</td><td>Each voice reads a short greeting.</td></tr>
@@ -216,9 +216,9 @@
     <p class="who">Tester plays: <i>Carmen, the mother.</i> Scenario: <i>“Now you are Carmen. Your phone rings. Answer it and chat with Yaya as she would.”</i></p>
     <table class="steps">
       <tr><th>Step</th><th>Screen</th><th>What to do</th><th>What you should see</th></tr>
-      <tr><td>B1</td><td>All set (end of flow A)</td><td>Tap <span class="btnq">Try their first call</span>.</td><td>“… is calling you”, with the voice chosen in A11.</td></tr>
+      <tr><td>B1</td><td>All set (end of flow A)</td><td>Tap <span class="btnq">Try their first call</span>. Under <i>Call language</i>, check <span class="btnq">English</span> is selected.</td><td>“… is calling you”, three steps and the call language.</td></tr>
       <tr><td>B2</td><td>Incoming call</td><td>Tap <span class="btnq">Pick up</span>. If the browser asks for the microphone, allow it.</td><td>Yaya greets Carmen and says it is an AI.</td></tr>
-      <tr><td>B3</td><td>During the call</td><td>When it says <i>Your turn to speak</i>, tap the microphone and answer out loud, or type and tap <span class="btnq">Send</span>. Answer about 5 times, for example: “I slept well” · “I'm making soup” · “Yes, I took it” · “My granddaughter visited” · “Goodbye”.</td><td>Each answer gets a spoken reply.</td></tr>
+      <tr><td>B3</td><td>During the call</td><td>When it says <i>Your turn</i>, tap the microphone and answer out loud. To type, tap <span class="btnq">Type instead</span>, then <span class="btnq">Send</span>. Answer about 5 times, for example: “I slept well” · “I'm making soup” · “Yes, I took it” · “My granddaughter visited” · “Goodbye”.</td><td>Each answer gets a spoken reply.</td></tr>
       <tr><td>B4</td><td>End of the call</td><td>Say goodbye, or tap <span class="btnq">Hang up</span>.</td><td>“Getting the summary ready…”</td></tr>
       <tr><td>B5</td><td>Summary</td><td>Read <i>What Laura gets</i>.</td><td><b>Flow B is done</b>: mood, food, medication and a quote.</td></tr>
     </table>
@@ -231,8 +231,8 @@
     <table class="steps">
       <tr><th>Step</th><th>Screen</th><th>What to do</th><th>What you should see</th></tr>
       <tr><td>C1</td><td>Summary (end of flow B)</td><td>Tap <span class="btnq">See it in the family app</span>. On a phone you can also scan the QR from A16.</td><td>The app opens on the call you just had.</td></tr>
-      <tr><td>C2</td><td>Your call in the app</td><td>Tap <span class="btnq">See the conversation</span> to read it, then tap <span class="btnq">‹ Calls</span> at the top.</td><td>The transcript, then the list of calls.</td></tr>
-      <tr><td>C3</td><td>Week</td><td>Tap <span class="btnq">Week</span> at the bottom. Read the headline, then tap the <b>Food · Watch</b> row.</td><td>The week of sample calls.</td></tr>
+      <tr><td>C2</td><td>Your call in the app</td><td>Tap <span class="btnq">See the conversation</span> to read it, then <span class="btnq">‹ Calls</span> at the top and <span class="btnq">Need a look</span>.</td><td>The transcript, then only the calls that need attention.</td></tr>
+      <tr><td>C3</td><td>Week</td><td>Tap <span class="btnq">Week</span> at the bottom. Read the headline, then tap the amber card <b>Worth a look today</b>.</td><td>The week at a glance: mood, food, medication.</td></tr>
       <tr><td>C4</td><td>Today's alert</td><td>Read it and say out loud what is wrong.</td><td><b>Done when</b> they say Carmen hasn't been hungry for three days.</td></tr>
       <tr><td>C5</td><td>Settings</td><td>Tap <span class="btnq">Settings</span> and change the call time to 11:00.</td><td><b>Flow C is done.</b></td></tr>
     </table>
@@ -250,12 +250,17 @@
 <section>
   <div class="head"><span class="logo">yaya</span><span>Feedback</span></div>
   <h2><span class="num">5.</span> Feedback received and what changed</h2>
-  <p class="sub">From the first round of testing, and what the prototype does now.</p>
+  <p class="sub">From two rounds of testing, and what the prototype does now.</p>
   <table class="fb">
     <tr><td>The test guide didn't say which flow the user was doing, nor the order and what to do on each screen.<span class="src">Test feedback</span></td><td>Section 4 is now a step-by-step guide: three named flows (A, B, C) in a fixed order, each step with the screen, what to do and what you should see, and when each flow is done.</td></tr>
     <tr><td>Better to ask the questions one after another, not all at once: the user's motivation falls.<span class="src">Test feedback</span></td><td>The sign-up asks <b>one question per screen</b> (14 short questions) with a progress bar and the section name. Single choices move on by themselves and optional questions can be skipped with “Not now”. The questions for the tester are also asked after each flow, not all at the end.</td></tr>
-    <tr><td>It wasn't obvious that Yaya is an app for the family and that the parent only receives a call.<span class="src">Own review</span></td><td>The home page shows the family app on a phone (Yaya calling Carmen, then the summary arriving), two cards say who uses what (“You have the app” · “She just picks up”), and the day now starts with “Day 1: you sign your mum up”.</td></tr>
+    <tr><td>It wasn't obvious that Yaya is an app for the family and that the parent only receives a call.<span class="src">Own review</span></td><td>The home page shows the family app on a phone (Yaya calling Carmen, then the summary arriving), two cards say who uses what (“You have the app” · “She just picks up”), and “How it works” starts with “You sign your mum up”.</td></tr>
     <tr><td>Only in Spanish.<span class="src">Own review</span></td><td>Every page is in Spanish and English, with a selector that carries over between pages and into the app's QR. The family summary is written in the language of the site.</td></tr>
+    <tr><td>In the sign-up it was confusing how to add your own topic.<span class="src">Test feedback, round 2</span></td><td>The field now says what to do (“Something else? Type it and tap Add”) with an example, the Add button lights up when you type, and anything typed is kept when you tap Continue.</td></tr>
+    <tr><td>Speaking English in the test call was understood as Spanish.<span class="src">Test feedback, round 2</span></td><td>The call screen shows the <b>call language</b> before you pick up and lets you change it. The sample call follows the language of the site.</td></tr>
+    <tr><td>Too much information on the laptop version and in the week summary.<span class="src">Test feedback, round 2</span></td><td>Home: shorter hero, “How it works” in three steps, three alert cards, three menu links. Week: one headline, the one thing to look at, three states (mood, food, medication) and the week as seven dots.</td></tr>
+    <tr><td>Rethink the information architecture of the Calls pages.<span class="src">Test feedback, round 2</span></td><td>Calls list: how many need a look first, a filter (All · Need a look), grouped by your test calls and the week, status on every row. Test call: three numbered steps, the microphone as the main action, typing as an option.</td></tr>
+    <tr><td>The voices should sound more human.<span class="src">Own review</span></td><td>The page picks the most natural voice the browser has and varies pace and pauses sentence by sentence. With the voice server, Yaya uses conversational neural voices.</td></tr>
   </table>
 
   <h3 style="margin-top:22px">Next, not in this version</h3>
