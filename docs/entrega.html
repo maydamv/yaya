@@ -76,6 +76,31 @@
   ul { padding-left: 16px; font-size: 9.5pt; }
   li { margin-bottom: 2px; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 12px; }
+
+  /* Guía de prueba paso a paso */
+  .before { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }
+  .before div { background: var(--soft); border-radius: 10px; padding: 7px 10px; font-size: 8.7pt; line-height: 1.35; }
+  .before b { display: block; color: var(--green); }
+  .flow { margin-bottom: 16px; }
+  .flow-head { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid var(--ink); padding-bottom: 5px; margin-bottom: 4px; break-after: avoid; }
+  .flow-head .tag { background: var(--green); color: #fff; font-weight: 800; border-radius: 6px; padding: 1px 8px; font-size: 10pt; }
+  .flow-head h3 { font-size: 12pt; margin: 0; }
+  .flow-head > span:last-child { margin-left: auto; color: var(--muted); font-size: 9pt; white-space: nowrap; }
+  .flow .who { font-size: 9.5pt; color: var(--muted); margin: 4px 0 6px; }
+  .flow .who i { color: var(--ink); }
+  table.steps { font-size: 8.7pt; line-height: 1.38; margin-top: 0; }
+  table.steps th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 4px 8px 4px 0; }
+  table.steps td { padding: 3.5px 8px 3.5px 0; }
+  table.steps td:first-child { width: .9cm; color: var(--green); font-weight: 800; }
+  table.steps td:nth-child(2) { width: 4.1cm; color: var(--ink); font-weight: 600; }
+  table.steps td:last-child { width: 5cm; color: var(--muted); }
+  table.steps tr { break-inside: avoid; }
+  .btnq { font-weight: 700; background: #EFEDE6; border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+  .ask { margin-top: 8px; border-left: 3px solid var(--amber); padding: 6px 10px; background: #FBF6EA; font-size: 9.5pt; break-inside: avoid; }
+  .ask b { color: #5C3F06; }
+  .fb td:first-child { width: 6.2cm; color: var(--ink); }
+  .fb td { font-size: 9.5pt; }
+  .fb .src { display: block; color: var(--muted); font-size: 8.5pt; }
 </style>
 </head>
 <body>
@@ -93,13 +118,13 @@
   <div class="block">
     <h2><span class="num">3.</span> Prototype</h2>
     <p class="sub">Working code, not a clickable mockup. Open it on a laptop or a phone.</p>
-    <div class="link"><a href="https://maydamv.github.io/yaya/">https://maydamv.github.io/yaya/</a><small>Website. “Empezar la semana gratis” starts the sign-up.</small></div>
+    <div class="link"><a href="https://maydamv.github.io/yaya/">https://maydamv.github.io/yaya/</a><small>Website. “Start your free week” starts the sign-up. Step-by-step test guide in section 4.</small></div>
     <table>
-      <tr><td>What works</td><td>Five-step sign-up with validation, medication list, topics, language and voice selection with <b>audible voice samples</b>, consent settings, plan choice with a test payment, confirmation with the first-call greeting read aloud, a QR that opens the family app with the data just entered, and the app itself (week summary, alert, call list, settings).</td></tr>
+      <tr><td>What works</td><td>Sign-up that asks <b>one question per screen</b> (14 short questions) with validation, medication list, topics, language and voice selection with <b>audible voice samples</b>, consent settings, plan choice with a test payment, confirmation with the first-call greeting read aloud, a QR that opens the family app with the data just entered, a <b>test call</b> where you play the parent and talk to Yaya by voice or text, and the family app (week summary, alert, call list, settings).</td></tr>
       <tr><td>Stack</td><td>Static HTML, CSS and vanilla JavaScript, no build step. State in <code>localStorage</code>; voices through the browser's Web Speech API. Ready to deploy as a live service for HW3 (GitHub Pages, Vercel or Netlify).</td></tr>
       <tr><td>Source</td><td>github.com/maydamv/yaya</td></tr>
       <tr><td>Simulated</td><td>No real phone calls are made and nothing is charged: the payment step shows a read-only test card. The week shown in the app is sample data.</td></tr>
-      <tr><td>Language</td><td>The interface is in Spanish (first market: Spain). Button names are quoted in Spanish in the test script.</td></tr>
+      <tr><td>Language</td><td>Spanish and English, with an <b>ES · EN</b> selector at the top of every page; the choice carries over between pages. The test guide quotes the English button names.</td></tr>
     </table>
   </div>
 </section>
@@ -107,7 +132,7 @@
 <section>
   <div class="head"><span class="logo">yaya</span><span>Wireframes · low fidelity</span></div>
   <h2><span class="num">2.</span> Wireframes</h2>
-  <p class="sub">Key flow, before any code: from “about you” to the QR that opens the family app.</p>
+  <p class="sub">Key flow, before any code: from “about you” to the QR that opens the family app. After testing, the sign-up was split into one question per screen (see section 5).</p>
   <div class="wfs">
     <figure><div class="wf"><div class="t"></div><div class="t s"></div><span class="l">Your name</span><div class="in"></div><span class="l">You are their</span><div class="chips"><i class="on"></i><i></i><i></i><i></i></div><span class="l">Your mobile</span><div class="in"></div><span class="l">Alert me by</span><div class="chips"><i class="on"></i><i></i><i></i></div><div class="sp"></div><div class="btn">Continue</div></div>
       <figcaption><b>1 · About you</b><span>Who receives the summaries and alerts.</span></figcaption></figure>
@@ -147,44 +172,97 @@
 </section>
 
 <section>
-  <div class="head"><span class="logo">yaya</span><span>Test script</span></div>
-  <h2><span class="num">4.</span> Test script</h2>
-  <p class="sub">For Monday. Open the link, use Chrome or Safari with the sound on, and think aloud. Read each task to the tester and do not help unless they are stuck for more than a minute.</p>
+  <div class="head"><span class="logo">yaya</span><span>Test guide · step by step</span></div>
+  <h2><span class="num">4.</span> Test guide, step by step</h2>
+  <p class="sub">Three flows, always in this order: <b>A</b> the family signs up, <b>B</b> the parent answers Yaya's call, <b>C</b> the family checks on her. Each flow starts on the screen where the previous one ended. Read the scenario to the tester, let them follow the steps on their own and only help if they are stuck for more than a minute.</p>
 
-  <div class="task">
-    <h3>Task 1 · Set up the daily call</h3>
-    <p class="say">“Your mother Carmen lives alone. Sign up so Yaya calls her every day at 10:15 and reminds her to take one medicine in the morning.”</p>
-    <dl>
-      <dt>Starts at</dt><dd>The website. They must find “Empezar la semana gratis” themselves.</dd>
-      <dt>Done when</dt><dd>They reach step 3 of 5 with a name, a phone number, 10:15 as call time and one medicine in the list.</dd>
-      <dt>Watch for</dt><dd>Do they notice the medicine is only saved after “Añadir”? Is the phone error message clear?</dd>
-    </dl>
+  <div class="before">
+    <div><b>Before you start</b>Open <u>maydamv.github.io/yaya</u> in Chrome or Safari, on a laptop or a phone, with the sound on.</div>
+    <div><b>Language</b>Tap <span class="btnq">EN</span> at the top right. It stays in English on every page.</div>
+    <div><b>Fresh start</b>If someone tested before on this device, on the last sign-up screen tap <span class="btnq">Start again</span>.</div>
   </div>
-  <div class="task">
-    <h3>Task 2 · Choose the voice</h3>
-    <p class="say">“Carmen speaks Catalan at home. Make Yaya call her in Catalan, listen to at least two voices and keep the one you would trust to talk to your mother.”</p>
-    <dl>
-      <dt>Starts at</dt><dd>Step 3, where task 1 ended.</dd>
-      <dt>Done when</dt><dd>Language is “Català”, they have played two or more samples, and a voice is selected in step 4.</dd>
-      <dt>Watch for</dt><dd>Do they understand that ▶ plays and the row selects? Do they realise the choice is permanent (“always the same voice”)?</dd>
-    </dl>
+
+  <div class="flow">
+    <div class="flow-head"><span class="tag">A</span><h3>The family signs up</h3><span>≈ 5 min · website → sign-up</span></div>
+    <p class="who">Tester plays: <i>Laura, the daughter.</i> Scenario: <i>“Your mother Carmen lives alone. Sign her up so Yaya calls her every day at 10:15 and reminds her to take Enalapril at 9:00.”</i></p>
+    <table class="steps">
+      <tr><th>Step</th><th>Screen</th><th>What to do</th><th>What you should see</th></tr>
+      <tr><td>A1</td><td>Website (home)</td><td>Read the top of the page, then tap <span class="btnq">Start your free week</span>.</td><td>A phone showing the family app; then the first question.</td></tr>
+      <tr><td>A2</td><td>1/14 · What's your name?</td><td>Type your name. Tap <span class="btnq">Continue</span>.</td><td>Empty name shows an error.</td></tr>
+      <tr><td>A3</td><td>2/14 · Who will Yaya call?</td><td>Type <b>Carmen</b>. Tap <span class="btnq">Continue</span>.</td><td>From here on, questions use her name.</td></tr>
+      <tr><td>A4</td><td>3/14 · You are Carmen's…</td><td>Tap <span class="btnq">Daughter</span>.</td><td>It moves to the next question by itself.</td></tr>
+      <tr><td>A5</td><td>4/14 · Which phone…</td><td>Type <b>958 123 456</b>. Tap <span class="btnq">Continue</span>.</td><td>Fewer than 9 digits shows an error.</td></tr>
+      <tr><td>A6</td><td>5/14 · What time…</td><td>Set <b>10:15</b>. Tap <span class="btnq">Continue</span>.</td><td></td></tr>
+      <tr><td>A7</td><td>6/14 · Remind any medicine?</td><td>Type <b>Enalapril</b>, set <b>09:00</b>, tap <span class="btnq">Add</span>, then <span class="btnq">Continue</span>.</td><td>The medicine appears in a list above.</td></tr>
+      <tr><td>A8</td><td>7/14 · What does she like…</td><td>Tap two topics. Tap <span class="btnq">Continue</span>.</td><td>Selected topics turn green.</td></tr>
+      <tr><td>A9</td><td>8/14 and 9/14 · Topics to avoid, people</td><td>Optional: tap <span class="btnq">Not now, continue</span> on both.</td><td></td></tr>
+      <tr><td>A10</td><td>10/14 · Which language…</td><td>Tap <span class="btnq">English</span>.</td><td>It moves on by itself.</td></tr>
+      <tr><td>A11</td><td>11/14 · Choose the voice</td><td>Tap ▶ on at least two voices to hear them, tap the one you prefer, then <span class="btnq">Continue</span>.</td><td>Each voice reads a short greeting.</td></tr>
+      <tr><td>A12</td><td>12/14 · Your mobile</td><td>Type <b>600 123 456</b>. Tap <span class="btnq">Continue</span>.</td><td></td></tr>
+      <tr><td>A13</td><td>13/14 · How to reach you</td><td>Tap <span class="btnq">WhatsApp</span>.</td><td>It moves on by itself.</td></tr>
+      <tr><td>A14</td><td>14/14 · Carmen has the final say</td><td>Read it, leave the switches as they are, tap <span class="btnq">Continue</span>.</td><td></td></tr>
+      <tr><td>A15</td><td>Plan and test payment</td><td>Tap <span class="btnq">Yearly</span>, then <span class="btnq">Start your free week</span>.</td><td>The card is a fixed test card: nothing is charged.</td></tr>
+      <tr><td>A16</td><td>All set</td><td>Tap <span class="btnq">Listen to …</span> to hear how the first call starts.</td><td><b>Flow A is done</b> on this screen (greeting, QR, summary).</td></tr>
+    </table>
+    <div class="ask"><b>Ask now, one at a time:</b> 1. What did you expect to happen after you paid? 2. Was there a question you didn't understand or didn't want to answer?</div>
   </div>
-  <div class="task">
-    <h3>Task 3 · Finish, pay and check on her</h3>
-    <p class="say">“Finish the sign-up with the yearly plan. Then open the family app and tell me what Yaya is worried about this week.”</p>
-    <dl>
-      <dt>Starts at</dt><dd>Step 4, where task 2 ended.</dd>
-      <dt>Done when</dt><dd>They complete the test payment, open the app (QR on a phone, or “Abrir la app aquí”), and say that Carmen has not been hungry for three days.</dd>
-      <dt>Watch for</dt><dd>Do they hesitate at the card (it is a test card)? Do they find the alert by tapping “Comida”, or do they look in “Llamadas”?</dd>
-    </dl>
+</section>
+
+<section>
+  <div class="head"><span class="logo">yaya</span><span>Test guide · step by step</span></div>
+
+  <div class="flow">
+    <div class="flow-head"><span class="tag">B</span><h3>The parent answers Yaya's call</h3><span>≈ 3 min · test call</span></div>
+    <p class="who">Tester plays: <i>Carmen, the mother.</i> Scenario: <i>“Now you are Carmen. Your phone rings. Answer it and chat with Yaya as she would.”</i></p>
+    <table class="steps">
+      <tr><th>Step</th><th>Screen</th><th>What to do</th><th>What you should see</th></tr>
+      <tr><td>B1</td><td>All set (end of flow A)</td><td>Tap <span class="btnq">Try their first call</span>.</td><td>“… is calling you”, with the voice chosen in A11.</td></tr>
+      <tr><td>B2</td><td>Incoming call</td><td>Tap <span class="btnq">Pick up</span>. If the browser asks for the microphone, allow it.</td><td>Yaya greets Carmen and says it is an AI.</td></tr>
+      <tr><td>B3</td><td>During the call</td><td>When it says <i>Your turn to speak</i>, tap the microphone and answer out loud, or type and tap <span class="btnq">Send</span>. Answer about 5 times, for example: “I slept well” · “I'm making soup” · “Yes, I took it” · “My granddaughter visited” · “Goodbye”.</td><td>Each answer gets a spoken reply.</td></tr>
+      <tr><td>B4</td><td>End of the call</td><td>Say goodbye, or tap <span class="btnq">Hang up</span>.</td><td>“Getting the summary ready…”</td></tr>
+      <tr><td>B5</td><td>Summary</td><td>Read <i>What Laura gets</i>.</td><td><b>Flow B is done</b>: mood, food, medication and a quote.</td></tr>
+    </table>
+    <div class="ask"><b>Ask now:</b> Would you let this voice call your own mother? Why?</div>
+  </div>
+
+  <div class="flow">
+    <div class="flow-head"><span class="tag">C</span><h3>The family checks on her</h3><span>≈ 3 min · family app</span></div>
+    <p class="who">Tester plays: <i>Laura again.</i> Scenario: <i>“A few days have passed. Open the app and tell me what Yaya is worried about this week.”</i></p>
+    <table class="steps">
+      <tr><th>Step</th><th>Screen</th><th>What to do</th><th>What you should see</th></tr>
+      <tr><td>C1</td><td>Summary (end of flow B)</td><td>Tap <span class="btnq">See it in the family app</span>. On a phone you can also scan the QR from A16.</td><td>The app opens on the call you just had.</td></tr>
+      <tr><td>C2</td><td>Your call in the app</td><td>Tap <span class="btnq">See the conversation</span> to read it, then tap <span class="btnq">‹ Calls</span> at the top.</td><td>The transcript, then the list of calls.</td></tr>
+      <tr><td>C3</td><td>Week</td><td>Tap <span class="btnq">Week</span> at the bottom. Read the headline, then tap the <b>Food · Watch</b> row.</td><td>The week of sample calls.</td></tr>
+      <tr><td>C4</td><td>Today's alert</td><td>Read it and say out loud what is wrong.</td><td><b>Done when</b> they say Carmen hasn't been hungry for three days.</td></tr>
+      <tr><td>C5</td><td>Settings</td><td>Tap <span class="btnq">Settings</span> and change the call time to 11:00.</td><td><b>Flow C is done.</b></td></tr>
+    </table>
+    <div class="ask"><b>Ask now:</b> What was missing before you would give a real phone number?</div>
   </div>
 
   <div class="cols">
-    <div><h3>After the three tasks, ask</h3>
-      <ul><li>What did you expect to happen after you paid?</li><li>Would you let this voice call your own mother? Why?</li><li>What was missing before you would give a real phone number?</li></ul></div>
-    <div><h3>What I record</h3>
-      <ul><li>Completed without help, with help, or abandoned.</li><li>Time per task and the first place they tapped.</li><li>Any sentence they read twice or misunderstood.</li></ul></div>
+    <div><h3>What I record, per step</h3>
+      <ul><li>Completed without help, with help, or abandoned.</li><li>Time per flow and the first place they tapped.</li><li>Any screen they read twice or misunderstood.</li></ul></div>
+    <div><h3>If something goes wrong</h3>
+      <ul><li>No sound: check the volume; the page says which voice is playing.</li><li>No microphone: answer by typing, the call works the same.</li><li>Stuck on a step for more than a minute: show the step from this guide and note it.</li></ul></div>
   </div>
+</section>
+
+<section>
+  <div class="head"><span class="logo">yaya</span><span>Feedback</span></div>
+  <h2><span class="num">5.</span> Feedback received and what changed</h2>
+  <p class="sub">From the first round of testing, and what the prototype does now.</p>
+  <table class="fb">
+    <tr><td>The test guide didn't say which flow the user was doing, nor the order and what to do on each screen.<span class="src">Test feedback</span></td><td>Section 4 is now a step-by-step guide: three named flows (A, B, C) in a fixed order, each step with the screen, what to do and what you should see, and when each flow is done.</td></tr>
+    <tr><td>Better to ask the questions one after another, not all at once: the user's motivation falls.<span class="src">Test feedback</span></td><td>The sign-up asks <b>one question per screen</b> (14 short questions) with a progress bar and the section name. Single choices move on by themselves and optional questions can be skipped with “Not now”. The questions for the tester are also asked after each flow, not all at the end.</td></tr>
+    <tr><td>It wasn't obvious that Yaya is an app for the family and that the parent only receives a call.<span class="src">Own review</span></td><td>The home page shows the family app on a phone (Yaya calling Carmen, then the summary arriving), two cards say who uses what (“You have the app” · “She just picks up”), and the day now starts with “Day 1: you sign your mum up”.</td></tr>
+    <tr><td>Only in Spanish.<span class="src">Own review</span></td><td>Every page is in Spanish and English, with a selector that carries over between pages and into the app's QR. The family summary is written in the language of the site.</td></tr>
+  </table>
+
+  <h3 style="margin-top:22px">Next, not in this version</h3>
+  <ul>
+    <li><b>Questions directly by email.</b> Today they are delivered as plain text; next, send them (and the call summary) straight to the family's email.</li>
+    <li><b>Better text generation.</b> Generated text still reads poorly: in demo mode the replies follow a script and the summary uses simple rules. Next: Claude for every call, better prompts, and a small set of sample calls to check the summaries against.</li>
+  </ul>
 </section>
 
 </body>
