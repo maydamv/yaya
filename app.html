@@ -98,20 +98,25 @@
 <body>
 <div class="phone" id="app"></div>
 
+<script src="assets/i18n.js"></script>
+<script src="assets/i18n-app.js"></script>
 <script src="assets/yaya.js"></script>
 <script>
 (() => {
   const { LANGS, PERSONAS, SAMPLE, ICON, esc, persona, speech } = Yaya;
+  const t = YayaI18n.t;
 
-  const CALLS = [
-    { d: 'Lunes', s: 'L', f: '7 dic', min: 8, ok: true, frase: 'Ha venido la vecina y hemos tomado café en el patio.', temas: ['La visita de la vecina', 'Las macetas del patio'] },
-    { d: 'Martes', s: 'M', f: '8 dic', min: 9, ok: true, frase: 'Hoy he hecho lentejas como las de mi madre.', temas: ['El examen de conducir de su nieta', 'Las lentejas de su madre', 'La cita con el cardiólogo'] },
-    { d: 'Miércoles', s: 'X', f: '9 dic', min: 7, ok: true, frase: 'Me he reído mucho con la radio esta mañana.', temas: ['El programa de la radio', 'El frío que hace'] },
-    { d: 'Jueves', s: 'J', f: '10 dic', min: 8, ok: true, frase: 'Ya he ido al cardiólogo y está todo bien.', temas: ['La visita al cardiólogo', 'El autobús de vuelta'] },
-    { d: 'Viernes', s: 'V', f: '11 dic', min: 5, ok: false, frase: 'Ya he picado algo, no ceno.', temas: ['Que no le apetece cenar', 'El examen de su nieta'] },
-    { d: 'Sábado', s: 'S', f: '12 dic', min: 4, ok: false, frase: 'Hoy no tengo hambre.', temas: ['Que no tiene hambre', 'El tiempo'] },
-    { d: 'Domingo', s: 'D', f: '13 dic', min: 4, ok: false, frase: 'Me he saltado la comida.', temas: ['Que se ha saltado la comida', 'Los planes de la semana'] }
+  /* Semana de ejemplo: del lunes 7 al domingo 13 de diciembre. Días y fechas en el idioma de la app. */
+  const WEEK = [
+    { min: 8, ok: true }, { min: 9, ok: true }, { min: 7, ok: true }, { min: 8, ok: true },
+    { min: 5, ok: false }, { min: 4, ok: false }, { min: 4, ok: false }
   ];
+  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  const calls = () => WEEK.map((w, i) => {
+    const day = new Date(2026, 11, 7 + i);
+    const fmt = (o) => day.toLocaleDateString(YayaI18n.locale, o);
+    return Object.assign({ i, d: cap(fmt({ weekday: 'long' })), s: fmt({ weekday: 'narrow' }).toUpperCase(), corto: cap(fmt({ weekday: 'short' })), f: fmt({ day: 'numeric', month: 'short' }) }, w, t('week')[i]);
+  });
 
   const local = Yaya.load();
   let S = Yaya.importFromHash();
@@ -122,9 +127,6 @@
   if (S) Yaya.save(S); else S = local;
 
   let view = { tab: 'semana', sub: null, call: null, real: null };
-  const ANIMO = { bien: 'Bien', regular: 'Regular', bajo: 'Bajo', no_se_sabe: 'No salió' };
-  const COMIDA = { bien: 'Ha comido', poco: 'Come poco', no_ha_comido: 'No ha comido', no_se_sabe: 'No salió' };
-  const TOMA = { si: 'Tomada', no: 'No tomada', no_se_sabe: 'No salió' };
   const reales = () => S.llamadas || [];
   const real = (id) => reales().find((c) => c.id === id);
   const nivel = (c) => (c.resumen && c.resumen.alerta ? c.resumen.alerta.nivel : 'ninguna');
@@ -135,55 +137,56 @@
   }
   let entering = true;
   const save = () => Yaya.save(S);
-  const n = () => S.mayor.nombre.trim() || 'Tu familiar';
+  const n = () => S.mayor.nombre.trim() || t('someone');
   const hasData = () => S.alta || S.mayor.nombre.trim() || reales().length;
 
   function tabs() {
-    const t = (id, label) => `<button class="${view.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}" aria-current="${view.tab === id ? 'page' : 'false'}">${label}</button>`;
-    return `<nav class="tabs" aria-label="Secciones">${t('semana', 'Semana')}${t('llamadas', 'Llamadas')}${t('ajustes', 'Ajustes')}</nav>`;
+    const b = (id, label) => `<button class="${view.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}" aria-current="${view.tab === id ? 'page' : 'false'}">${label}</button>`;
+    return `<nav class="tabs" aria-label="${t('navAria')}">${b('semana', t('tabWeek'))}${b('llamadas', t('tabCalls'))}${b('ajustes', t('tabSettings'))}</nav>`;
   }
   const mainOpen = () => `<main class="${entering ? 'enter' : ''}">`;
 
   function emptyView() {
     return `
-      <div class="top"><span class="logo">yaya</span></div>
+      <div class="top"><span class="logo">yaya</span><div data-langsel></div></div>
       <div class="empty">
-        <h1>Todavía no hay nadie a quien llamar.</h1>
-        <p class="lead" style="margin-top:0">Da de alta a tu madre, a tu padre o a quien quieras cuidar, y aquí verás cómo está cada día.</p>
-        <a class="btn block" href="alta.html">Empezar el alta</a>
-        <button class="btn ghost block" data-act="demo">Ver un ejemplo con Carmen</button>
+        <h1>${t('emptyTitle')}</h1>
+        <p class="lead" style="margin-top:0">${t('emptyLead')}</p>
+        <a class="btn block" href="alta.html">${t('emptyStart')}</a>
+        <button class="btn ghost block" data-act="demo">${t('emptyDemo')}</button>
       </div>`;
   }
 
   function semanaView() {
+    const CALLS = calls();
     const max = Math.max(...CALLS.map((c) => c.min));
     const bars = CALLS.map((c, i) => `<i class="${c.ok ? '' : 'w'}" style="--i:${i};height:${Math.round((c.min / max) * 100)}%"></i>`).join('');
     const days = CALLS.map((c) => `<span class="${c.ok ? '' : 'w'}">${c.s}</span>`).join('');
-    const quien = S.personas[0] ? esc(S.personas[0].nombre) : 'su familia';
+    const quien = S.personas[0] ? esc(S.personas[0].nombre) : t('family');
     const totalTomas = Math.max(S.mayor.meds.length, 1) * 7;
-    const ind = (t, d, st, warn, act) => `
+    const ind = (tit, d, st, warn, act) => `
       <${act ? 'button data-act="' + act + '"' : 'div'} class="ind">
         <span class="dot ${warn ? 'w' : ''}"></span>
-        <span class="txt"><span class="t" style="display:block">${t}</span><span class="d" style="display:block">${d}</span></span>
+        <span class="txt"><span class="t" style="display:block">${tit}</span><span class="d" style="display:block">${d}</span></span>
         <span class="st ${warn ? 'w' : ''}">${st}</span>
       </${act ? 'button' : 'div'}>`;
     return `
-      <div class="top"><span class="label">Semana del 7 al 13 de dic</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      <div class="top"><span class="label">${t('weekRange')}</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
       ${mainOpen()}
         ${lastCard()}
-        ${reales().length ? '<p class="sect">Así se ve una semana entera (datos de ejemplo):</p>' : ''}
-        <h1>${esc(n())} tiene buen ánimo, pero come poco.</h1>
-        ${S.pausa ? '<div class="box warn">Las llamadas están en pausa. Puedes reanudarlas en Ajustes.</div>' : ''}
+        ${reales().length ? `<p class="sect">${t('weekSample')}</p>` : ''}
+        <h1>${t('weekTitle', esc(n()))}</h1>
+        ${S.pausa ? `<div class="box warn">${t('paused')}</div>` : ''}
         <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="label">Minutos de llamada</span><span style="font-size:14px;font-weight:600">7 de 7 días</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="label">${t('callMinutes')}</span><span style="font-size:14px;font-weight:600">${t('daysOf')}</span></div>
           <div class="bars">${bars}</div>
           <div class="days">${days}</div>
         </div>
         <div>
-          ${ind('Ánimo', `Habló mucho de ${quien}`, 'Bien', false)}
-          ${ind('Comida', 'Tres días seguidos sin hambre', 'A vigilar', true, 'aviso')}
-          ${ind('Memoria', 'Recordó sin ayuda la cita del jueves', 'Bien', false)}
-          ${ind('Medicación', `${totalTomas - 1} de ${totalTomas} tomas confirmadas`, 'Bien', false)}
+          ${ind(t('mood'), t('moodNote', quien), t('good'), false)}
+          ${ind(t('food'), t('foodNote'), t('watch'), true, 'aviso')}
+          ${ind(t('memory'), t('memoryNote'), t('good'), false)}
+          ${ind(t('meds'), t('medsNote', totalTomas - 1, totalTomas), t('good'), false)}
         </div>
       </main>
       ${tabs()}`;
@@ -191,44 +194,44 @@
 
   function lastCard() {
     const c = reales()[0];
-    if (!c) return '<a class="try" href="llamada.html">' + ICON.phone + 'Probar una llamada con Yaya</a>';
+    if (!c) return '<a class="try" href="llamada.html">' + ICON.phone + t('tryCall') + '</a>';
     const lv = nivel(c);
     return `<button class="last ${lv === 'ninguna' ? '' : lv}" data-act="real" data-v="${esc(c.id)}">
       <span class="dot"></span>
-      <span><span class="k" style="display:block">Última llamada, ${esc(Yaya.fechaCorta(c.fecha))} a las ${esc(Yaya.horaCorta(c.fecha))}</span>
+      <span><span class="k" style="display:block">${esc(t('lastCall', Yaya.fechaCorta(c.fecha), Yaya.horaCorta(c.fecha)))}</span>
       <span class="t" style="display:block">${esc(c.resumen.titular)}</span></span></button>`;
   }
 
   function avisoView() {
-    const last = CALLS.slice(4).map((c) => `<div class="q"><span class="label day">${c.d.slice(0, 3)}</span><span class="say">«${esc(c.frase)}»</span></div>`).join('');
+    const last = calls().slice(4).map((c) => `<div class="q"><span class="label day">${esc(c.corto)}</span><span class="say">«${esc(c.frase)}»</span></div>`).join('');
     const tel = S.mayor.telefono.replace(/[^\d+]/g, '');
     return `
-      <div class="top"><button class="back" data-act="closeSub">${ICON.back}Semana</button>
-        <span class="label" style="display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600"><span style="width:10px;height:10px;border-radius:5px;background:var(--red)"></span>Aviso de hoy</span></div>
+      <div class="top"><button class="back" data-act="closeSub">${ICON.back}${t('tabWeek')}</button>
+        <span class="label" style="display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600"><span style="width:10px;height:10px;border-radius:5px;background:var(--red)"></span>${t('alertToday')}</span></div>
       ${mainOpen()}
-        <h1>${esc(n())} lleva <em>3 días</em> diciendo que no tiene hambre.</h1>
-        <p class="lead">Suele contarle a Yaya lo que cocina. Desde el viernes no ha hablado de ninguna comida.</p>
+        <h1>${t('alertTitle', esc(n()))}</h1>
+        <p class="lead">${t('alertLead')}</p>
         <div class="quotes">${last}</div>
       </main>
       <div class="actions">
-        ${tel ? `<a class="btn block" href="tel:${esc(tel)}">${ICON.phone}Llamar a ${esc(n())}</a>` : `<button class="btn block" data-act="noTel">${ICON.phone}Llamar a ${esc(n())}</button>`}
-        <button class="btn ghost block" data-act="tab" data-v="llamadas">Ver las tres llamadas</button>
+        ${tel ? `<a class="btn block" href="tel:${esc(tel)}">${ICON.phone}${esc(t('callTo', n()))}</a>` : `<button class="btn block" data-act="noTel">${ICON.phone}${esc(t('callTo', n()))}</button>`}
+        <button class="btn ghost block" data-act="tab" data-v="llamadas">${t('seeThree')}</button>
       </div>`;
   }
 
   function llamadasView() {
-    const rows = CALLS.map((c, i) => ({ c, i })).reverse().map(({ c, i }) => `
+    const rows = calls().map((c, i) => ({ c, i })).reverse().map(({ c, i }) => `
       <button data-act="call" data-v="${i}">
         <span class="dot ${c.ok ? '' : 'w'}"></span>
-        <span class="txt"><span class="t" style="display:block">${c.d} ${c.f}</span><span class="d" style="display:block">«${esc(c.frase)}»</span></span>
-        <span class="min">${c.min} min</span>
+        <span class="txt"><span class="t" style="display:block">${esc(c.d)} ${esc(c.f)}</span><span class="d" style="display:block">«${esc(c.frase)}»</span></span>
+        <span class="min">${t('min', c.min)}</span>
       </button>`).join('');
     return `
-      <div class="top"><span class="label">Llamadas de esta semana</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      <div class="top"><span class="label">${t('callsTop')}</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
       ${mainOpen()}
         ${realRows()}
-        <h1>Siete llamadas, siete días.</h1>
-        ${reales().length ? '<p class="sect" style="margin-top:-14px;margin-bottom:0">Semana de ejemplo</p>' : ''}
+        <h1>${t('callsTitle')}</h1>
+        ${reales().length ? `<p class="sect" style="margin-top:-14px;margin-bottom:0">${t('sampleWeek')}</p>` : ''}
         <div class="calls">${rows}</div>
       </main>
       ${tabs()}`;
@@ -236,18 +239,18 @@
 
   function realRows() {
     const list = reales();
-    const btn = '<a class="try" href="llamada.html">' + ICON.phone + 'Probar una llamada con Yaya</a>';
+    const btn = '<a class="try" href="llamada.html">' + ICON.phone + t('tryCall') + '</a>';
     if (!list.length) return btn;
     const rows = list.map((c) => {
       const lv = nivel(c);
       return `<button data-act="real" data-v="${esc(c.id)}">
         <span class="dot ${lv === 'urgente' ? 'r' : lv === 'vigilar' ? 'w' : ''}"></span>
-        <span class="txt"><span class="t" style="display:block">${esc(Yaya.fechaCorta(c.fecha))}<span class="tag">${c.modo === 'claude' ? 'Con Claude' : 'Demo'}</span></span>
+        <span class="txt"><span class="t" style="display:block">${esc(Yaya.fechaCorta(c.fecha))}<span class="tag">${c.modo === 'claude' ? t('withClaude') : t('demo')}</span></span>
         <span class="d" style="display:block">${esc(c.resumen.titular)}</span></span>
         <span class="min">${esc(Yaya.duracion(c.duracion))}</span>
       </button>`;
     }).join('');
-    return `<div><p class="sect" style="margin-bottom:8px">Tus llamadas de prueba</p><div class="calls">${rows}</div></div>${btn}`;
+    return `<div><p class="sect" style="margin-bottom:8px">${t('testCalls')}</p><div class="calls">${rows}</div></div>${btn}`;
   }
 
   function realView() {
@@ -256,55 +259,59 @@
     const r = c.resumen;
     const playing = speech.key === 'real-' + c.id;
     const lv = nivel(c);
+    const ANIMO = t('animo');
+    const COMIDA = t('comida');
+    const TOMA = t('toma');
     const meds = r.medicacion && r.medicacion.length
       ? r.medicacion.map((m) => `<div class="med">${m.tomada === 'si' ? ICON.tick : '<span class="ring"></span>'}<span class="nm">${esc(m.nombre)}</span><span class="st ${m.tomada === 'si' ? '' : 'p'}">${TOMA[m.tomada] || esc(m.tomada)}</span></div>`).join('')
-      : '<p class="note">Sin medicación apuntada.</p>';
+      : `<p class="note">${t('noMeds')}</p>`;
     const quien = esc(n());
-    const trans = (c.transcripcion || []).map((t) => `<p><b>${t.rol === 'yaya' ? esc(Yaya.persona(c.voz).nombre) : quien}:</b> ${esc(t.texto)}</p>`).join('');
+    const trans = (c.transcripcion || []).map((l) => `<p><b>${l.rol === 'yaya' ? esc(Yaya.persona(c.voz).nombre) : quien}:</b> ${esc(l.texto)}</p>`).join('');
     return `
-      <div class="top"><button class="back" data-act="closeSub">${ICON.back}Llamadas</button><span class="label">${esc(Yaya.duracion(c.duracion))}</span></div>
+      <div class="top"><button class="back" data-act="closeSub">${ICON.back}${t('tabCalls')}</button><span class="label">${esc(Yaya.duracion(c.duracion))}</span></div>
       ${mainOpen()}
         <span class="label">${esc(Yaya.fechaCorta(c.fecha))}, ${esc(Yaya.horaCorta(c.fecha))}</span>
         <h1 style="margin-top:-12px">${esc(r.titular)}</h1>
-        ${lv !== 'ninguna' ? `<div class="alertbox ${lv}"><b>${lv === 'urgente' ? 'Aviso urgente' : 'A vigilar'}</b>${esc(r.alerta.motivo)}</div>` : ''}
+        ${lv !== 'ninguna' ? `<div class="alertbox ${lv}"><b>${lv === 'urgente' ? t('urgent') : t('watch')}</b>${esc(r.alerta.motivo)}</div>` : ''}
         ${r.frase ? `<p class="bigquote" style="font-size:24px;line-height:32px">«${esc(r.frase)}»</p>` : ''}
-        <button class="listen" data-act="listenReal"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? 'Parar' : 'Escuchar el resumen'}</button>
+        <button class="listen" data-act="listenReal"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? t('stop') : t('listen')}</button>
         <div>
-          <div class="ind"><span class="dot ${r.animo === 'bien' ? '' : 'w'}"></span><span class="txt"><span class="t" style="display:block">Ánimo</span><span class="d" style="display:block">${esc(r.animo_nota)}</span></span><span class="st ${r.animo === 'bien' ? '' : 'w'}">${ANIMO[r.animo] || esc(r.animo)}</span></div>
-          <div class="ind"><span class="dot ${r.comida === 'bien' ? '' : 'w'}"></span><span class="txt"><span class="t" style="display:block">Comida</span><span class="d" style="display:block">${esc(r.comida_nota)}</span></span><span class="st ${r.comida === 'bien' ? '' : 'w'}">${COMIDA[r.comida] || esc(r.comida)}</span></div>
+          <div class="ind"><span class="dot ${r.animo === 'bien' ? '' : 'w'}"></span><span class="txt"><span class="t" style="display:block">${t('mood')}</span><span class="d" style="display:block">${esc(r.animo_nota)}</span></span><span class="st ${r.animo === 'bien' ? '' : 'w'}">${ANIMO[r.animo] || esc(r.animo)}</span></div>
+          <div class="ind"><span class="dot ${r.comida === 'bien' ? '' : 'w'}"></span><span class="txt"><span class="t" style="display:block">${t('food')}</span><span class="d" style="display:block">${esc(r.comida_nota)}</span></span><span class="st ${r.comida === 'bien' ? '' : 'w'}">${COMIDA[r.comida] || esc(r.comida)}</span></div>
         </div>
-        <div class="plain"><span class="label">Medicación</span>${meds}</div>
-        <div class="plain"><span class="label">Hablaron de</span>${(r.temas || []).map((t) => `<p>${esc(t)}</p>`).join('') || '<p>Nada en especial</p>'}</div>
-        <div class="box tomorrow"><span class="label">En la próxima llamada</span><span>${esc(r.recordar)}</span></div>
-        ${trans ? `<details class="trans"><summary>Ver la conversación</summary>${trans}</details>` : ''}
-        <p class="note">${c.modo === 'claude' ? 'Conversación y resumen hechos con Claude.' : 'Llamada en modo demostración: respuestas y resumen con reglas sencillas.'}</p>
+        <div class="plain"><span class="label">${t('meds')}</span>${meds}</div>
+        <div class="plain"><span class="label">${t('talkedAbout')}</span>${(r.temas || []).map((x) => `<p>${esc(x)}</p>`).join('') || `<p>${t('nothing')}</p>`}</div>
+        <div class="box tomorrow"><span class="label">${t('nextCall')}</span><span>${esc(r.recordar)}</span></div>
+        ${trans ? `<details class="trans"><summary>${t('seeConversation')}</summary>${trans}</details>` : ''}
+        <p class="note">${c.modo === 'claude' ? t('madeClaude') : t('madeDemo')}</p>
       </main>`;
   }
 
   function resumenHablado(c) {
-    return `Resumen de la llamada del ${c.d.toLowerCase()}. Duró ${c.min} minutos. ${n()} contó: ${c.frase} Hablaron de ${Yaya.joinY(c.temas.map((t) => t.charAt(0).toLowerCase() + t.slice(1)))}.`;
+    return t('spoken', c, n());
   }
 
   function callView() {
+    const CALLS = calls();
     const c = CALLS[view.call];
     const playing = speech.key === 'call-' + view.call;
     const meds = S.mayor.meds.length
       ? S.mayor.meds.map((m) => {
           const done = m.hora <= S.mayor.hora;
-          return `<div class="med">${done ? ICON.tick : '<span class="ring"></span>'}<span class="nm">${esc(m.nombre)}, ${esc(m.hora)}</span><span class="st ${done ? '' : 'p'}">${done ? 'Tomada' : 'Más tarde'}</span></div>`;
+          return `<div class="med">${done ? ICON.tick : '<span class="ring"></span>'}<span class="nm">${esc(m.nombre)}, ${esc(m.hora)}</span><span class="st ${done ? '' : 'p'}">${done ? t('taken') : t('later')}</span></div>`;
         }).join('')
-      : '<p class="note">No hay medicación apuntada. Puedes añadirla rehaciendo el alta.</p>';
+      : `<p class="note">${t('noMedsRedo')}</p>`;
     const next = CALLS[view.call + 1];
     return `
-      <div class="top"><button class="back" data-act="closeSub">${ICON.back}Llamadas</button><span class="label">${c.min} min</span></div>
+      <div class="top"><button class="back" data-act="closeSub">${ICON.back}${t('tabCalls')}</button><span class="label">${t('min', c.min)}</span></div>
       ${mainOpen()}
-        <span class="label">${c.d} ${c.f}, ${esc(S.mayor.hora)}</span>
+        <span class="label">${esc(c.d)} ${esc(c.f)}, ${esc(S.mayor.hora)}</span>
         <p class="bigquote" style="margin-top:-12px">«${esc(c.frase)}»</p>
-        <button class="listen" data-act="listen"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? 'Parar' : 'Escuchar el resumen'}</button>
-        <div class="plain"><span class="label">Hablaron de</span>${c.temas.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
-        <div class="plain"><span class="label">Medicación</span>${meds}</div>
-        <div class="box tomorrow"><span class="label">${next ? 'Al día siguiente' : 'Mañana'}</span>
-          <span>Yaya le preguntará por ${esc(c.temas[c.temas.length - 1].charAt(0).toLowerCase() + c.temas[c.temas.length - 1].slice(1))}.</span></div>
+        <button class="listen" data-act="listen"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? t('stop') : t('listen')}</button>
+        <div class="plain"><span class="label">${t('talkedAbout')}</span>${c.temas.map((x) => `<p>${esc(x)}</p>`).join('')}</div>
+        <div class="plain"><span class="label">${t('meds')}</span>${meds}</div>
+        <div class="box tomorrow"><span class="label">${next ? t('nextDay') : t('tomorrow')}</span>
+          <span>${esc(t('askAbout', c.temas[c.temas.length - 1]))}</span></div>
       </main>`;
   }
 
@@ -315,26 +322,27 @@
       const on = S.voz === p.id;
       return `
         <div class="voice ${on ? 'on' : ''}" data-act="voz" data-v="${p.id}" role="radio" aria-checked="${on}" tabindex="0">
-          <button class="play" data-act="sample" data-v="${p.id}" aria-label="Escuchar a ${p.nombre}">${speech.key === 'sample-' + p.id ? ICON.pause : ICON.play}</button>
+          <button class="play" data-act="sample" data-v="${p.id}" aria-label="${esc(t('listenTo', p.nombre))}">${speech.key === 'sample-' + p.id ? ICON.pause : ICON.play}</button>
           <div class="info"><div class="name">${p.nombre}</div><div class="desc">${p.desc}</div></div>
           <div class="radio">${on ? ICON.check : ''}</div>
         </div>`;
     }).join('');
     return `
-      <div class="top"><span class="label">Ajustes</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      <div class="top"><span class="label">${t('tabSettings')}</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
       ${mainOpen()}
-        <h1>Las llamadas de ${esc(n())}</h1>
-        <div class="toggle-row" style="border-top:1px solid var(--line)"><div class="txt"><div class="t">Pausar las llamadas</div><div class="d">Si está de viaje o ingresada en el hospital</div></div>
-          <button class="switch ${S.pausa ? 'on' : ''}" data-act="pausa" role="switch" aria-checked="${S.pausa}" aria-label="Pausar las llamadas"><span></span></button></div>
-        <label class="group"><span class="label">Hora de la llamada</span><input class="time" type="time" data-bind="hora" value="${esc(S.mayor.hora)}"></label>
-        <div class="group"><span class="label">Idioma</span><div class="chips">${langChips}</div></div>
-        <div class="group"><span class="label">Voz</span><div class="voices" role="radiogroup" aria-label="Voz">${list}</div>
+        <h1>${t('settingsTitle', esc(n()))}</h1>
+        <div class="toggle-row" style="border-top:1px solid var(--line)"><div class="txt"><div class="t">${t('pause')}</div><div class="d">${t('pauseNote')}</div></div>
+          <button class="switch ${S.pausa ? 'on' : ''}" data-act="pausa" role="switch" aria-checked="${S.pausa}" aria-label="${t('pause')}"><span></span></button></div>
+        <label class="group"><span class="label">${t('callTime')}</span><input class="time" type="time" data-bind="hora" value="${esc(S.mayor.hora)}"></label>
+        <div class="group"><span class="label">${t('callLang')}</span><div class="chips">${langChips}</div></div>
+        <div class="group"><span class="label">${t('voice')}</span><div class="voices" role="radiogroup" aria-label="${t('voice')}">${list}</div>
           <p class="note"${Yaya.notaVoces(S.idioma, S.voz).aviso ? ' style="color:var(--amber-ink)"' : ''}>${esc(Yaya.notaVoces(S.idioma, S.voz).texto)}</p></div>
+        <div class="group" style="align-items:flex-start"><span class="label">${t('appLang')}</span><div data-langsel></div></div>
         <div class="group" style="align-items:flex-start">
-          <a class="link" href="alta.html" data-act="redo">Rehacer el alta</a>
-          <button class="link" data-act="wipe">Borrar los datos de este prototipo</button>
+          <a class="link" href="alta.html" data-act="redo">${t('redo')}</a>
+          <button class="link" data-act="wipe">${t('wipe')}</button>
         </div>
-        <p class="note">Prototipo: los datos de la semana son de ejemplo y no se hace ninguna llamada real.</p>
+        <p class="note">${t('protoNote')}</p>
       </main>
       ${tabs()}`;
   }
@@ -353,6 +361,7 @@
     const main = app.querySelector('main');
     if (main && !entering) main.scrollTop = y;
     entering = false;
+    YayaI18n.mountSelectors();
   }
 
   function nav(next) {
@@ -371,15 +380,15 @@
       const c = real(view.real);
       if (!c) return;
       const r = c.resumen;
-      const txt = `${r.titular} ${r.frase ? n() + ' dijo: ' + r.frase : ''} ${r.recordar ? 'En la próxima llamada: ' + r.recordar : ''}`;
-      speech.toggle('real-' + c.id, txt, { voz: S.voz, idioma: 'es' });
+      const txt = `${r.titular} ${r.frase ? t('saidSpoken', n(), r.frase) : ''} ${r.recordar ? t('nextSpoken', r.recordar) : ''}`;
+      speech.toggle('real-' + c.id, txt, { voz: S.voz, idioma: YayaI18n.lang });
     },
     closeSub: () => nav({}),
     demo: () => { S = Yaya.ejemplo(); save(); nav({ tab: 'semana' }); },
-    noTel: () => { alert('No hay teléfono guardado en este móvil. En la app real se abriría la llamada.'); },
+    noTel: () => { alert(t('noTel')); },
     listen: () => {
-      const c = CALLS[view.call];
-      speech.toggle('call-' + view.call, resumenHablado(c), { voz: S.voz, idioma: 'es' });
+      const c = calls()[view.call];
+      speech.toggle('call-' + view.call, resumenHablado(c), { voz: S.voz, idioma: YayaI18n.lang });
     },
     pausa: () => { S.pausa = !S.pausa; save(); render(); },
     idioma: (d) => { speech.stop(); S.idioma = d.v; save(); render(); },
@@ -390,7 +399,7 @@
     },
     redo: () => { S.step = 1; save(); },
     wipe: () => {
-      if (!confirm('Se borran los datos de esta alta en este dispositivo. ¿Seguir?')) return;
+      if (!confirm(t('wipeConfirm'))) return;
       speech.stop(); S = Yaya.reset(); nav({ tab: 'semana' });
     }
   };
@@ -410,16 +419,18 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    const t = e.target;
-    if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('voice')) {
+    const el = e.target;
+    if ((e.key === 'Enter' || e.key === ' ') && el.classList && el.classList.contains('voice')) {
       e.preventDefault();
-      S.voz = t.dataset.v; save(); render();
-      const again = document.querySelector(`.voice[data-v="${t.dataset.v}"]`);
+      S.voz = el.dataset.v; save(); render();
+      const again = document.querySelector(`.voice[data-v="${el.dataset.v}"]`);
       if (again) again.focus();
     }
   });
 
   speech.onChange(() => { if (view.sub === 'call' || view.sub === 'real' || view.tab === 'ajustes') render(); });
+  YayaI18n.onChange(() => { speech.stop(); render(); });
+  YayaI18n.apply();
   render();
 })();
 </script>

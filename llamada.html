@@ -19,6 +19,18 @@
   .badge { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 20px; background: rgba(244, 241, 234, .08); color: var(--sage); display: inline-flex; align-items: center; gap: 8px; }
   .badge i { width: 8px; height: 8px; border-radius: 4px; background: var(--sage); }
   .badge.ai i { background: #7FB069; box-shadow: 0 0 0 3px rgba(127, 176, 105, .25); }
+  .top .side { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .top .langsel { border-color: rgba(244, 241, 234, .2); }
+  .top .langsel button { color: var(--sage); }
+  .top .langsel button:hover { color: var(--bg); }
+  .top .langsel button[aria-pressed=true] { background: var(--bg); color: var(--ink); }
+  .top :focus-visible { outline-color: var(--sage); }
+  @media (max-width: 420px) {
+    .top .side { gap: 8px; }
+    .top .langsel button { min-width: 30px; padding: 0 5px; }
+    .top .badge { font-size: 12px; padding: 6px 10px; gap: 6px; }
+  }
+  @media (max-width: 380px) { .top .badge i { display: none; } }
 
   /* Antes de descolgar */
   .intro { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 24px 0 48px; }
@@ -102,20 +114,23 @@
 <div class="shell" id="app"></div>
 <div class="sr" aria-live="polite" id="live"></div>
 
+<script src="assets/i18n.js"></script>
+<script src="assets/i18n-llamada.js"></script>
 <script src="assets/yaya.js"></script>
 <script>
 (() => {
   const { ICON, LANGS, esc, persona, speech, greeting } = Yaya;
+  const ui = YayaI18n;
+  const t = ui.t;
   const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg>';
-  const ANIMO = { bien: 'Bien', regular: 'Regular', bajo: 'Bajo', no_se_sabe: 'No salió' };
-  const COMIDA = { bien: 'Ha comido', poco: 'Come poco', no_ha_comido: 'No ha comido', no_se_sabe: 'No salió' };
-  const TOMA = { si: 'Tomada', no: 'No tomada', no_se_sabe: 'No salió' };
+  /* Saludo de las llamadas siguientes, en el idioma de la llamada (no en el de la interfaz) */
   const HOLA = {
     es: (n, v) => `Hola, ${n}. Soy ${v}, de Yaya. ¿Qué tal estás hoy?`,
     ca: (n, v) => `Hola, ${n}. Sóc ${v}, de Yaya. Com estàs avui?`,
     gl: (n, v) => `Ola, ${n}. Son ${v}, de Yaya. Que tal estás hoxe?`,
     eu: (n, v) => `Kaixo, ${n}. ${v} naiz, Yayakoa. Zer moduz zaude gaur?`,
-    en: (n, v) => `Hello, ${n}. It's ${v} from Yaya. How are you today?`
+    en: (n, v) => `Hello, ${n}. It's ${v} from Yaya. How are you today?`,
+    ru: (n, v) => `Здравствуйте, ${n}. Это ${v} из Yaya. Как вы сегодня?`
   };
 
   let S = Yaya.load();
@@ -133,7 +148,7 @@
   let timer = null;
   let rec = null;
   let interim = '';
-  let error = '';
+  let error = null;               /* { key } con un texto del diccionario, o { text } tal cual llega del servidor */
   let result = null;
   let ended = false;
 
@@ -151,24 +166,37 @@
   const app = document.getElementById('app');
   const announce = (t) => { document.getElementById('live').textContent = t; };
 
+  const errText = () => (error ? (error.key ? t(error.key) : error.text) : '');
+  /* Nombre de quien recibe el resumen, o '' para que el texto diga «la familia» */
+  const cuidador = () => esc(S.cuidador.nombre.trim());
+
   function badge() {
-    if (mode === 'checking') return '<span class="badge"><i></i>Comprobando…</span>';
+    if (mode === 'checking') return `<span class="badge"><i></i>${t('checking')}</span>`;
     return mode === 'claude'
-      ? '<span class="badge ai" title="Las respuestas las escribe Claude"><i></i>Con Claude</span>'
-      : '<span class="badge" title="Respuestas con guion, sin inteligencia artificial"><i></i>Modo demostración</span>';
+      ? `<span class="badge ai" title="${t('withClaudeTitle')}"><i></i>${t('withClaude')}</span>`
+      : `<span class="badge" title="${t('demoModeTitle')}"><i></i>${t('demoMode')}</span>`;
   }
+
+  /* La barra de arriba. El selector de idioma es siempre el mismo nodo: se vuelve a colocar en cada render. */
+  const langsel = document.createElement('div');
+  langsel.setAttribute('data-langsel', '');
+  const top = (logo) => `<div class="top">${logo}<div class="side">${badge()}<span id="langslot"></span></div></div>`;
 
   function introView() {
     const n = esc(P().nombre);
-    const quien = S.cuidador.nombre.trim() ? esc(S.cuidador.nombre.trim()) : 'su familia';
+    const notas = [
+      ejemplo ? t('sampleNote') : '',
+      mode === 'demo' ? t('demoNote') : '',
+      !Rec ? t('noMicNote') : ''
+    ].filter(Boolean).join(' ');
     return `
-      <div class="top"><a class="logo" href="index.html">yaya</a>${badge()}</div>
+      ${top('<a class="logo" href="index.html">yaya</a>')}
       <div class="intro">
-        <div class="who"><span class="face">${voz.nombre.charAt(0)}</span><div><div class="n">${voz.nombre} te está llamando</div><div class="d">${voz.desc}, en ${LANGS[S.idioma].nombre}</div></div></div>
-        <h1>Haz de ${n} y habla con Yaya.</h1>
-        <p>Contesta como si fueras ${n}, con el micrófono o escribiendo. Cuando ${voz.nombre} se despida, verás el resumen que le llegaría a ${quien}.</p>
-        <div class="pickup"><button class="round go" data-act="start" aria-label="Descolgar">${ICON.phone}</button><span>Descolgar</span></div>
-        <p class="small">${ejemplo ? 'Llamada con los datos de ejemplo de Carmen. <a href="alta.html">Haz el alta</a> para que llame a quien tú quieras. ' : ''}${mode === 'demo' ? 'En este modo las respuestas siguen un guion. Con el servidor de Yaya y una clave de Claude, la conversación es libre.' : ''}${!Rec ? ' Tu navegador no deja usar el micrófono aquí: contesta escribiendo.' : ''}</p>
+        <div class="who"><span class="face">${voz.nombre.charAt(0)}</span><div><div class="n">${t('isCalling', voz.nombre)}</div><div class="d">${t('voiceIn', voz.desc, LANGS[S.idioma].nombre)}</div></div></div>
+        <h1>${t('introTitle', n)}</h1>
+        <p>${t('introText', n, voz.nombre, cuidador())}</p>
+        <div class="pickup"><button class="round go" data-act="start" aria-label="${t('pickUp')}">${ICON.phone}</button><span>${t('pickUp')}</span></div>
+        <p class="small">${notas}</p>
       </div>`;
   }
 
@@ -180,69 +208,73 @@
   }
 
   function statusText() {
-    if (activity === 'speaking') return `${voz.nombre} está hablando…`;
-    if (activity === 'listening') return 'Te escucho…';
-    if (activity === 'thinking') return `${voz.nombre} está pensando…`;
-    return ended ? 'Llamada terminada' : 'Te toca hablar';
+    if (activity === 'speaking') return t('speaking', voz.nombre);
+    if (activity === 'listening') return t('listening');
+    if (activity === 'thinking') return t('thinking', voz.nombre);
+    return ended ? t('callEnded') : t('yourTurn');
   }
 
   function liveView() {
     const busy = activity === 'speaking' || activity === 'thinking' || ended;
     return `
-      <div class="top"><span class="logo">yaya</span>${badge()}</div>
+      ${top('<span class="logo">yaya</span>')}
       <div class="live">
         <div class="callhead"><span class="face">${voz.nombre.charAt(0)}</span>
-          <div class="txt"><div style="font-weight:700">${voz.nombre}, de Yaya</div><div style="font-size:14px;color:var(--sage)">Llamada a ${esc(P().nombre)}</div></div>
+          <div class="txt"><div style="font-weight:700">${t('yayaFrom', voz.nombre)}</div><div style="font-size:14px;color:var(--sage)">${t('callTo', esc(P().nombre))}</div></div>
           <span class="timer" id="timer">${clock()}</span></div>
         <div class="status ${activity}" id="status"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>${statusText()}</span></div>
         <div class="log" id="log">${bubbles()}</div>
       </div>
       <div class="controls">
-        ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
-        <form class="say" data-act="send"><label class="sr" for="said">Tu respuesta</label>
-          <input id="said" autocomplete="off" placeholder="Escribe lo que contestas" ${busy ? 'disabled' : ''}>
-          <button ${busy ? 'disabled' : ''}>Enviar</button></form>
+        ${error ? `<p class="err" role="alert">${esc(errText())}</p>` : ''}
+        <form class="say" data-act="send"><label class="sr" for="said">${t('yourAnswer')}</label>
+          <input id="said" autocomplete="off" placeholder="${t('typeHere')}" ${busy ? 'disabled' : ''}>
+          <button ${busy ? 'disabled' : ''}>${t('send')}</button></form>
         <div class="buttons">
-          ${Rec ? `<button class="round mic ${activity === 'listening' ? 'on' : ''}" data-act="mic" aria-label="${activity === 'listening' ? 'Dejar de escuchar' : 'Hablar'}" ${busy ? 'disabled' : ''}>${MIC}</button>` : '<span style="width:72px"></span>'}
-          <span class="hint">${Rec ? 'Pulsa el micrófono y contesta en voz alta' : 'Contesta escribiendo'}</span>
-          <button class="round end" data-act="hangup" aria-label="Colgar">${ICON.phone}</button>
+          ${Rec ? `<button class="round mic ${activity === 'listening' ? 'on' : ''}" data-act="mic" aria-label="${activity === 'listening' ? t('stopListening') : t('speak')}" ${busy ? 'disabled' : ''}>${MIC}</button>` : '<span style="width:72px"></span>'}
+          <span class="hint">${Rec ? t('micHint') : t('typeHint')}</span>
+          <button class="round end" data-act="hangup" aria-label="${t('hangUp')}">${ICON.phone}</button>
         </div>
       </div>`;
   }
 
   function waitingView() {
     return `
-      <div class="top"><span class="logo">yaya</span>${badge()}</div>
-      <div class="waiting"><span class="wave"><i></i><i></i><i></i></span><p>Preparando el resumen para ${S.cuidador.nombre.trim() ? esc(S.cuidador.nombre.trim()) : 'la familia'}…</p></div>`;
+      ${top('<span class="logo">yaya</span>')}
+      <div class="waiting"><span class="wave"><i></i><i></i><i></i></span><p>${t('preparing', cuidador())}</p></div>`;
   }
 
+  /* r.animo, r.comida, m.tomada y r.alerta.nivel son valores fijos en español: aquí solo se traduce su etiqueta */
   function doneView() {
     const r = result.resumen;
+    const mood = t('mood');
+    const food = t('food');
+    const taken = t('taken');
     const meds = r.medicacion && r.medicacion.length
-      ? r.medicacion.map((m) => `${esc(m.nombre)}: <b>${TOMA[m.tomada] || m.tomada}</b>`).join('<br>') : 'Sin medicación apuntada';
+      ? r.medicacion.map((m) => `${esc(m.nombre)}: <b>${taken[m.tomada] || esc(m.tomada)}</b>`).join('<br>') : t('noMeds');
     const alert = r.alerta && r.alerta.nivel !== 'ninguna'
-      ? `<div class="alert ${r.alerta.nivel}"><b>${r.alerta.nivel === 'urgente' ? 'Aviso urgente' : 'A vigilar'}</b>${esc(r.alerta.motivo)}</div>` : '';
+      ? `<div class="alert ${r.alerta.nivel}"><b>${r.alerta.nivel === 'urgente' ? t('alertUrgent') : t('alertWatch')}</b>${esc(r.alerta.motivo)}</div>` : '';
     return `
-      <div class="top"><a class="logo" href="index.html">yaya</a>${badge()}</div>
+      ${top('<a class="logo" href="index.html">yaya</a>')}
       <div class="result">
-        <span class="kicker">Lo que le llega a ${S.cuidador.nombre.trim() ? esc(S.cuidador.nombre.trim()) : 'la familia'} · ${Yaya.duracion(result.duracion)}</span>
+        <span class="kicker">${t('whatArrives', cuidador(), Yaya.duracion(result.duracion))}</span>
         <h1>${esc(r.titular)}</h1>
         <div class="card">
           ${alert}
-          ${r.frase ? `<p class="quote">«${esc(r.frase)}»</p>` : ''}
+          ${r.frase ? `<p class="quote">${t('quote', esc(r.frase))}</p>` : ''}
           <div>
-            <div class="row"><span class="k">Ánimo</span><span class="v"><b>${ANIMO[r.animo] || r.animo}</b>. ${esc(r.animo_nota)}</span></div>
-            <div class="row"><span class="k">Comida</span><span class="v"><b>${COMIDA[r.comida] || r.comida}</b>. ${esc(r.comida_nota)}</span></div>
-            <div class="row"><span class="k">Medicación</span><span class="v">${meds}</span></div>
-            <div class="row"><span class="k">Hablaron de</span><span class="v">${esc((r.temas || []).join(', ') || 'Nada en especial')}</span></div>
-            <div class="row"><span class="k">Mañana</span><span class="v">${esc(r.recordar)}</span></div>
+            <div class="row"><span class="k">${t('rowMood')}</span><span class="v"><b>${mood[r.animo] || esc(r.animo)}</b>. ${esc(r.animo_nota)}</span></div>
+            <div class="row"><span class="k">${t('rowFood')}</span><span class="v"><b>${food[r.comida] || esc(r.comida)}</b>. ${esc(r.comida_nota)}</span></div>
+            <div class="row"><span class="k">${t('rowMeds')}</span><span class="v">${meds}</span></div>
+            <div class="row"><span class="k">${t('rowTopics')}</span><span class="v">${esc((r.temas || []).join(', ') || t('nothingSpecial'))}</span></div>
+            <div class="row"><span class="k">${t('rowTomorrow')}</span><span class="v">${esc(r.recordar)}</span></div>
           </div>
         </div>
         <div class="actions">
-          <a class="btn block" href="app.html#llamada=${encodeURIComponent(result.id)}">Ver en la app de la familia</a>
-          <button class="btn ghost block" data-act="again">Llamar otra vez</button>
+          <a class="btn block" href="app.html#llamada=${encodeURIComponent(result.id)}">${t('openApp')}</a>
+          <button class="btn ghost block" data-act="again">${t('callAgain')}</button>
         </div>
-        ${result.modo === 'demo' ? '<p class="note" style="color:var(--sage)">Resumen hecho con reglas sencillas (modo demostración). Con Claude lo escribe la inteligencia artificial a partir de la conversación.</p>' : ''}
+        ${result.modo === 'demo' ? `<p class="note" style="color:var(--sage)">${t('demoSummaryNote')}</p>` : ''}
       </div>`;
   }
 
@@ -259,6 +291,8 @@
       if (input) { input.value = keep; if (hadFocus && !input.disabled) input.focus(); }
     } else if (phase === 'summary') app.innerHTML = waitingView();
     else app.innerHTML = doneView();
+    const slot = document.getElementById('langslot');
+    if (slot) slot.replaceWith(langsel);
   }
 
   const clock = () => {
@@ -286,7 +320,10 @@
       if (r && r.ok) return r.json();
       const body = r ? await r.json().catch(() => ({})) : {};
       if (!r || r.status === 503 || r.status === 404) { mode = 'demo'; return Yaya.demoTurno(S, historial); }
-      throw new Error(body.error === 'rechazo' ? 'Yaya no ha podido responder a eso. Prueba a decirlo de otra forma.' : (body.error || 'No se ha podido hablar con Yaya.'));
+      const err = new Error(body.error || 'errGeneric');
+      if (body.error === 'rechazo') err.key = 'errRefused';
+      else if (!body.error) err.key = 'errGeneric';
+      throw err;
     }
     return Yaya.demoTurno(S, historial);
   }
@@ -294,7 +331,7 @@
   async function send(texto) {
     texto = texto.trim();
     if (!texto || ended || activity === 'thinking' || activity === 'speaking') return;
-    error = '';
+    error = null;
     historial.push({ rol: 'mayor', texto });
     activity = 'thinking';
     render();
@@ -306,7 +343,7 @@
       else if (usedMic && Rec) listen();
     } catch (e) {
       historial.pop();
-      error = e.message;
+      error = e.key ? { key: e.key } : { text: e.message };
       activity = 'idle';
       render();
       const input = document.getElementById('said');
@@ -334,8 +371,8 @@
       render();
     };
     rec.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { error = 'Sin permiso para el micrófono. Contesta escribiendo.'; usedMic = false; }
-      else if (e.error !== 'no-speech' && e.error !== 'aborted') error = 'No te he oído bien. Prueba otra vez o escribe.';
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { error = { key: 'micDenied' }; usedMic = false; }
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') error = { key: 'micMisheard' };
     };
     rec.onend = () => {
       rec = null;
@@ -345,7 +382,7 @@
       else { activity = 'idle'; render(); }
     };
     activity = 'listening';
-    error = '';
+    error = null;
     render();
     try { rec.start(); } catch (e) { rec = null; activity = 'idle'; render(); }
   }
@@ -415,7 +452,11 @@
   });
   window.addEventListener('beforeunload', () => speech.stop());
 
+  /* Idioma de la interfaz: cambiarlo solo vuelve a pintar los textos; no toca la llamada en curso ni su idioma */
+  ui.apply();
   render();
+  ui.mountSelectors();
+  ui.onChange(render);
   detectMode();
 })();
 </script>

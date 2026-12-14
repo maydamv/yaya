@@ -117,3 +117,9 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Selector de idioma de la web (assets/i18n.js) */
+.langsel { display: flex; gap: 2px; padding: 3px; border-radius: 12px; border: 1.5px solid var(--chip); flex-shrink: 0; }
+.langsel button { height: 32px; min-width: 38px; padding: 0 8px; border: 0; border-radius: 9px; background: none; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--muted2); cursor: pointer; }
+.langsel button:hover { color: var(--ink); }
+.langsel button[aria-pressed=true] { background: var(--green); color: var(--bg); }

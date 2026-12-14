@@ -106,10 +106,6 @@
   footer.site .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: baseline; }
   footer.site p { font-size: 14px; line-height: 20px; color: var(--muted); }
 
-  .langsel { display: flex; gap: 2px; padding: 3px; border-radius: 12px; border: 1.5px solid var(--chip); flex-shrink: 0; }
-  .langsel button { height: 32px; min-width: 38px; padding: 0 8px; border: 0; border-radius: 9px; background: none; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--muted2); cursor: pointer; }
-  .langsel button:hover { color: var(--ink); }
-  .langsel button[aria-pressed=true] { background: var(--green); color: var(--bg); }
 
   @media (max-width: 900px) {
     .nav nav { display: none; }
@@ -142,7 +138,7 @@
       <a href="#precio" data-i18n="navPrice">Precio</a>
       <a href="llamada.html" data-i18n="navTalk">Habla con Yaya</a>
     </nav>
-    <div class="langsel" id="langsel" role="group" aria-label="Idioma de la web" data-i18n-aria="langAria"></div>
+    <div data-langsel></div>
     <a class="btn" href="alta.html" data-i18n="cta">Empezar la semana gratis</a>
   </div>
 </div>
@@ -262,12 +258,13 @@
   </div>
 </footer>
 
+<script src="assets/i18n.js"></script>
+<script src="assets/i18n-web.js"></script>
 <script src="assets/yaya.js"></script>
-<script src="assets/web-i18n.js"></script>
 <script>
 (() => {
   const { speech, PERSONAS, LANGS, SAMPLE, ICON } = Yaya;
-  const web = YayaWeb;
+  const web = YayaI18n;
   const t = web.t;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -349,7 +346,7 @@
   });
 
   /* Demo de voces */
-  let idioma = web.lang === 'en' ? 'en' : 'es';
+  let idioma = web.lang;
   let voz = 'elena';
   const langsEl = document.getElementById('langs');
   const listEl = document.getElementById('voiceList');
@@ -360,11 +357,11 @@
       `<button class="chip ${idioma === k ? 'on' : ''}" data-lang="${k}" aria-pressed="${idioma === k}">${l.nombre}</button>`).join('');
     listEl.innerHTML = PERSONAS.map((p) => `
       <div class="voice ${voz === p.id ? 'on' : ''}" data-voz="${p.id}">
-        <button class="play" data-play="${p.id}" aria-label="${t('listenTo')(p.nombre)}">${speech.key === 'demo-' + p.id ? ICON.pause : ICON.play}</button>
-        <div class="info"><div class="name">${p.nombre}</div><div class="desc">${t('desc')[p.id] || p.desc}</div></div>
+        <button class="play" data-play="${p.id}" aria-label="${t('listenTo', p.nombre)}">${speech.key === 'demo-' + p.id ? ICON.pause : ICON.play}</button>
+        <div class="info"><div class="name">${p.nombre}</div><div class="desc">${p.desc}</div></div>
         <div class="radio">${voz === p.id ? ICON.check : ''}</div>
       </div>`).join('');
-    noteEl.textContent = web.lang === 'es' ? Yaya.notaVoces(idioma, voz).texto : t('voiceNote');
+    noteEl.textContent = Yaya.notaVoces(idioma, voz).texto;
   }
   document.getElementById('voces').addEventListener('click', (e) => {
     const lang = e.target.closest('[data-lang]');
@@ -383,16 +380,10 @@
   renderVoices();
 
   /* Selector de idioma de la web */
-  const sel = document.getElementById('langsel');
-  sel.innerHTML = web.selector();
-  sel.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-site-lang]');
-    if (b) web.set(b.dataset.siteLang);
-  });
+  web.mountSelectors();
   web.onChange((l) => {
     document.getElementById('avatar').textContent = t('carmen').charAt(0);
-    if (l === 'en') idioma = 'en';
-    else if (idioma === 'en') idioma = 'es';
+    idioma = l;
     speech.stop();
     renderVoices();
     start();

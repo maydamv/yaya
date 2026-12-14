@@ -1,12 +1,11 @@
-/* Textos de la web en español, inglés y ruso. Las demás páginas siguen en español. */
+/* Textos de la web (index.html) en español, inglés y ruso. */
 (function () {
   'use strict';
 
-  const TEXTS = {
+  YayaI18n.register({
     es: {
       title: 'Yaya · Una llamada cada día para quien vive solo',
       metaDesc: 'Yaya llama cada día a tu madre o a tu padre, charla un rato y te cuenta cómo está.',
-      langAria: 'Idioma de la web',
       navAria: 'Secciones',
       navHow: 'Cómo funciona',
       navAlerts: 'Avisos',
@@ -64,8 +63,6 @@
       voicesLead: 'Tú eliges cuál y en qué idioma. Así Carmen la reconoce desde el primer «hola».',
       callLang: 'Idioma de las llamadas',
       listenTo: (n) => `Escuchar a ${n}`,
-      voiceNote: 'Toca el botón de cada voz para escucharla. En este prototipo suenan las voces de tu navegador.',
-      desc: { elena: 'Cálida y pausada', marta: 'Alegre y cercana', antonio: 'Tranquilo y grave', rosa: 'Dulce y paciente' },
       wordTitle: 'Carmen tiene la última palabra',
       w1h: 'Sabe con quién habla',
       w1p: 'En la primera llamada, Yaya le dice que es una inteligencia artificial y le pide permiso para llamarla.',
@@ -89,7 +86,6 @@
     en: {
       title: 'Yaya · A daily call for a parent who lives alone',
       metaDesc: 'Yaya calls your mum or dad every day, chats for a while and tells you how they are.',
-      langAria: 'Website language',
       navAria: 'Sections',
       navHow: 'How it works',
       navAlerts: 'Alerts',
@@ -147,8 +143,6 @@
       voicesLead: 'You choose which one and in what language, so Carmen knows it from the very first “hello”.',
       callLang: 'Call language',
       listenTo: (n) => `Listen to ${n}`,
-      voiceNote: 'Tap each voice’s button to hear it. In this prototype they play with your browser’s voices.',
-      desc: { elena: 'Warm and unhurried', marta: 'Cheerful and friendly', antonio: 'Calm and deep', rosa: 'Gentle and patient' },
       wordTitle: 'Carmen has the final say',
       w1h: 'She knows who she’s talking to',
       w1p: 'On the first call, Yaya tells her it is an artificial intelligence and asks for her permission to call.',
@@ -172,7 +166,6 @@
     ru: {
       title: 'Yaya · Ежедневный звонок для тех, кто живёт один',
       metaDesc: 'Yaya каждый день звонит вашей маме или папе, немного болтает с ними и рассказывает вам, как они.',
-      langAria: 'Язык сайта',
       navAria: 'Разделы',
       navHow: 'Как это работает',
       navAlerts: 'Уведомления',
@@ -230,8 +223,6 @@
       voicesLead: 'Вы выбираете, какой и на каком языке. Так Кармен узнаёт его с первого «алло».',
       callLang: 'Язык звонков',
       listenTo: (n) => `Послушать голос ${n}`,
-      voiceNote: 'Нажмите кнопку у каждого голоса, чтобы его послушать. В этом прототипе звучат голоса вашего браузера.',
-      desc: { elena: 'Тёплый и неторопливый', marta: 'Весёлый и душевный', antonio: 'Спокойный и низкий', rosa: 'Мягкий и терпеливый' },
       wordTitle: 'Последнее слово — за Кармен',
       w1h: 'Она знает, с кем говорит',
       w1p: 'В первом звонке Yaya говорит, что это искусственный интеллект, и спрашивает разрешения звонить.',
@@ -251,58 +242,5 @@
       inc4: 'До 4 родственников в одном аккаунте',
       footer: 'Учебный прототип: он не совершает настоящих звонков и ничего не списывает. Yaya — не медицинская услуга и не заменяет службу социальной тревожной кнопки.'
     }
-  };
-
-  const LABELS = { es: 'ES', en: 'EN', ru: 'RU' };
-  const NAMES = { es: 'Español', en: 'English', ru: 'Русский' };
-  const STORE = 'yaya-web-lang';
-
-  function initial() {
-    const q = new URLSearchParams(location.search).get('lang');
-    if (TEXTS[q]) return q;
-    try {
-      const saved = localStorage.getItem(STORE);
-      if (TEXTS[saved]) return saved;
-    } catch (e) { /* sin almacenamiento */ }
-    const nav = (navigator.languages || [navigator.language || 'es']).map((l) => String(l).slice(0, 2).toLowerCase());
-    return nav.find((l) => TEXTS[l]) || 'es';
-  }
-
-  let lang = initial();
-  const listeners = [];
-
-  function apply() {
-    const t = TEXTS[lang];
-    document.documentElement.lang = lang;
-    document.title = t.title;
-    const meta = document.querySelector('meta[name=description]');
-    if (meta) meta.content = t.metaDesc;
-    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t[el.dataset.i18n]; });
-    document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t[el.dataset.i18nHtml]; });
-    document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t[el.dataset.i18nAria]); });
-    document.querySelectorAll('[data-site-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.siteLang === lang)));
-  }
-
-  function set(next) {
-    if (!TEXTS[next] || next === lang) return;
-    lang = next;
-    try { localStorage.setItem(STORE, lang); } catch (e) { /* sin almacenamiento */ }
-    const url = new URL(location.href);
-    url.searchParams.set('lang', lang);
-    history.replaceState(null, '', url);
-    apply();
-    listeners.forEach((fn) => fn(lang));
-  }
-
-  function selector() {
-    return Object.keys(TEXTS).map((k) =>
-      `<button type="button" data-site-lang="${k}" lang="${k}" title="${NAMES[k]}" aria-pressed="${k === lang}">${LABELS[k]}</button>`).join('');
-  }
-
-  window.YayaWeb = {
-    get lang() { return lang; },
-    t: (key) => TEXTS[lang][key],
-    set, apply, selector,
-    onChange: (fn) => listeners.push(fn)
-  };
+  });
 })();
