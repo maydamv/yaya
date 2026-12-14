@@ -29,40 +29,98 @@
   @media (max-width: 1060px) { html[lang=ru] .nav nav { display: none; } html[lang=ru] .nav .langsel { margin-left: auto; } }
 
   .hero { padding: 48px 0 96px; }
-  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; }
-  .hero h1 { font-size: clamp(40px, 5.4vw, 70px); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: center; }
+  .hero h1 { font-size: clamp(38px, 4.3vw, 58px); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; }
   .hero .sub { font-size: 19px; line-height: 30px; color: var(--muted2); margin-top: 24px; max-width: 46ch; }
   .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
   .hero .fine { margin-top: 16px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--green); background: var(--soft); padding: 6px 12px 6px 8px; border-radius: 999px; margin-bottom: 20px; }
+  .eyebrow svg { flex-shrink: 0; }
 
-  /* La llamada en directo */
-  .call { background: var(--ink); color: var(--bg); border-radius: 32px; padding: 22px; display: flex; flex-direction: column; gap: 16px; position: relative; min-height: 560px; }
-  .call-head { display: flex; align-items: center; gap: 12px; }
-  .call-head .who { flex: 1; }
-  .call-head .who b { display: block; font-size: 17px; line-height: 22px; }
-  .call-head .who span { font-size: 14px; line-height: 20px; color: var(--sage); }
-  .avatar { width: 44px; height: 44px; border-radius: 22px; background: var(--green); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
-  .timer { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; color: var(--sage); }
-  .wave { display: flex; align-items: center; gap: 4px; height: 44px; }
-  .wave i { flex: 1; height: 6px; border-radius: 3px; background: #33443A; transform-origin: center; }
-  .call[data-state=live] .wave i { background: var(--sage); animation: wave 1.1s ease-in-out infinite; animation-delay: calc(var(--i) * -73ms); }
-  .call[data-state=live][data-who=c] .wave i { background: #D9B45C; }
-  @keyframes wave { 0%, 100% { height: 6px; } 50% { height: calc(10px + var(--h) * 1px); } }
-  .lines { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; overflow: hidden; min-height: 300px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 56px); mask-image: linear-gradient(to bottom, transparent, #000 56px); }
-  .bubble { max-width: 86%; padding: 12px 16px; border-radius: 20px; font-size: 16px; line-height: 23px; animation: pop .35s cubic-bezier(.2, .9, .3, 1.2) both; }
-  .bubble small { display: block; font-size: 13px; line-height: 16px; font-weight: 600; margin-bottom: 3px; opacity: .75; }
-  .bubble.y { align-self: flex-start; background: #2B3A31; border-bottom-left-radius: 6px; }
-  .bubble.c { align-self: flex-end; background: var(--bg); color: var(--ink); border-bottom-right-radius: 6px; }
-  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
-  .call-foot { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-  .call-foot .status { flex: 1; font-size: 14px; line-height: 20px; color: var(--sage); }
-  .pill { height: 40px; padding: 0 16px; border-radius: 20px; border: 1.5px solid #4A5C50; background: none; color: var(--bg); font-size: 14px; font-weight: 600; cursor: pointer; }
-  .pill:hover { background: #2B3A31; }
-  .toast { position: absolute; left: -28px; right: 40px; bottom: -44px; display: flex; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--bg); color: var(--ink); box-shadow: 0 18px 50px rgba(28, 38, 32, .28); opacity: 0; transform: translateY(24px) rotate(-1.5deg); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .9, .3, 1.15); pointer-events: none; }
-  .call[data-state=done] .toast { opacity: 1; transform: translateY(0) rotate(-1.5deg); }
-  .toast b { font-size: 15px; line-height: 20px; display: block; }
-  .toast p { font-size: 14px; line-height: 20px; color: var(--muted2); }
-  .toast time { font-size: 13px; color: var(--muted); margin-left: auto; flex-shrink: 0; }
+  /* Quién hace qué: la familia con la app, la persona mayor con su teléfono */
+  .roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; max-width: 540px; }
+  .role { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 18px; background: #FBF9F4; border: 1.5px solid var(--line); }
+  .role .ri { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--green); color: var(--bg); }
+  .role.her .ri { background: var(--amber-soft); color: var(--amber-ink); }
+  .role b { display: block; font-size: 15px; line-height: 20px; }
+  .role p { font-size: 14px; line-height: 20px; color: var(--muted2); margin-top: 2px; }
+
+  /* El móvil con la app de la familia */
+  .stage { position: relative; display: flex; justify-content: center; padding: 8px 0 24px; }
+  .phone { position: relative; width: 316px; height: 640px; border-radius: 52px; background: #111712; padding: 12px; box-shadow: 0 40px 80px -24px rgba(28, 38, 32, .45), inset 0 0 0 2px #2B3A31; flex-shrink: 0; }
+  .phone::before { content: ''; position: absolute; top: 22px; left: 50%; width: 92px; height: 26px; margin-left: -46px; border-radius: 14px; background: #111712; z-index: 3; }
+  .screen { position: relative; height: 100%; border-radius: 40px; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; padding: 0 16px 16px; }
+  .sbar { display: flex; justify-content: space-between; align-items: center; height: 50px; padding: 4px 10px 0; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .sbar i { width: 24px; height: 11px; border-radius: 3px; border: 1.5px solid var(--ink); position: relative; }
+  .sbar i::after { content: ''; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: var(--ink); border-radius: 1px; }
+  .ahead { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px 12px; }
+  .ahead .logo { font-size: 22px; line-height: 28px; }
+  .ahead .me { width: 32px; height: 32px; border-radius: 16px; background: var(--soft); color: var(--green); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .hello { font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -.02em; }
+  .hello + p { font-size: 14px; line-height: 20px; color: var(--muted); margin: 2px 0 14px; }
+
+  .pcard { border-radius: 22px; background: #FBF9F4; border: 1.5px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .pc-head { display: flex; align-items: center; gap: 10px; }
+  .pc-head .av { width: 40px; height: 40px; border-radius: 20px; background: var(--green); color: var(--bg); font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; }
+  .call[data-state=calling] .pc-head .av::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--green); animation: ring 1.4s ease-out infinite; }
+  @keyframes ring { from { opacity: .9; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
+  .pc-head .who { flex: 1; min-width: 0; }
+  .pc-head b { display: block; font-size: 15px; line-height: 20px; }
+  .pc-head span { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .timer { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; color: var(--green); }
+  .wave { display: flex; align-items: center; gap: 3px; height: 36px; }
+  .wave i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+  .call[data-state=calling] .wave i, .call[data-state=listen] .wave i { background: var(--green); animation: wave 1.1s ease-in-out infinite; animation-delay: calc(var(--i) * -73ms); }
+  .call[data-state=listen][data-who=c] .wave i { background: var(--amber); }
+  @keyframes wave { 0%, 100% { height: 5px; } 50% { height: calc(8px + var(--h) * .8px); } }
+
+  .rows { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .rows li { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; }
+  .rows li span { color: var(--muted); width: 76px; flex-shrink: 0; }
+  .rows li b { font-weight: 700; }
+  .rows .ok { width: 20px; height: 20px; border-radius: 10px; background: var(--soft); display: flex; align-items: center; justify-content: center; margin-left: auto; flex-shrink: 0; }
+  .quote { font-size: 14px; line-height: 20px; font-style: italic; color: var(--muted2); border-left: 3px solid var(--sage); padding-left: 10px; }
+  .listen { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 12px; border: 1.5px solid var(--chip); background: none; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .listen:hover { background: var(--soft); }
+  .listen svg { fill: currentColor; }
+
+  .lines { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; height: 236px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40px); mask-image: linear-gradient(to bottom, transparent, #000 40px); }
+  .bubble { max-width: 88%; padding: 8px 12px; border-radius: 16px; font-size: 13px; line-height: 18px; animation: pop .35s cubic-bezier(.2, .9, .3, 1.2) both; }
+  .bubble small { display: block; font-size: 11px; line-height: 14px; font-weight: 700; margin-bottom: 2px; opacity: .7; }
+  .bubble.y { align-self: flex-start; background: var(--soft); border-bottom-left-radius: 5px; }
+  .bubble.c { align-self: flex-end; background: var(--ink); color: var(--bg); border-bottom-right-radius: 5px; }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+
+  /* Qué parte de la tarjeta se ve en cada momento */
+  .call .v-calling, .call .v-done, .call .v-listen { display: none; }
+  .call[data-state=calling] .v-calling, .call[data-state=done] .v-done, .call[data-state=listen] .v-listen { display: flex; }
+  .call[data-state=done] .pcard, .call[data-state=listen] .pcard { animation: pop .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+  .v-calling, .v-done, .v-listen { flex-direction: column; gap: 12px; }
+
+  .week { margin-top: 14px; }
+  .week p { font-size: 13px; line-height: 18px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .days span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .days span::before { content: ''; width: 26px; height: 26px; border-radius: 13px; background: var(--green); }
+  .days span.amber::before { background: var(--amber); }
+  .days span.today::before { background: var(--bg); border: 2px dashed var(--chip); width: 22px; height: 22px; }
+  .call[data-state=done] .days span.today::before, .call[data-state=listen] .days span.today::before { background: var(--green); border: 0; width: 26px; height: 26px; }
+
+  /* El aviso que llega al móvil */
+  .push { position: absolute; top: 46px; left: 10px; right: 10px; z-index: 4; display: flex; gap: 10px; padding: 12px; border-radius: 18px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 14px 34px rgba(28, 38, 32, .22); opacity: 0; transform: translateY(-16px) scale(.97); transition: opacity .45s ease, transform .55s cubic-bezier(.2, .9, .3, 1.15); pointer-events: none; }
+  .push.show { opacity: 1; transform: none; }
+  .push .yicon { width: 34px; height: 34px; font-size: 19px; border-radius: 9px; }
+  .push b { display: block; font-size: 13px; line-height: 17px; }
+  .push p { font-size: 12px; line-height: 16px; color: var(--muted2); }
+  .push time { font-size: 11px; color: var(--muted); margin-left: auto; flex-shrink: 0; }
+
+  /* Mientras, en casa de Carmen */
+  .home-tag { position: absolute; left: 50%; bottom: 4px; margin-left: -330px; width: 220px; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 18px; background: var(--ink); color: var(--bg); box-shadow: 0 18px 40px rgba(28, 38, 32, .3); transform: rotate(-2deg); transition: opacity .4s ease; }
+  .home-tag .ri { width: 36px; height: 36px; border-radius: 18px; background: var(--amber); color: var(--ink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .call[data-state=calling] ~ .home-tag .ri { animation: shake .9s ease-in-out infinite; }
+  @keyframes shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } }
+  .home-tag b { display: block; font-size: 13px; line-height: 17px; }
+  .home-tag span { display: block; font-size: 12px; line-height: 16px; color: var(--sage); }
 
   section { padding: 96px 0; }
   .split { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: start; }
@@ -112,7 +170,9 @@
     .nav .langsel { margin-left: auto; }
     .hero { padding: 24px 0 96px; }
     .hero .wrap, .split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-    .toast { left: 12px; right: 12px; }
+    .roles { grid-template-columns: minmax(0, 1fr); }
+    .home-tag { position: static; margin: 16px auto 0; transform: none; width: auto; max-width: 316px; }
+    .stage { flex-direction: column; align-items: center; }
     .cards, .word { grid-template-columns: minmax(0, 1fr); }
     section { padding: 72px 0; }
     .timeline::before { left: 81px; }
@@ -146,32 +206,61 @@
 <header class="hero">
   <div class="wrap">
     <div>
-      <h1 data-i18n="heroTitle">Alguien llama a tu madre cada día y te cuenta cómo está.</h1>
-      <p class="sub" data-i18n="heroSub">Yaya es una voz con inteligencia artificial que charla diez minutos con ella por teléfono, le recuerda sus pastillas y te avisa si algo cambia.</p>
+      <p class="eyebrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span data-i18n="heroEyebrow">Una app para hijos y nietos</span></p>
+      <h1 data-i18n="heroTitle">Tu madre recibe una llamada cada día. Tú ves en la app cómo está.</h1>
+      <p class="sub" data-i18n="heroSub"></p>
+      <div class="roles">
+        <div class="role"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><div><b data-i18n="roleYouT"></b><p data-i18n="roleYouP"></p></div></div>
+        <div class="role her"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><div><b data-i18n="roleHerT"></b><p data-i18n="roleHerP"></p></div></div>
+      </div>
       <div class="actions">
         <a class="btn" href="alta.html" data-i18n="cta">Empezar la semana gratis</a>
         <button class="btn ghost" id="listenCall" data-i18n="listen">Escuchar una llamada</button>
       </div>
-      <p class="note fine" data-i18n-html="heroFine">Ella no instala nada. Yaya la llama a su teléfono de siempre. <a href="llamada.html" style="color:var(--green);font-weight:600">Prueba a hablar con Yaya</a></p>
+      <p class="note fine" data-i18n-html="heroFine"></p>
     </div>
 
-    <div class="call" id="call" data-state="idle" aria-label="Ejemplo de una llamada de Yaya con Carmen" data-i18n-aria="callAria">
-      <div class="call-head">
-        <div class="avatar" id="avatar">C</div>
-        <div class="who"><b data-i18n="carmen">Carmen</b><span data-i18n="callWhen">Su fijo, martes a las 11:30</span></div>
-        <div class="timer" id="timer">00:00</div>
+    <div class="stage">
+      <div class="phone call" id="call" data-state="calling" role="img" aria-label="" data-i18n-aria="phoneAria">
+        <div class="screen">
+          <div class="sbar"><span id="clock">11:30</span><i></i></div>
+          <div class="push" id="push" aria-hidden="true">
+            <div class="yicon">y</div>
+            <div><b data-i18n="goodDay"></b><p data-i18n="pushBody"></p></div>
+            <time>11:40</time>
+          </div>
+          <div class="ahead"><span class="logo">yaya</span><span class="me">L</span></div>
+          <p class="hello" data-i18n="pHello"></p>
+          <p data-i18n="pToday"></p>
+          <div class="pcard">
+            <div class="pc-head">
+              <div class="av" id="avatar">C</div>
+              <div class="who"><b id="pcTitle"></b><span id="pcSub"></span></div>
+              <span class="timer" id="timer"></span>
+            </div>
+            <div class="v-calling"><div class="wave" id="wave" aria-hidden="true"></div></div>
+            <div class="v-done">
+              <ul class="rows">
+                <li><span data-i18n="rMood"></span><b data-i18n="rMoodV"></b><i class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3D5A3A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></li>
+                <li><span data-i18n="rFood"></span><b data-i18n="rFoodV"></b><i class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3D5A3A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></li>
+                <li><span data-i18n="rMeds"></span><b data-i18n="rMedsV"></b><i class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3D5A3A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></li>
+              </ul>
+              <p class="quote" data-i18n="pQuote"></p>
+              <button class="listen" id="listenIn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-i18n="pListen"></span></button>
+            </div>
+            <div class="v-listen">
+              <div class="wave" id="wave2" aria-hidden="true"></div>
+              <div class="lines" id="lines" aria-live="polite"></div>
+              <button class="listen" id="stopIn" type="button" data-i18n="pStop"></button>
+            </div>
+          </div>
+          <div class="week">
+            <p data-i18n="pWeek"></p>
+            <div class="days" id="days"></div>
+          </div>
+        </div>
       </div>
-      <div class="wave" id="wave" aria-hidden="true"></div>
-      <div class="lines" id="lines" aria-live="polite"></div>
-      <div class="call-foot">
-        <span class="status" id="status">Llamando…</span>
-        <button class="pill" id="replay" data-i18n="replay">Ver otra vez</button>
-      </div>
-      <div class="toast" aria-hidden="true">
-        <div class="yicon">y</div>
-        <div><b data-i18n="goodDay">Un buen día para Carmen</b><p data-i18n="toastBody">Hablaron 9 min. Hizo lentejas, se acordó de Lucía y se tomó el Enalapril.</p></div>
-        <time>11:40</time>
-      </div>
+      <div class="home-tag" aria-hidden="true"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><div><b id="tagT"></b><span id="tagP"></span></div></div>
     </div>
   </div>
 </header>
@@ -183,6 +272,7 @@
       <p class="lead" data-i18n="dayLead">Diez minutos de conversación para ella. Un mensaje corto para ti.</p>
     </div>
     <ol class="timeline" id="timeline">
+      <li><time data-i18n="t0time">Día 1</time><span class="dot"></span><div><h3 data-i18n="t0h"></h3><p data-i18n="t0p"></p></div></li>
       <li><time>11:30</time><span class="dot"></span><div><h3 data-i18n="t1h">Suena su teléfono de siempre</h3><p data-i18n="t1p">Sin app ni pantallas. Carmen descuelga y al otro lado está la misma voz de todos los días.</p></div></li>
       <li><time>11:32</time><span class="dot"></span><div><h3 data-i18n="t2h">Hablan de lo suyo</h3><p data-i18n="t2p">De sus nietos, de lo que cocina, del pueblo. Yaya le recuerda las pastillas y la cita del médico.</p></div></li>
       <li><time>11:40</time><span class="dot"></span><div><h3 data-i18n="t3h">Te llega el resumen</h3><p data-i18n="t3p">Cómo está de ánimo, si ha comido, si se ha tomado la medicación y la frase del día.</p></div></li>
@@ -269,18 +359,42 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  /* La llamada del principio, en el idioma de la web */
+  /* El móvil de la portada: Yaya llama a Carmen, llega el aviso y el resumen; se puede escuchar la llamada. */
   const lineas = () => t('lines').map((txt, i) => ({ who: i % 2 ? 'c' : 'y', t: txt }));
   const call = document.getElementById('call');
   const lines = document.getElementById('lines');
-  const status = document.getElementById('status');
   const timer = document.getElementById('timer');
-  const wave = document.getElementById('wave');
-  const heights = [8, 18, 28, 14, 24, 34, 16, 26, 12, 22, 30, 18, 10, 24, 36, 14, 28, 18, 26, 12, 22, 32, 16, 10, 24, 14, 20, 8];
-  wave.innerHTML = heights.map((h, i) => `<i style="--i:${i};--h:${h}"></i>`).join('');
+  const clock = document.getElementById('clock');
+  const push = document.getElementById('push');
+  const pcTitle = document.getElementById('pcTitle');
+  const pcSub = document.getElementById('pcSub');
+  const heights = [8, 18, 28, 14, 24, 34, 16, 26, 12, 22, 30, 18, 10, 24, 36, 14, 28, 18, 26, 12, 22, 32, 16, 10];
+  const waveHTML = heights.map((h, i) => `<i style="--i:${i};--h:${h}"></i>`).join('');
+  document.getElementById('wave').innerHTML = waveHTML;
+  document.getElementById('wave2').innerHTML = waveHTML;
 
   let run = 0;
   let tick = null;
+  let pushTimer = null;
+
+  function days() {
+    const d = t('pDays');
+    document.getElementById('days').innerHTML = d.map((x, i) => `<span class="${i === 1 ? 'amber' : ''}${i === d.length - 1 ? ' today' : ''}">${x}</span>`).join('');
+  }
+
+  function head() {
+    const st = call.dataset.state;
+    pcTitle.textContent = st === 'calling' ? t('pCalling') : st === 'listen' ? t('pListening') : t('goodDay');
+    pcSub.textContent = st === 'calling' ? t('pCallingSub') : t('pDoneSub');
+    if (st !== 'calling') timer.textContent = '';
+    document.getElementById('tagT').textContent = st === 'calling' ? t('tagT') : t('tagDoneT');
+    document.getElementById('tagP').textContent = st === 'calling' ? t('tagP') : t('tagDoneP');
+  }
+
+  function setState(st) {
+    call.dataset.state = st;
+    head();
+  }
 
   function bubble(line) {
     const el = document.createElement('div');
@@ -290,33 +404,48 @@
     lines.appendChild(el);
   }
 
-  function finish() {
+  function done() {
     clearInterval(tick);
-    call.dataset.state = 'done';
-    timer.textContent = '09:12';
-    status.textContent = t('ended');
+    clock.textContent = '11:40';
+    setState('done');
   }
 
-  async function play(sound) {
+  /* Sin sonido: suena el teléfono de Carmen unos segundos y te llega el resumen. */
+  async function demo() {
     const id = ++run;
     speech.stop();
     clearInterval(tick);
-    lines.innerHTML = '';
-    call.dataset.state = 'idle';
-    timer.textContent = '00:00';
-    status.textContent = t('calling');
-    await wait(reduced ? 0 : 900);
-    if (id !== run) return;
-    call.dataset.state = 'live';
-    status.textContent = sound ? t('liveSound') : t('live');
-    const habla = web.lang;
+    clearTimeout(pushTimer);
+    push.classList.remove('show');
+    clock.textContent = '11:30';
+    setState('calling');
+    if (reduced) { done(); return; }
     let s = 0;
-    tick = setInterval(() => { s += 1; timer.textContent = '00:' + String(s).padStart(2, '0'); }, 1000);
+    timer.textContent = '00:00';
+    tick = setInterval(() => { s += 1; timer.textContent = '0' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
+    await wait(5200);
+    if (id !== run) return;
+    done();
+    push.classList.add('show');
+    pushTimer = setTimeout(() => push.classList.remove('show'), 4200);
+  }
+
+  /* Con sonido: la llamada de hoy, como se escucha en la app si Carmen lo permite. */
+  async function listen() {
+    const id = ++run;
+    speech.stop();
+    clearInterval(tick);
+    clearTimeout(pushTimer);
+    push.classList.remove('show');
+    clock.textContent = '11:40';
+    lines.innerHTML = '';
+    setState('listen');
+    const habla = web.lang;
     for (const line of lineas()) {
       if (id !== run) return;
       call.dataset.who = line.who;
       bubble(line);
-      if (sound && speech.supported) {
+      if (speech.supported) {
         await speech.say(line.t, line.who === 'y' ? { voz: 'elena', idioma: habla } : { voz: 'marta', rate: 0.88, pitch: 0.97, idioma: habla });
       } else {
         await wait(700 + line.t.length * 34);
@@ -324,25 +453,18 @@
       if (id !== run) return;
       await wait(260);
     }
-    if (id === run) finish();
+    if (id === run) setState('done');
   }
 
-  function start() {
-    if (reduced) {
-      run += 1;
-      speech.stop();
-      lines.innerHTML = '';
-      lineas().forEach(bubble);
-      finish();
-    } else {
-      play(false);
-    }
-  }
+  function stop() { run += 1; speech.stop(); setState('done'); }
+
+  function start() { days(); demo(); }
   start();
-  document.getElementById('replay').addEventListener('click', () => play(false));
+  document.getElementById('listenIn').addEventListener('click', listen);
+  document.getElementById('stopIn').addEventListener('click', stop);
   document.getElementById('listenCall').addEventListener('click', () => {
     call.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-    play(true);
+    listen();
   });
 
   /* Demo de voces */
@@ -386,7 +508,8 @@
     idioma = l;
     speech.stop();
     renderVoices();
-    start();
+    days();
+    if (call.dataset.state === 'listen') stop(); else head();
   });
   web.apply();
   document.getElementById('avatar').textContent = t('carmen').charAt(0);
