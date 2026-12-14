@@ -22,9 +22,11 @@
   .nav { position: sticky; top: 0; z-index: 20; background: rgba(244, 241, 234, .88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .nav .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
   .nav nav { display: flex; gap: 24px; margin-left: auto; }
-  .nav nav a { font-size: 15px; font-weight: 600; text-decoration: none; color: var(--muted2); }
+  .nav nav a { font-size: 15px; font-weight: 600; text-decoration: none; color: var(--muted2); white-space: nowrap; }
   .nav nav a:hover { color: var(--ink); }
-  .nav .btn { height: 44px; padding: 0 18px; font-size: 15px; border-radius: 12px; }
+  .nav .btn { height: 44px; padding: 0 18px; font-size: 15px; border-radius: 12px; white-space: nowrap; }
+  @media (max-width: 1180px) { html[lang=ru] .nav nav a[href="llamada.html"] { display: none; } .nav nav { gap: 18px; } .nav .wrap { gap: 20px; } }
+  @media (max-width: 1060px) { html[lang=ru] .nav nav { display: none; } html[lang=ru] .nav .langsel { margin-left: auto; } }
 
   .hero { padding: 48px 0 96px; }
   .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; }
@@ -104,9 +106,14 @@
   footer.site .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: baseline; }
   footer.site p { font-size: 14px; line-height: 20px; color: var(--muted); }
 
+  .langsel { display: flex; gap: 2px; padding: 3px; border-radius: 12px; border: 1.5px solid var(--chip); flex-shrink: 0; }
+  .langsel button { height: 32px; min-width: 38px; padding: 0 8px; border: 0; border-radius: 9px; background: none; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--muted2); cursor: pointer; }
+  .langsel button:hover { color: var(--ink); }
+  .langsel button[aria-pressed=true] { background: var(--green); color: var(--bg); }
+
   @media (max-width: 900px) {
     .nav nav { display: none; }
-    .nav .btn { margin-left: auto; }
+    .nav .langsel { margin-left: auto; }
     .hero { padding: 24px 0 96px; }
     .hero .wrap, .split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
     .toast { left: 12px; right: 12px; }
@@ -117,6 +124,9 @@
     .timeline time { font-size: 17px; }
     .timeline .dot { margin-left: 11px; }
   }
+  @media (max-width: 560px) {
+    .nav .btn { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -125,44 +135,45 @@
 <div class="nav">
   <div class="wrap">
     <a class="logo" href="index.html">yaya</a>
-    <nav aria-label="Secciones">
-      <a href="#dia">Cómo funciona</a>
-      <a href="#avisos">Avisos</a>
-      <a href="#voces">Voces</a>
-      <a href="#precio">Precio</a>
-      <a href="llamada.html">Habla con Yaya</a>
+    <nav aria-label="Secciones" data-i18n-aria="navAria">
+      <a href="#dia" data-i18n="navHow">Cómo funciona</a>
+      <a href="#avisos" data-i18n="navAlerts">Avisos</a>
+      <a href="#voces" data-i18n="navVoices">Voces</a>
+      <a href="#precio" data-i18n="navPrice">Precio</a>
+      <a href="llamada.html" data-i18n="navTalk">Habla con Yaya</a>
     </nav>
-    <a class="btn" href="alta.html">Empezar la semana gratis</a>
+    <div class="langsel" id="langsel" role="group" aria-label="Idioma de la web" data-i18n-aria="langAria"></div>
+    <a class="btn" href="alta.html" data-i18n="cta">Empezar la semana gratis</a>
   </div>
 </div>
 
 <header class="hero">
   <div class="wrap">
     <div>
-      <h1>Alguien llama a tu madre cada día y te cuenta cómo está.</h1>
-      <p class="sub">Yaya es una voz con inteligencia artificial que charla diez minutos con ella por teléfono, le recuerda sus pastillas y te avisa si algo cambia.</p>
+      <h1 data-i18n="heroTitle">Alguien llama a tu madre cada día y te cuenta cómo está.</h1>
+      <p class="sub" data-i18n="heroSub">Yaya es una voz con inteligencia artificial que charla diez minutos con ella por teléfono, le recuerda sus pastillas y te avisa si algo cambia.</p>
       <div class="actions">
-        <a class="btn" href="alta.html">Empezar la semana gratis</a>
-        <button class="btn ghost" id="listenCall">Escuchar una llamada</button>
+        <a class="btn" href="alta.html" data-i18n="cta">Empezar la semana gratis</a>
+        <button class="btn ghost" id="listenCall" data-i18n="listen">Escuchar una llamada</button>
       </div>
-      <p class="note fine">Ella no instala nada. Yaya la llama a su teléfono de siempre. <a href="llamada.html" style="color:var(--green);font-weight:600">Prueba a hablar con Yaya</a></p>
+      <p class="note fine" data-i18n-html="heroFine">Ella no instala nada. Yaya la llama a su teléfono de siempre. <a href="llamada.html" style="color:var(--green);font-weight:600">Prueba a hablar con Yaya</a></p>
     </div>
 
-    <div class="call" id="call" data-state="idle" aria-label="Ejemplo de una llamada de Yaya con Carmen">
+    <div class="call" id="call" data-state="idle" aria-label="Ejemplo de una llamada de Yaya con Carmen" data-i18n-aria="callAria">
       <div class="call-head">
-        <div class="avatar">C</div>
-        <div class="who"><b>Carmen</b><span>Su fijo, martes a las 11:30</span></div>
+        <div class="avatar" id="avatar">C</div>
+        <div class="who"><b data-i18n="carmen">Carmen</b><span data-i18n="callWhen">Su fijo, martes a las 11:30</span></div>
         <div class="timer" id="timer">00:00</div>
       </div>
       <div class="wave" id="wave" aria-hidden="true"></div>
       <div class="lines" id="lines" aria-live="polite"></div>
       <div class="call-foot">
         <span class="status" id="status">Llamando…</span>
-        <button class="pill" id="replay">Ver otra vez</button>
+        <button class="pill" id="replay" data-i18n="replay">Ver otra vez</button>
       </div>
       <div class="toast" aria-hidden="true">
         <div class="yicon">y</div>
-        <div><b>Un buen día para Carmen</b><p>Hablaron 9 min. Hizo lentejas, se acordó de Lucía y se tomó el Enalapril.</p></div>
+        <div><b data-i18n="goodDay">Un buen día para Carmen</b><p data-i18n="toastBody">Hablaron 9 min. Hizo lentejas, se acordó de Lucía y se tomó el Enalapril.</p></div>
         <time>11:40</time>
       </div>
     </div>
@@ -172,27 +183,27 @@
 <section id="dia">
   <div class="wrap split">
     <div>
-      <h2>Un día con Yaya</h2>
-      <p class="lead">Diez minutos de conversación para ella. Un mensaje corto para ti.</p>
+      <h2 data-i18n="dayTitle">Un día con Yaya</h2>
+      <p class="lead" data-i18n="dayLead">Diez minutos de conversación para ella. Un mensaje corto para ti.</p>
     </div>
     <ol class="timeline" id="timeline">
-      <li><time>11:30</time><span class="dot"></span><div><h3>Suena su teléfono de siempre</h3><p>Sin app ni pantallas. Carmen descuelga y al otro lado está la misma voz de todos los días.</p></div></li>
-      <li><time>11:32</time><span class="dot"></span><div><h3>Hablan de lo suyo</h3><p>De sus nietos, de lo que cocina, del pueblo. Yaya le recuerda las pastillas y la cita del médico.</p></div></li>
-      <li><time>11:40</time><span class="dot"></span><div><h3>Te llega el resumen</h3><p>Cómo está de ánimo, si ha comido, si se ha tomado la medicación y la frase del día.</p></div></li>
-      <li><time>Dom.</time><span class="dot"></span><div><h3>Ves la semana entera</h3><p>Para comparar con las anteriores. Si algo cambia antes del domingo, lo sabes ese mismo día.</p></div></li>
+      <li><time>11:30</time><span class="dot"></span><div><h3 data-i18n="t1h">Suena su teléfono de siempre</h3><p data-i18n="t1p">Sin app ni pantallas. Carmen descuelga y al otro lado está la misma voz de todos los días.</p></div></li>
+      <li><time>11:32</time><span class="dot"></span><div><h3 data-i18n="t2h">Hablan de lo suyo</h3><p data-i18n="t2p">De sus nietos, de lo que cocina, del pueblo. Yaya le recuerda las pastillas y la cita del médico.</p></div></li>
+      <li><time>11:40</time><span class="dot"></span><div><h3 data-i18n="t3h">Te llega el resumen</h3><p data-i18n="t3p">Cómo está de ánimo, si ha comido, si se ha tomado la medicación y la frase del día.</p></div></li>
+      <li><time data-i18n="t4time">Dom.</time><span class="dot"></span><div><h3 data-i18n="t4h">Ves la semana entera</h3><p data-i18n="t4p">Para comparar con las anteriores. Si algo cambia antes del domingo, lo sabes ese mismo día.</p></div></li>
     </ol>
   </div>
 </section>
 
 <section class="alerts" id="avisos">
   <div class="wrap">
-    <h2>Lo que te llega al móvil</h2>
-    <p class="lead" style="font-size:18px;line-height:28px;margin-top:20px">Un mensaje después de cada llamada, y uno distinto cuando hace falta que hagas algo.</p>
+    <h2 data-i18n="alertsTitle">Lo que te llega al móvil</h2>
+    <p class="lead" style="font-size:18px;line-height:28px;margin-top:20px" data-i18n="alertsLead">Un mensaje después de cada llamada, y uno distinto cuando hace falta que hagas algo.</p>
     <div class="cards" id="cards">
-      <div class="ncard" style="--n:0"><p class="when">Después de cada llamada</p><div class="n"><div class="yicon">y</div><div><b>Un buen día para Carmen</b><p>Hablaron 9 min. Hizo lentejas, se acordó de la cita del jueves y se tomó el Enalapril.</p></div></div></div>
-      <div class="ncard" style="--n:1"><p class="when">Si no contesta</p><div class="n"><div class="yicon">y</div><div><b>Carmen no coge el teléfono</b><p>La hemos llamado a las 11:30 y a las 11:45. Volvemos a probar a las 12:30.</p></div></div></div>
-      <div class="ncard" style="--n:2"><p class="when">Si algo cambia</p><div class="n"><div class="yicon amber">y</div><div><b>Tercer día sin hambre</b><p>Hoy dice que se ha saltado la comida. Toca para ver qué ha dicho estos días.</p></div></div></div>
-      <div class="ncard" style="--n:3"><p class="when">Si es urgente</p><div class="n"><div class="yicon red">y</div><div><b class="urgent">Carmen se ha caído</b><p>Está consciente y hablando con Yaya. Llámala ya; seguimos con ella en la línea.</p></div></div></div>
+      <div class="ncard" style="--n:0"><p class="when" data-i18n="a1when">Después de cada llamada</p><div class="n"><div class="yicon">y</div><div><b data-i18n="goodDay">Un buen día para Carmen</b><p data-i18n="a1p">Hablaron 9 min. Hizo lentejas, se acordó de la cita del jueves y se tomó el Enalapril.</p></div></div></div>
+      <div class="ncard" style="--n:1"><p class="when" data-i18n="a2when">Si no contesta</p><div class="n"><div class="yicon">y</div><div><b data-i18n="a2t">Carmen no coge el teléfono</b><p data-i18n="a2p">La hemos llamado a las 11:30 y a las 11:45. Volvemos a probar a las 12:30.</p></div></div></div>
+      <div class="ncard" style="--n:2"><p class="when" data-i18n="a3when">Si algo cambia</p><div class="n"><div class="yicon amber">y</div><div><b data-i18n="a3t">Tercer día sin hambre</b><p data-i18n="a3p">Hoy dice que se ha saltado la comida. Toca para ver qué ha dicho estos días.</p></div></div></div>
+      <div class="ncard" style="--n:3"><p class="when" data-i18n="a4when">Si es urgente</p><div class="n"><div class="yicon red">y</div><div><b class="urgent" data-i18n="a4t">Carmen se ha caído</b><p data-i18n="a4p">Está consciente y hablando con Yaya. Llámala ya; seguimos con ella en la línea.</p></div></div></div>
     </div>
   </div>
 </section>
@@ -200,11 +211,11 @@
 <section id="voces">
   <div class="wrap split">
     <div>
-      <h2>Siempre la misma voz</h2>
-      <p class="lead">Tú eliges cuál y en qué idioma. Así Carmen la reconoce desde el primer «hola».</p>
+      <h2 data-i18n="voicesTitle">Siempre la misma voz</h2>
+      <p class="lead" data-i18n="voicesLead">Tú eliges cuál y en qué idioma. Así Carmen la reconoce desde el primer «hola».</p>
     </div>
     <div class="voicebox">
-      <div class="group"><span class="note">Idioma de las llamadas</span><div class="chips" id="langs"></div></div>
+      <div class="group"><span class="note" data-i18n="callLang">Idioma de las llamadas</span><div class="chips" id="langs"></div></div>
       <div class="voices" id="voiceList"></div>
       <p class="note" id="voiceNote">Toca el botón de cada voz para escucharla. En este prototipo suenan las voces de tu navegador.</p>
     </div>
@@ -213,11 +224,11 @@
 
 <section id="permiso" style="padding-top:0">
   <div class="wrap">
-    <h2>Carmen tiene la última palabra</h2>
+    <h2 data-i18n="wordTitle">Carmen tiene la última palabra</h2>
     <div class="word">
-      <div><h3>Sabe con quién habla</h3><p>En la primera llamada, Yaya le dice que es una inteligencia artificial y le pide permiso para llamarla.</p></div>
-      <div><h3>Puede decir que no</h3><p>Si no quiere, no volvemos a llamar. Y puede pedirle a Yaya que pare cuando quiera.</p></div>
-      <div><h3>Decide qué ves tú</h3><p>Tú recibes el resumen. El audio de las llamadas solo se comparte si ella dice que sí.</p></div>
+      <div><h3 data-i18n="w1h">Sabe con quién habla</h3><p data-i18n="w1p">En la primera llamada, Yaya le dice que es una inteligencia artificial y le pide permiso para llamarla.</p></div>
+      <div><h3 data-i18n="w2h">Puede decir que no</h3><p data-i18n="w2p">Si no quiere, no volvemos a llamar. Y puede pedirle a Yaya que pare cuando quiera.</p></div>
+      <div><h3 data-i18n="w3h">Decide qué ves tú</h3><p data-i18n="w3p">Tú recibes el resumen. El audio de las llamadas solo se comparte si ella dice que sí.</p></div>
     </div>
   </div>
 </section>
@@ -225,21 +236,21 @@
 <section class="price" id="precio">
   <div class="wrap split">
     <div>
-      <h2>La primera semana corre de nuestra cuenta</h2>
-      <p class="lead">Después, menos de lo que cuesta un café a la semana. Cancelas cuando quieras.</p>
+      <h2 data-i18n="priceTitle">La primera semana corre de nuestra cuenta</h2>
+      <p class="lead" data-i18n="priceLead">Después, menos de lo que cuesta un café a la semana. Cancelas cuando quieras.</p>
     </div>
     <div>
       <div class="plans">
-        <div class="plan on"><span class="label">Mensual</span><span class="price-n" style="font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.03em">9 €</span><span class="per">al mes</span></div>
-        <div class="plan"><span class="label">Anual</span><span style="font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.03em">90 €</span><span class="per">al año, 2 meses gratis</span></div>
+        <div class="plan on"><span class="label" data-i18n="monthly">Mensual</span><span class="price-n" style="font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.03em">9 €</span><span class="per" data-i18n="perMonth">al mes</span></div>
+        <div class="plan"><span class="label" data-i18n="yearly">Anual</span><span style="font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.03em">90 €</span><span class="per" data-i18n="perYear">al año, 2 meses gratis</span></div>
       </div>
       <ul class="includes" id="includes">
-        <li>Una llamada cada día, a su hora</li>
-        <li>Resumen semanal y avisos al momento</li>
-        <li>Recordatorios de medicación y citas</li>
-        <li>Hasta 4 familiares en la misma cuenta</li>
+        <li><span data-i18n="inc1">Una llamada cada día, a su hora</span></li>
+        <li><span data-i18n="inc2">Resumen semanal y avisos al momento</span></li>
+        <li><span data-i18n="inc3">Recordatorios de medicación y citas</span></li>
+        <li><span data-i18n="inc4">Hasta 4 familiares en la misma cuenta</span></li>
       </ul>
-      <a class="btn" href="alta.html">Empezar la semana gratis</a>
+      <a class="btn" href="alta.html" data-i18n="cta">Empezar la semana gratis</a>
     </div>
   </div>
 </section>
@@ -247,26 +258,22 @@
 <footer class="site">
   <div class="wrap">
     <span class="logo">yaya</span>
-    <p>Prototipo de clase: no hace llamadas reales ni cobra nada. Yaya no es un servicio médico ni sustituye a la teleasistencia.</p>
+    <p data-i18n="footer">Prototipo de clase: no hace llamadas reales ni cobra nada. Yaya no es un servicio médico ni sustituye a la teleasistencia.</p>
   </div>
 </footer>
 
 <script src="assets/yaya.js"></script>
+<script src="assets/web-i18n.js"></script>
 <script>
 (() => {
   const { speech, PERSONAS, LANGS, SAMPLE, ICON } = Yaya;
+  const web = YayaWeb;
+  const t = web.t;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  /* La llamada del principio */
-  const LINES = [
-    { who: 'y', t: 'Buenos días, Carmen. ¿Qué tal has dormido?' },
-    { who: 'c', t: 'Bien, hija. Hoy he hecho lentejas como las de mi madre.' },
-    { who: 'y', t: '¡Qué ricas! ¿Les has puesto laurel, como ella?' },
-    { who: 'c', t: 'Claro. Y el viernes viene Lucía, que se examina del carné.' },
-    { who: 'y', t: 'Mañana me cuentas cómo le ha ido. ¿Te has tomado el Enalapril?' },
-    { who: 'c', t: 'Sí, con el desayuno.' }
-  ];
+  /* La llamada del principio, en el idioma de la web */
+  const lineas = () => t('lines').map((txt, i) => ({ who: i % 2 ? 'c' : 'y', t: txt }));
   const call = document.getElementById('call');
   const lines = document.getElementById('lines');
   const status = document.getElementById('status');
@@ -281,7 +288,7 @@
   function bubble(line) {
     const el = document.createElement('div');
     el.className = 'bubble ' + line.who;
-    el.innerHTML = `<small>${line.who === 'y' ? 'Yaya' : 'Carmen'}</small>`;
+    el.innerHTML = `<small>${line.who === 'y' ? 'Yaya' : t('carmen')}</small>`;
     el.appendChild(document.createTextNode(line.t));
     lines.appendChild(el);
   }
@@ -290,7 +297,7 @@
     clearInterval(tick);
     call.dataset.state = 'done';
     timer.textContent = '09:12';
-    status.textContent = 'Llamada terminada. Y a ti te llega esto:';
+    status.textContent = t('ended');
   }
 
   async function play(sound) {
@@ -300,19 +307,20 @@
     lines.innerHTML = '';
     call.dataset.state = 'idle';
     timer.textContent = '00:00';
-    status.textContent = 'Llamando…';
+    status.textContent = t('calling');
     await wait(reduced ? 0 : 900);
     if (id !== run) return;
     call.dataset.state = 'live';
-    status.textContent = sound ? 'En llamada, con sonido' : 'En llamada';
+    status.textContent = sound ? t('liveSound') : t('live');
+    const habla = web.lang;
     let s = 0;
     tick = setInterval(() => { s += 1; timer.textContent = '00:' + String(s).padStart(2, '0'); }, 1000);
-    for (const line of LINES) {
+    for (const line of lineas()) {
       if (id !== run) return;
       call.dataset.who = line.who;
       bubble(line);
       if (sound && speech.supported) {
-        await speech.say(line.t, line.who === 'y' ? { voz: 'elena' } : { voz: 'marta', rate: 0.88, pitch: 0.97 });
+        await speech.say(line.t, line.who === 'y' ? { voz: 'elena', idioma: habla } : { voz: 'marta', rate: 0.88, pitch: 0.97, idioma: habla });
       } else {
         await wait(700 + line.t.length * 34);
       }
@@ -322,12 +330,18 @@
     if (id === run) finish();
   }
 
-  if (reduced) {
-    LINES.forEach(bubble);
-    finish();
-  } else {
-    play(false);
+  function start() {
+    if (reduced) {
+      run += 1;
+      speech.stop();
+      lines.innerHTML = '';
+      lineas().forEach(bubble);
+      finish();
+    } else {
+      play(false);
+    }
   }
+  start();
   document.getElementById('replay').addEventListener('click', () => play(false));
   document.getElementById('listenCall').addEventListener('click', () => {
     call.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
@@ -335,7 +349,7 @@
   });
 
   /* Demo de voces */
-  let idioma = 'es';
+  let idioma = web.lang === 'en' ? 'en' : 'es';
   let voz = 'elena';
   const langsEl = document.getElementById('langs');
   const listEl = document.getElementById('voiceList');
@@ -346,11 +360,11 @@
       `<button class="chip ${idioma === k ? 'on' : ''}" data-lang="${k}" aria-pressed="${idioma === k}">${l.nombre}</button>`).join('');
     listEl.innerHTML = PERSONAS.map((p) => `
       <div class="voice ${voz === p.id ? 'on' : ''}" data-voz="${p.id}">
-        <button class="play" data-play="${p.id}" aria-label="Escuchar a ${p.nombre}">${speech.key === 'demo-' + p.id ? ICON.pause : ICON.play}</button>
-        <div class="info"><div class="name">${p.nombre}</div><div class="desc">${p.desc}</div></div>
+        <button class="play" data-play="${p.id}" aria-label="${t('listenTo')(p.nombre)}">${speech.key === 'demo-' + p.id ? ICON.pause : ICON.play}</button>
+        <div class="info"><div class="name">${p.nombre}</div><div class="desc">${t('desc')[p.id] || p.desc}</div></div>
         <div class="radio">${voz === p.id ? ICON.check : ''}</div>
       </div>`).join('');
-    noteEl.textContent = Yaya.notaVoces(idioma, voz).texto;
+    noteEl.textContent = web.lang === 'es' ? Yaya.notaVoces(idioma, voz).texto : t('voiceNote');
   }
   document.getElementById('voces').addEventListener('click', (e) => {
     const lang = e.target.closest('[data-lang]');
@@ -367,6 +381,24 @@
   });
   speech.onChange(renderVoices);
   renderVoices();
+
+  /* Selector de idioma de la web */
+  const sel = document.getElementById('langsel');
+  sel.innerHTML = web.selector();
+  sel.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-site-lang]');
+    if (b) web.set(b.dataset.siteLang);
+  });
+  web.onChange((l) => {
+    document.getElementById('avatar').textContent = t('carmen').charAt(0);
+    if (l === 'en') idioma = 'en';
+    else if (idioma === 'en') idioma = 'es';
+    speech.stop();
+    renderVoices();
+    start();
+  });
+  web.apply();
+  document.getElementById('avatar').textContent = t('carmen').charAt(0);
 
   document.querySelectorAll('#includes li').forEach((li) => li.insertAdjacentHTML('afterbegin', ICON.tick));
 

@@ -45,6 +45,9 @@
     eu: { nombre: 'Euskara', code: 'eu-ES' },
     en: { nombre: 'English', code: 'en-GB' }
   };
+  /* Idiomas que solo usa la web para leer en voz alta su llamada de ejemplo. */
+  const CODES = { ru: 'ru-RU' };
+  const codeOf = (lang) => (LANGS[lang] ? LANGS[lang].code : CODES[lang] || LANGS.es.code);
 
   const PERSONAS = [
     { id: 'elena', nombre: 'Elena', desc: 'Cálida y pausada', g: 'f', rate: 0.95, pitch: 1 },
@@ -159,7 +162,7 @@
   const MUJER = /\b(m[oó]nica|paulina|marisol|helena|laura|elvira|ximena|abril|estrella|irene|triana|vera|l[ií]a|laia|montse|joana|alba|sabela|ainhoa|sonia|libby|hollie|kate|serena|stephanie|martha|samantha|karen|moira|tessa|flo|sandy|shelley|grandma|female|mujer|google español|isabela|arabella|isidora)\b/i;
   const genero = (v) => (MUJER.test(v.name) ? 'f' : HOMBRE.test(v.name) ? 'm' : null);
   const idiomaDe = (v) => norm(v.lang).split('-')[0];
-  const nota = (v, lang) => (NATURAL.test(v.name) ? 4 : 0) - (BASICA.test(v.name) ? 3 : 0) + (norm(v.lang) === LANGS[lang].code.toLowerCase() ? 2 : 0);
+  const nota = (v, lang) => (NATURAL.test(v.name) ? 4 : 0) - (BASICA.test(v.name) ? 3 : 0) + (norm(v.lang) === codeOf(lang).toLowerCase() ? 2 : 0);
 
   function langVoices(lang) {
     if (!synth) return [];
@@ -261,7 +264,7 @@
       if (mio !== turno) { resolve(); return; }
       const u = new SpeechSynthesisUtterance(part);
       if (voice) u.voice = voice;
-      u.lang = voice ? voice.lang : LANGS[lang].code;
+      u.lang = voice ? voice.lang : codeOf(lang);
       u.rate = o.rate || p.rate;
       u.pitch = o.pitch || p.pitch;
       let hecho = false;

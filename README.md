@@ -35,7 +35,7 @@ Yaya calls the parent on their **usual phone**, every day at the same time, with
 | **Talk to Yaya** (you play the parent) | [/llamada.html](https://maydamv.github.io/yaya/llamada.html) |
 | **Family app** | [/app.html](https://maydamv.github.io/yaya/app.html) |
 
-> The interface is in Spanish, the first market. Use Chrome or Safari with the sound on: the voices are real.
+> The website is in Spanish, English and Russian (selector at the top, or `?lang=es|en|ru`). Sign-up, the test call and the family app are in Spanish, the first market. Use Chrome or Safari with the sound on: the voices are real.
 
 <p align="center">
   <img src="docs/readme/pantallas.png" alt="Four phone screens: choosing a voice, a test call, the call summary and the week">
