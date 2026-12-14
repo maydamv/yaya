@@ -62,33 +62,6 @@
       'y.res.comidaPoco': 'She said she doesn’t feel like eating.', 'y.res.comidaBien': 'She told us what she was going to eat.', 'y.res.comidaNada': 'It didn’t come up.',
       'y.res.temas': ['How she slept', 'Today’s meals'],
       'y.res.recordarComer': 'Ask her whether she has eaten anything.', 'y.res.recordarHoy': 'Ask her about what she told us today.'
-    },
-    ru: {
-      'y.desc.elena': 'Тёплый и неторопливый', 'y.desc.marta': 'Весёлый и душевный', 'y.desc.antonio': 'Спокойный и низкий', 'y.desc.rosa': 'Мягкий и терпеливый',
-      'y.plan.mensual': 'На месяц', 'y.plan.mensual.per': 'в месяц', 'y.plan.anual': 'На год', 'y.plan.anual.per': 'в год, 2 месяца в подарок',
-      'y.and': ' и ',
-      'y.min': (m, medio) => `${m}${medio ? ',5' : ''} мин`, 'y.sec': (s) => `${s} с`,
-      'y.recordar': 'Не забыть:',
-      'y.voz.noBrowser': 'Этот браузер не умеет воспроизводить голоса. Откройте страницу в Chrome, Safari или Edge.',
-      'y.voz.tap': 'Нажмите ▶, чтобы послушать каждый голос.',
-      'y.voz.neural': 'Звучат естественные голоса, как в настоящих звонках.',
-      'y.voz.noLang': (l) => `В вашем браузере нет голоса на языке «${l}», поэтому прозвучит другой. В продукте у каждого языка свои голоса.`,
-      'y.voz.noGender': (hombre) => `В вашем браузере нет ${hombre ? 'мужского' : 'женского'} голоса, поэтому ${hombre ? 'Антонио' : 'они'} прозвучит другим голосом. В Microsoft Edge есть все.`,
-      'y.voz.otherLang': (hombre, l, n) => `В вашем браузере нет ${hombre ? 'мужского' : 'женского'} голоса на языке «${l}», поэтому ${n} прочитает текст испанским голосом. В Microsoft Edge есть все.`,
-      'y.voz.basic': (n) => `Сейчас звучит ${n}, голос вашего браузера. В Microsoft Edge голоса звучат гораздо естественнее.`,
-      'y.voz.now': (n) => `Сейчас звучит ${n || 'голос вашего браузера'}.`,
-      'y.rel.nieta': 'внучка', 'y.rel.vecina': 'соседка',
-      'y.res.urgenteMotivo': 'Она рассказала о том, что может быть экстренной ситуацией.',
-      'y.res.hambreMotivo': 'Говорит, что не хочет есть.',
-      'y.res.medMotivo': 'Она не приняла лекарства.',
-      'y.res.titUrgente': (n) => `Позвоните ${n} прямо сейчас.`,
-      'y.res.titHambre': (n) => `У ${n} всё хорошо, но сегодня нет аппетита.`,
-      'y.res.titAnimo': (n) => `У ${n} немного подавленное настроение.`,
-      'y.res.titBien': (n) => `У ${n} хороший день.`,
-      'y.res.animoRegular': 'Сказала, что чувствует себя не совсем хорошо.', 'y.res.animoBien': 'Охотно разговаривала.',
-      'y.res.comidaPoco': 'Сказала, что не хочется есть.', 'y.res.comidaBien': 'Рассказала, что будет есть.', 'y.res.comidaNada': 'Об этом не говорили.',
-      'y.res.temas': ['Как спала', 'Что ела сегодня'],
-      'y.res.recordarComer': 'Спросить, поела ли она что-нибудь.', 'y.res.recordarHoy': 'Спросить о том, что она рассказала сегодня.'
     }
   });
 
@@ -104,7 +77,7 @@
     evitar: [],
     evitarExtra: [],
     personas: [],
-    idioma: ['en', 'ru'].includes(I18N.lang) ? I18N.lang : 'es',
+    idioma: I18N.lang === 'en' ? 'en' : 'es',
     voz: 'elena',
     permisos: { resumen: true, frases: true, audio: false },
     llamadas: []
@@ -131,8 +104,7 @@
     ca: { nombre: 'Català', code: 'ca-ES' },
     gl: { nombre: 'Galego', code: 'gl-ES' },
     eu: { nombre: 'Euskara', code: 'eu-ES' },
-    en: { nombre: 'English', code: 'en-GB' },
-    ru: { nombre: 'Русский', code: 'ru-RU' }
+    en: { nombre: 'English', code: 'en-GB' }
   };
   const codeOf = (lang) => (LANGS[lang] || LANGS.es).code;
 
@@ -148,8 +120,7 @@
     ca: (v, h) => `Hola, em dic ${v}. Et trucaré cada dia a les ${h} per xerrar una estona. Com has dormit avui?`,
     gl: (v, h) => `Ola, chámome ${v}. Chamareite cada día ás ${h} para falar un pouco. Que tal durmiches hoxe?`,
     eu: (v) => `Kaixo, ${v} naiz. Egunero deituko dizut, pixka bat hitz egiteko. Zer moduz egin duzu lo gaur?`,
-    en: (v, h) => `Hi, I'm ${v}. I'll call you every day at ${h} for a little chat. How did you sleep last night?`,
-    ru: (v, h) => `Здравствуйте, меня зовут ${v}. Я буду звонить вам каждый день в ${h}, чтобы немного поболтать. Как вам спалось сегодня?`
+    en: (v, h) => `Hi, I'm ${v}. I'll call you every day at ${h} for a little chat. How did you sleep last night?`
   };
 
   const ICON = {
@@ -166,7 +137,11 @@
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY));
-      if (saved && typeof saved === 'object') return Object.assign(clone(DEFAULT), saved);
+      if (saved && typeof saved === 'object') {
+        const st = Object.assign(clone(DEFAULT), saved);
+        if (!LANGS[st.idioma]) st.idioma = 'es';
+        return st;
+      }
     } catch (e) { /* almacenamiento no disponible */ }
     return clone(DEFAULT);
   }
@@ -481,7 +456,6 @@
       case 'ca': return `Hola${n ? ' ' + n : ''}, em dic ${v} i sóc de Yaya. La teva família m'ha demanat que et truqui cada dia a les ${h} per xerrar una estona. Abans de res, has de saber que sóc una intel·ligència artificial, no una persona. Et sembla bé que et truqui cada dia?`;
       case 'gl': return `Ola${n ? ' ' + n : ''}, chámome ${v} e son de Yaya. A túa familia pediume que te chame cada día ás ${h} para falar un pouco. Antes de nada, quero que saibas que son unha intelixencia artificial, non unha persoa. Paréceche ben que te chame cada día?`;
       case 'eu': return `Kaixo${n ? ' ' + n : ''}, ${v} naiz, Yayakoa. Zure familiak eskatu dit egunero deitzeko, pixka bat hitz egiteko. Lehenik eta behin, jakin ezazu adimen artifiziala naizela, ez pertsona bat. Ondo iruditzen zaizu egunero deitzea?`;
-      case 'ru': return `Здравствуйте${n ? ', ' + n : ''}. Меня зовут ${v}, я из Yaya. Ваша семья попросила меня звонить вам каждый день в ${h}, чтобы немного поболтать. Сначала хочу, чтобы вы знали: я искусственный интеллект, а не человек. Вы не против, если я буду звонить вам каждый день?`;
       case 'en': return `Hi${n ? ' ' + n : ''}, I'm ${v} from Yaya. Your family asked me to call you every day at ${h} for a little chat. Before anything else, I want you to know that I'm an artificial intelligence, not a person. Is it all right if I call you every day?`;
       default: {
         const rel = { Hija: 'tu hija', Hijo: 'tu hijo', Nieta: 'tu nieta', Nieto: 'tu nieto' }[S.cuidador.relacion];
@@ -536,7 +510,7 @@
 
   /* Modo demostración: guion sencillo para cuando no hay servidor con Claude
      (GitHub Pages o local sin clave). Reacciona a palabras clave. */
-  /* Palabras clave en español, inglés y ruso: la persona mayor puede hablar en cualquiera. */
+  /* Palabras clave en español e inglés: la persona mayor puede hablar en cualquiera. */
   const URGENTE = /(me he ca[ií]do|me ca[ií]|dolor (en el|de) pecho|me duele (mucho )?el pecho|no puedo respirar|me falta el aire|me ahogo|socorro|i('ve| have)? fallen|i fell|chest pain|my chest hurts|can'?t breathe|help me|я упала|я упал|упала|боль в груди|болит (в )?груд|не могу дышать|задыхаюсь|помогите)/i;
   const ADIOS = /(adi[oó]s|hasta mañana|tengo que colgar|te dejo|cuelgo|goodbye|bye|see you tomorrow|i have to go|до свидания|пока|до завтра|мне пора)/i;
   const SIN_HAMBRE = /(no tengo hambre|no me apetece|no he comido|no como|me he saltado|no voy a comer|nada de comer|no ceno|not hungry|don'?t feel like eating|haven'?t eaten|skipped (lunch|dinner|breakfast)|не хочу есть|нет аппетита|не ела|не голодна|пропустила)/i;
@@ -576,27 +550,11 @@
       quien: (q) => `Very good. Tell me, have you heard from ${q}?`,
       gusto: (g) => `Very good. Tell me about ${g}, I love hearing about it.`,
       bonito: 'How lovely. I’m so glad you told me.'
-    },
-    ru: {
-      tus: (g) => (g || 'ваших делах').toLowerCase(),
-      adios: (n, h) => `Мне было очень приятно с вами поговорить, ${n}. Завтра позвоню вам в ${h}. Берегите себя.`,
-      urgente: (n, c) => `${n}, не волнуйтесь, я с вами. Если это экстренная ситуация, позвоните сейчас по номеру 112. Я прямо сейчас сообщу ${c || 'вашей семье'}, чтобы вам позвонили.`,
-      dormirTriste: 'Ох, мне жаль. Удалось ли вам хоть немного отдохнуть этой ночью?',
-      dormir: 'Как приятно вас слышать. А как вам спалось этой ночью?',
-      comer: 'А что вы сегодня будете есть? Что-нибудь приготовили?',
-      sinHambre: 'Ох. Даже если не очень хочется есть, что-нибудь лёгкое пойдёт вам на пользу. Немного супа или фрукт.',
-      buenaPinta: 'Звучит очень вкусно.',
-      med: (m) => ` Кстати, вы уже приняли ${m}?`,
-      cuentame: (g) => ` Расскажите мне о теме «${g}».`,
-      quien: (q) => `Очень хорошо. Скажите, а есть новости от ${q}?`,
-      gusto: (g) => `Очень хорошо. Расскажите мне о теме «${g}», мне так нравится вас слушать.`,
-      bonito: 'Как чудесно. Спасибо, что рассказали мне.'
     }
   };
 
   const TEMAS = {
-    en: { 'Sus nietos': 'your grandchildren', 'La cocina': 'cooking', 'Su pueblo': 'your village', 'Las plantas': 'your plants', 'La radio': 'the radio', 'El fútbol': 'football', 'La música': 'music', 'Los viajes': 'your travels' },
-    ru: { 'Sus nietos': 'внуки', 'La cocina': 'готовка', 'Su pueblo': 'родные места', 'Las plantas': 'растения', 'La radio': 'радио', 'El fútbol': 'футбол', 'La música': 'музыка', 'Los viajes': 'путешествия' }
+    en: { 'Sus nietos': 'your grandchildren', 'La cocina': 'cooking', 'Su pueblo': 'your village', 'Las plantas': 'your plants', 'La radio': 'the radio', 'El fútbol': 'football', 'La música': 'music', 'Los viajes': 'your travels' }
   };
 
   function demoTurno(S, historial) {

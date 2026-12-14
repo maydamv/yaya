@@ -1,20 +1,19 @@
-/* Idioma de la interfaz (español, inglés o ruso), compartido por todas las páginas.
-   Cada página registra sus textos con YayaI18n.register({ es: {...}, en: {...}, ru: {...} })
+/* Idioma de la interfaz (español o inglés), compartido por todas las páginas.
+   Cada página registra sus textos con YayaI18n.register({ es: {...}, en: {...} })
    y marca el HTML con data-i18n, data-i18n-html, data-i18n-aria, data-i18n-placeholder o data-i18n-title. */
 (function () {
   'use strict';
 
-  const LANGS = ['es', 'en', 'ru'];
-  const LABELS = { es: 'ES', en: 'EN', ru: 'RU' };
-  const NAMES = { es: 'Español', en: 'English', ru: 'Русский' };
-  const LOCALES = { es: 'es-ES', en: 'en-GB', ru: 'ru-RU' };
+  const LANGS = ['es', 'en'];
+  const LABELS = { es: 'ES', en: 'EN' };
+  const NAMES = { es: 'Español', en: 'English' };
+  const LOCALES = { es: 'es-ES', en: 'en-GB' };
   const STORE = 'yaya-web-lang';
-  const TEXTS = { es: {}, en: {}, ru: {} };
+  const TEXTS = { es: {}, en: {} };
 
   register({
     es: { langAria: 'Idioma de la web' },
-    en: { langAria: 'Website language' },
-    ru: { langAria: 'Язык сайта' }
+    en: { langAria: 'Website language' }
   });
 
   function initial() {

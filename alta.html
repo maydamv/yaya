@@ -17,8 +17,13 @@
   .topr .label { text-align: right; }
   .back { background: none; border: 0; display: flex; align-items: center; gap: 2px; font-size: 16px; font-weight: 600; cursor: pointer; padding: 4px 0; }
   .progress { display: flex; gap: 6px; max-width: 560px; width: 100%; margin: 0 auto; padding: 14px 24px 0; }
-  .progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background .3s ease; }
-  .progress span.on { background: var(--green); }
+  .progress { position: relative; }
+  .progress::before { content: ''; position: absolute; left: 24px; right: 24px; bottom: 0; height: 4px; border-radius: 2px; background: var(--line); }
+  .progress span { position: relative; height: 4px; border-radius: 2px; background: var(--green); width: calc(var(--w) * 1); flex: none; min-width: 4px; transition: width .4s ease; }
+  .qhead { display: flex; flex-direction: column; gap: 10px; }
+  .qhead .lead { margin-top: 0; }
+  .field.solo input { font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -.01em; }
+  .chips.big .chip { height: 48px; padding: 0 20px; font-size: 17px; border-radius: 24px; }
   main { flex: 1; max-width: 560px; width: 100%; margin: 0 auto; padding: 32px 24px 16px; display: flex; flex-direction: column; gap: 26px; }
   main.enter > * { animation: rise .35s ease both; }
   main.enter > *:nth-child(2) { animation-delay: 40ms; }
@@ -57,7 +62,7 @@
 (() => {
   const { LANGS, PERSONAS, SAMPLE, PLANES, ICON, esc, persona, speech, greeting } = Yaya;
   const { t } = YayaI18n;
-  const STEPS = 5;
+  /* Fases: 1 = preguntas (una por pantalla, índice en S.q), PAY = plan y pago, DONE = todo listo. */
   const PAY = 6;
   const DONE = 7;
 
@@ -67,6 +72,9 @@
   const EVITAR = ['Su pareja fallecida', 'El hospital', 'La política', 'El dinero'];
 
   let S = Yaya.load();
+  /* Altas guardadas con el flujo anterior (5 pasos con varias preguntas cada uno). */
+  if (S.step >= 2 && S.step <= 5) { S.q = { 2: 2, 3: 6, 4: 10, 5: 14 }[S.step]; S.step = 1; }
+  if (!S.q) S.q = 1;
   let error = '';
   let paying = false;
   let entering = true;
@@ -89,116 +97,100 @@
   const topBar = (left, label) => `
       <div class="top">${left}<div class="topr"><span class="label">${label}</span><div data-langsel></div></div></div>`;
 
-  function stepOne() {
-    const c = S.cuidador;
-    return {
-      title: t('s1Title'),
-      body: `
-        <label class="field" id="f-nombre"><span class="label">${t('s1Name')}</span>
-          <input data-bind="cuidador.nombre" value="${esc(c.nombre)}" placeholder="${t('s1NamePh')}" autocomplete="given-name"></label>
-        <div class="group"><span class="label">${t('s1Rel')}</span><div class="chips">${chips(RELACIONES, c.relacion, 'rel', '', relLabel)}</div></div>
-        <label class="field" id="f-movil"><span class="label">${t('s1Mobile')}</span>
-          <input data-bind="cuidador.movil" value="${esc(c.movil)}" placeholder="600 123 456" inputmode="tel" autocomplete="tel"></label>
-        <div class="group"><span class="label">${t('s1Notify')}</span><div class="chips">${chips(AVISOS, c.aviso, 'aviso', '', avisoLabel)}</div></div>`,
-      note: t('s1Note')
-    };
-  }
+  /* Una pregunta por pantalla. sec agrupa las preguntas en la barra de progreso. */
+  const field = (id, bind, value, ph, extra = '') => `
+        <label class="field solo" id="${id}"><input data-bind="${bind}" value="${esc(value)}" placeholder="${ph}" ${extra} data-next="1"></label>`;
+  const filled = (arr) => arr.length > 0;
 
-  function stepTwo() {
-    const m = S.mayor;
-    const meds = m.meds.map((x, i) => `
-      <div class="row"><span class="grow">${esc(x.nombre)}</span><span class="side">${esc(x.hora)}</span>
-      <button class="x" data-act="delMed" data-i="${i}" aria-label="${t('remove', esc(x.nombre))}">×</button></div>`).join('');
-    return {
-      title: t('s2Title'),
-      body: `
-        <label class="field" id="f-mnombre"><span class="label">${t('s2Name')}</span>
-          <input data-bind="mayor.nombre" value="${esc(m.nombre)}" placeholder="${t('s2NamePh')}"></label>
-        <label class="field" id="f-mtel"><span class="label">${t('s2Phone')}</span>
-          <input data-bind="mayor.telefono" value="${esc(m.telefono)}" placeholder="${t('s2PhonePh')}" inputmode="tel"></label>
-        <label class="field big" id="f-hora"><span class="label">${t('s2Time')}</span>
-          <input type="time" data-bind="mayor.hora" value="${esc(m.hora)}"></label>
-        <div class="group"><span class="label">${t('s2Meds')}</span>
+  const QS = [
+    { id: 'nombre', sec: 'secYou',
+      view: () => ({ title: t('qName'), body: field('f-nombre', 'cuidador.nombre', S.cuidador.nombre, t('s1NamePh'), 'autocomplete="given-name"') }),
+      check: () => (S.cuidador.nombre.trim() ? null : { msg: 'errName', bad: ['f-nombre'] }) },
+    { id: 'mnombre', sec: 'secThem',
+      view: () => ({ title: t('qMName'), lead: t('qMNameLead'), body: field('f-mnombre', 'mayor.nombre', S.mayor.nombre, t('s2NamePh')) }),
+      check: () => (S.mayor.nombre.trim() ? null : { msg: 'errMName', bad: ['f-mnombre'] }) },
+    { id: 'rel', sec: 'secThem', auto: true,
+      view: () => ({ title: t('qRel', esc(nombreMayor())), body: `<div class="chips big">${chips(RELACIONES, S.cuidador.relacion, 'rel', '', relLabel)}</div>` }) },
+    { id: 'mtel', sec: 'secThem',
+      view: () => ({ title: t('qPhone', esc(nombreMayor())), lead: t('s2Note'), body: field('f-mtel', 'mayor.telefono', S.mayor.telefono, t('s2PhonePh'), 'inputmode="tel"') }),
+      check: () => (S.mayor.telefono.replace(/\D/g, '').length >= 9 ? null : { msg: 'errPhone', bad: ['f-mtel'] }) },
+    { id: 'hora', sec: 'secThem',
+      view: () => ({ title: t('qTime', esc(nombreMayor())), lead: t('qTimeLead'), body: `
+        <label class="field big" id="f-hora"><input type="time" data-bind="mayor.hora" value="${esc(S.mayor.hora)}" aria-label="${t('s2Time')}" data-next="1"></label>` }),
+      check: () => (S.mayor.hora ? null : { msg: 'errTime', bad: ['f-hora'] }) },
+    { id: 'meds', sec: 'secThem', optional: () => !filled(S.mayor.meds),
+      view: () => {
+        const meds = S.mayor.meds.map((x, i) => `
+          <div class="row"><span class="grow">${esc(x.nombre)}</span><span class="side">${esc(x.hora)}</span>
+          <button class="x" data-act="delMed" data-i="${i}" aria-label="${t('remove', esc(x.nombre))}">×</button></div>`).join('');
+        return { title: t('qMeds', esc(nombreMayor())), lead: t('qMedsLead'), body: `
           ${meds ? `<div class="rows">${meds}</div>` : ''}
           <div class="adder">
             <input id="medName" placeholder="${t('s2MedPh')}" aria-label="${t('s2MedAria')}" data-enter="addMed">
             <input id="medTime" type="time" value="09:00" aria-label="${t('s2MedTimeAria')}" data-enter="addMed">
             <button data-act="addMed">${t('add')}</button>
-          </div></div>`,
-      note: t('s2Note')
-    };
-  }
-
-  function stepThree() {
-    const people = S.personas.map((p, i) => `
-      <div class="row"><span class="grow">${esc(p.nombre)}</span><span class="side">${esc(p.rel)}</span>
-      <button class="x" data-act="delPersona" data-i="${i}" aria-label="${t('remove', esc(p.nombre))}">×</button></div>`).join('');
-    return {
-      title: t('s3Title', esc(nombreMayor())),
-      body: `
-        <div class="group"><span class="label">${t('s3Likes')}</span>
-          <div class="chips">${chips(GUSTOS.concat(S.gustosExtra), S.gustos.concat(S.gustosExtra), 'gusto', '', topicLabel)}</div>
-          <div class="adder"><input id="gustoNew" placeholder="${t('s3OtherPh')}" aria-label="${t('s3OtherLikeAria')}" data-enter="addGusto"><button data-act="addGusto">${t('add')}</button></div></div>
-        <div class="group"><span class="label">${t('s3Avoid')}</span>
-          <div class="chips">${chips(EVITAR.concat(S.evitarExtra), S.evitar.concat(S.evitarExtra), 'evitar', 'warn', topicLabel)}</div>
-          <div class="adder"><input id="evitarNew" placeholder="${t('s3OtherPh')}" aria-label="${t('s3OtherAvoidAria')}" data-enter="addEvitar"><button data-act="addEvitar">${t('add')}</button></div></div>
-        <div class="group"><span class="label">${t('s3People')}</span>
+          </div>` };
+      } },
+    { id: 'gustos', sec: 'secThem', optional: () => !filled(S.gustos.concat(S.gustosExtra)),
+      view: () => ({ title: t('s3Title', esc(nombreMayor())), lead: t('qLikesLead'), body: `
+        <div class="chips">${chips(GUSTOS.concat(S.gustosExtra), S.gustos.concat(S.gustosExtra), 'gusto', '', topicLabel)}</div>
+        <div class="adder"><input id="gustoNew" placeholder="${t('s3OtherPh')}" aria-label="${t('s3OtherLikeAria')}" data-enter="addGusto"><button data-act="addGusto">${t('add')}</button></div>` }) },
+    { id: 'evitar', sec: 'secThem', optional: () => !filled(S.evitar.concat(S.evitarExtra)),
+      view: () => ({ title: t('qAvoid'), lead: t('qAvoidLead'), body: `
+        <div class="chips">${chips(EVITAR.concat(S.evitarExtra), S.evitar.concat(S.evitarExtra), 'evitar', 'warn', topicLabel)}</div>
+        <div class="adder"><input id="evitarNew" placeholder="${t('s3OtherPh')}" aria-label="${t('s3OtherAvoidAria')}" data-enter="addEvitar"><button data-act="addEvitar">${t('add')}</button></div>` }) },
+    { id: 'personas', sec: 'secThem', optional: () => !filled(S.personas),
+      view: () => {
+        const people = S.personas.map((x, i) => `
+          <div class="row"><span class="grow">${esc(x.nombre)}</span><span class="side">${esc(x.rel)}</span>
+          <button class="x" data-act="delPersona" data-i="${i}" aria-label="${t('remove', esc(x.nombre))}">×</button></div>`).join('');
+        return { title: t('qPeople', esc(nombreMayor())), lead: t('qPeopleLead'), body: `
           ${people ? `<div class="rows">${people}</div>` : ''}
           <div class="adder">
             <input id="perName" placeholder="${t('s3PerName')}" aria-label="${t('s3PerNameAria')}" data-enter="addPersona">
             <input id="perRel" placeholder="${t('s3PerRelPh')}" aria-label="${t('s3PerRelAria')}" data-enter="addPersona">
             <button data-act="addPersona">${t('add')}</button>
-          </div></div>`,
-      note: t('s3Note')
-    };
-  }
-
-  function stepFour() {
-    const langChips = Object.entries(LANGS).map(([k, l]) =>
-      `<button class="chip ${S.idioma === k ? 'on' : ''}" data-act="idioma" data-v="${k}" aria-pressed="${S.idioma === k}">${l.nombre}</button>`).join('');
-    const nv = Yaya.notaVoces(S.idioma, S.voz);
-    const warn = nv.aviso ? `<div class="box warn">${esc(nv.texto)}</div>` : '';
-    const list = PERSONAS.map((p) => {
-      const on = S.voz === p.id;
-      return `
-        <div class="voice ${on ? 'on' : ''}" data-act="voz" data-v="${p.id}" role="radio" aria-checked="${on}" tabindex="0">
-          <button class="play" data-act="sample" data-v="${p.id}" aria-label="${t('listenTo', p.nombre)}">${speech.key === 'sample-' + p.id ? ICON.pause : ICON.play}</button>
-          <div class="info"><div class="name">${p.nombre}</div><div class="desc">${p.desc}</div></div>
-          <div class="radio">${on ? ICON.check : ''}</div>
-        </div>`;
-    }).join('');
-    return {
-      title: t('s4Title'),
-      body: `
-        <div class="group"><span class="label">${t('s4Lang')}</span><div class="chips">${langChips}</div></div>
-        <div class="group">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="label">${t('s4Voice')}</span><span class="note">${t('s4Tap')}</span></div>
-          ${warn}
+          </div>` };
+      } },
+    { id: 'idioma', sec: 'secCall', auto: true,
+      view: () => ({ title: t('qLang', esc(nombreMayor())), body: `<div class="chips big">${Object.entries(LANGS).map(([k, l]) =>
+        `<button class="chip ${S.idioma === k ? 'on' : ''}" data-act="idioma" data-v="${k}" aria-pressed="${S.idioma === k}">${l.nombre}</button>`).join('')}</div>` }) },
+    { id: 'voz', sec: 'secCall',
+      view: () => {
+        const nv = Yaya.notaVoces(S.idioma, S.voz);
+        const list = PERSONAS.map((p) => {
+          const on = S.voz === p.id;
+          return `
+          <div class="voice ${on ? 'on' : ''}" data-act="voz" data-v="${p.id}" role="radio" aria-checked="${on}" tabindex="0">
+            <button class="play" data-act="sample" data-v="${p.id}" aria-label="${t('listenTo', p.nombre)}">${speech.key === 'sample-' + p.id ? ICON.pause : ICON.play}</button>
+            <div class="info"><div class="name">${p.nombre}</div><div class="desc">${p.desc}</div></div>
+            <div class="radio">${on ? ICON.check : ''}</div>
+          </div>`;
+        }).join('');
+        return { title: t('qVoice', esc(nombreMayor())), lead: t('qVoiceLead'), body: `
+          ${nv.aviso ? `<div class="box warn">${esc(nv.texto)}</div>` : ''}
           <div class="voices" role="radiogroup" aria-label="${t('s4Voice')}">${list}</div>
-          ${nv.aviso ? '' : `<p class="note">${esc(nv.texto)}</p>`}</div>`,
-      note: t('s4Note', esc(nombreMayor()))
-    };
-  }
-
-  function stepFive() {
-    const p = S.permisos;
-    const tog = (key, title, desc) => `
-      <div class="toggle-row"><div class="txt"><div class="t">${title}</div><div class="d">${desc}</div></div>
-      <button class="switch ${p[key] ? 'on' : ''}" data-act="perm" data-v="${key}" role="switch" aria-checked="${p[key]}" aria-label="${title}"><span></span></button></div>`;
-    return {
-      title: t('s5Title', esc(nombreMayor()), esc(cap(nombreMayor()))),
-      body: `
-        <p class="lead">${t('s5Lead')}</p>
-        <div class="group"><span class="label">${t('s5See')}</span>
-          <div>
-            ${tog('resumen', t('permResumen'), t('permResumenD'))}
-            ${tog('frases', t('permFrases'), t('permFrasesD'))}
-            ${tog('audio', t('permAudio'), t('permAudioD'))}
-          </div></div>
-        <div class="box">${t('s5Box')}</div>`,
-      note: t('s5Note')
-    };
-  }
+          ${nv.aviso ? '' : `<p class="note">${esc(nv.texto)}</p>`}`, note: t('s4Note', esc(nombreMayor())) };
+      } },
+    { id: 'movil', sec: 'secAlerts',
+      view: () => ({ title: t('qMobile'), lead: t('s1Note'), body: field('f-movil', 'cuidador.movil', S.cuidador.movil, '600 123 456', 'inputmode="tel" autocomplete="tel"') }),
+      check: () => (S.cuidador.movil.replace(/\D/g, '').length >= 9 ? null : { msg: 'errMobile', bad: ['f-movil'] }) },
+    { id: 'aviso', sec: 'secAlerts', auto: true,
+      view: () => ({ title: t('qNotify'), body: `<div class="chips big">${chips(AVISOS, S.cuidador.aviso, 'aviso', '', avisoLabel)}</div>` }) },
+    { id: 'permisos', sec: 'secConsent',
+      view: () => {
+        const p = S.permisos;
+        const tog = (key, title, desc) => `
+          <div class="toggle-row"><div class="txt"><div class="t">${title}</div><div class="d">${desc}</div></div>
+          <button class="switch ${p[key] ? 'on' : ''}" data-act="perm" data-v="${key}" role="switch" aria-checked="${p[key]}" aria-label="${title}"><span></span></button></div>`;
+        return { title: t('s5Title', esc(nombreMayor()), esc(cap(nombreMayor()))), lead: t('s5Lead'), body: `
+          <div class="group"><span class="label">${t('s5See')}</span>
+            <div>${tog('resumen', t('permResumen'), t('permResumenD'))}${tog('frases', t('permFrases'), t('permFrasesD'))}${tog('audio', t('permAudio'), t('permAudioD'))}</div></div>
+          <div class="box">${t('s5Box')}</div>`, note: t('s5Note') };
+      } }
+  ];
+  const N = QS.length;
+  const Q = () => QS[Math.min(Math.max(S.q, 1), N) - 1];
 
   function payView() {
     const plans = Object.entries(PLANES).map(([k, p]) => `
@@ -209,7 +201,7 @@
       .map((k) => `<li>${ICON.tick}${t(k)}</li>`).join('');
     const fin = new Date(Date.now() + 7 * 864e5).toLocaleDateString(YayaI18n.locale, { day: 'numeric', month: 'long' });
     return `${topBar(`<button class="back" data-act="back">${ICON.back}${t('back')}</button>`, t('lastStep'))}
-      <div class="progress">${'<span class="on"></span>'.repeat(STEPS)}</div>
+      <div class="progress"><span class="on" style="--w:100%"></span></div>
       <main class="${entering ? 'enter' : ''}">
         <h1>${t('payTitle')}</h1>
         <div class="plans">${plans}</div>
@@ -288,8 +280,6 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
       </div>`;
   }
 
-  const VIEWS = [null, stepOne, stepTwo, stepThree, stepFour, stepFive];
-
   function render() {
     const app = document.getElementById('app');
     const y = window.scrollY;
@@ -298,25 +288,32 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
     } else if (S.step === PAY) {
       app.innerHTML = payView();
     } else {
-      const s = VIEWS[S.step]();
-      const bars = Array.from({ length: STEPS }, (_, i) => `<span class="${i < S.step ? 'on' : ''}"></span>`).join('');
-      app.innerHTML = `${topBar(S.step > 1 ? `<button class="back" data-act="back">${ICON.back}${t('back')}</button>` : '<a class="logo" href="index.html">yaya</a>', t('step', S.step, STEPS))}
-        <div class="progress">${bars}</div>
-        <main class="${entering ? 'enter' : ''}"><h1>${s.title}</h1>${s.body}</main>
+      const q = Q();
+      const v = q.view();
+      const skip = q.optional && q.optional();
+      const left = S.q > 1 ? `<button class="back" data-act="back">${ICON.back}${t('back')}</button>` : '<a class="logo" href="index.html">yaya</a>';
+      app.innerHTML = `${topBar(left, `${t(q.sec)} · ${S.q}/${N}`)}
+        <div class="progress"><span class="on" style="--w:${Math.round((S.q - 1) / N * 100)}%"></span></div>
+        <main class="${entering ? 'enter' : ''}"><div class="qhead"><h1>${v.title}</h1>${v.lead ? `<p class="lead">${v.lead}</p>` : ''}</div>${v.body}</main>
         <div class="foot">
-          ${error ? `<p class="error" role="alert">${t(error)}</p>` : `<p class="note">${s.note}</p>`}
-          <button class="btn block" data-act="next">${t('next')}</button>
+          ${error ? `<p class="error" role="alert">${t(error)}</p>` : v.note ? `<p class="note">${v.note}</p>` : ''}
+          <button class="btn block" data-act="next">${skip ? t('skip') : t('next')}</button>
         </div>`;
+      if (entering && matchMedia('(min-width: 700px)').matches) {
+        const first = app.querySelector('main input:not([readonly])');
+        if (first) first.focus({ preventScroll: true });
+      }
     }
     YayaI18n.mountSelectors();
     if (entering) window.scrollTo(0, 0); else window.scrollTo(0, y);
     entering = false;
   }
 
-  function go(step) {
+  function go(step, q) {
     speech.stop();
     error = '';
     S.step = step;
+    if (q) S.q = q;
     save();
     entering = true;
     render();
@@ -329,20 +326,21 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
   }
 
   function validate() {
-    if (S.step === 1) {
-      const bad = [];
-      if (!S.cuidador.nombre.trim()) bad.push('f-nombre');
-      if (S.cuidador.movil.replace(/\D/g, '').length < 9) bad.push('f-movil');
-      if (bad.length) return { msg: 'err1', bad };
-    }
-    if (S.step === 2) {
-      const bad = [];
-      if (!S.mayor.nombre.trim()) bad.push('f-mnombre');
-      if (S.mayor.telefono.replace(/\D/g, '').length < 9) bad.push('f-mtel');
-      if (!S.mayor.hora) bad.push('f-hora');
-      if (bad.length) return { msg: 'err2', bad };
-    }
-    return null;
+    return S.step === 1 && Q().check ? Q().check() : null;
+  }
+
+  function next() {
+    const bad = validate();
+    if (bad) { error = bad.msg; render(); markInvalid(bad.bad); return; }
+    if (S.step === 1 && S.q < N) go(1, S.q + 1);
+    else go(PAY);
+  }
+
+  /* Opciones de una sola respuesta: al elegir, pasa sola a la siguiente pregunta. */
+  let autoTimer = null;
+  function autoNext() {
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(next, 280);
   }
 
   function addTo(listKey, extraKey, inputId, presets) {
@@ -371,14 +369,10 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
 
   const NAV = ['back', 'next', 'edit', 'reset', 'pay'];
   const ACTIONS = {
-    back: () => go(S.step - 1),
-    next: () => {
-      const bad = validate();
-      if (bad) { error = bad.msg; render(); markInvalid(bad.bad); return; }
-      go(S.step + 1);
-    },
-    rel: (d) => { S.cuidador.relacion = d.v; },
-    aviso: (d) => { S.cuidador.aviso = d.v; },
+    back: () => { clearTimeout(autoTimer); if (S.step === PAY) go(1, N); else go(1, Math.max(1, S.q - 1)); },
+    next: () => { clearTimeout(autoTimer); next(); },
+    rel: (d) => { S.cuidador.relacion = d.v; autoNext(); },
+    aviso: (d) => { S.cuidador.aviso = d.v; autoNext(); },
     addMed: () => {
       const name = document.getElementById('medName');
       const time = document.getElementById('medTime');
@@ -403,7 +397,7 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
       return false;
     },
     delPersona: (d) => { S.personas.splice(Number(d.i), 1); },
-    idioma: (d) => { speech.stop(); S.idioma = d.v; },
+    idioma: (d) => { speech.stop(); S.idioma = d.v; autoNext(); },
     voz: (d) => { S.voz = d.v; },
     sample: (d) => {
       speech.toggle('sample-' + d.v, SAMPLE[S.idioma](persona(d.v).nombre, S.mayor.hora || '11:30'), { voz: d.v, idioma: S.idioma });
@@ -417,8 +411,8 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
       setTimeout(() => { paying = false; S.alta = true; go(DONE); }, 1100);
     },
     greeting: () => { speech.toggle('greeting', greeting(S), { voz: S.voz, idioma: S.idioma }); return false; },
-    edit: () => go(1),
-    reset: () => { speech.stop(); S = Yaya.reset(); go(1); }
+    edit: () => go(1, 1),
+    reset: () => { speech.stop(); S = Yaya.reset(); go(1, 1); }
   };
 
   document.addEventListener('click', (e) => {
@@ -436,6 +430,11 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
     if (e.key === 'Enter' && t.dataset && t.dataset.enter) {
       e.preventDefault();
       ACTIONS[t.dataset.enter]();
+      return;
+    }
+    if (e.key === 'Enter' && t.dataset && t.dataset.next) {
+      e.preventDefault();
+      next();
       return;
     }
     if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('voice')) {
@@ -456,7 +455,7 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
     save();
   });
 
-  speech.onChange(() => { if (S.step === 4 || S.step >= DONE) render(); });
+  speech.onChange(() => { if ((S.step === 1 && Q().id === 'voz') || S.step >= DONE) render(); });
   YayaI18n.onChange(() => render());
   YayaI18n.apply();
   render();
