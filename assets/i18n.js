@@ -90,11 +90,26 @@
     });
   }
 
+  /* Los enlaces a otras páginas de Yaya llevan el idioma (?lang=), para que se mantenga
+     aunque el navegador no guarde nada (modo privado, otro dispositivo). */
+  function withLang(href) {
+    const url = new URL(href, location.href);
+    if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return href;
+    url.searchParams.set('lang', lang);
+    return url.href;
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || a.getAttribute('href').startsWith('#')) return;
+    const next = withLang(a.href);
+    if (next !== a.href) a.href = next;
+  }, true);
+
   window.YayaI18n = {
     LANGS,
     get lang() { return lang; },
     get locale() { return LOCALES[lang]; },
-    t, register, apply, set, mountSelectors,
+    t, register, apply, set, mountSelectors, withLang,
     onChange: (fn) => listeners.push(fn)
   };
 })();

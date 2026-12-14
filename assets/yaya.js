@@ -214,6 +214,7 @@
       v: state.voz, i: state.idioma, p: state.personas.slice(0, 3)
     };
     const url = new URL('app.html', location.href);
+    url.searchParams.set('lang', I18N.lang);
     url.hash = 'd=' + b64encode(JSON.stringify(mini));
     return url.href;
   }
