@@ -51,6 +51,15 @@
   .pick button.on { background: var(--bg); color: var(--ink); border-color: var(--bg); }
   .intro .small { font-size: 14px; line-height: 21px; color: var(--sage); }
   .intro .small a { color: var(--bg); }
+  .mail { display: flex; flex-direction: column; gap: 8px; }
+  .mail .k { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sage); }
+  .mail input { font: inherit; font-size: 16px; height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid rgba(244, 241, 234, .22); background: rgba(244, 241, 234, .06); color: var(--bg); width: 100%; max-width: 360px; }
+  .mail input::placeholder { color: rgba(244, 241, 234, .45); }
+  .mail input:focus { outline: none; border-color: var(--bg); }
+  .mail .h { font-size: 14px; line-height: 20px; color: var(--sage); }
+  .sent { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 15px; line-height: 22px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(244, 241, 234, .16); color: var(--bg); }
+  .sent.err { border-color: rgba(232, 120, 110, .6); }
+  .sent button { font: inherit; font-size: 15px; font-weight: 700; background: var(--bg); color: var(--ink); border: 0; height: 36px; padding: 0 14px; border-radius: 18px; cursor: pointer; }
   .pickup { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
   .round { width: 72px; height: 72px; border-radius: 36px; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform .15s ease; }
   .round:active { transform: scale(.94); }
@@ -166,6 +175,7 @@
   let ended = false;
   let typing = false;             /* con micrófono, el campo de escribir solo sale si se pide */
   let pickedLang = false;
+  let aviso = null;               /* email a la familia al colgar: { estado, para, html } */
 
   /* ¿Hay servidor con Claude? Una petición vacía no llega a Claude: solo dice si hay clave. */
   async function detectMode() {
@@ -212,6 +222,9 @@
         <ol class="how">${t('introSteps', n, voz.nombre, cuidador()).map((x, i) => `<li><span>${i + 1}</span><div><b>${x[0]}</b>${x[1]}</div></li>`).join('')}</ol>
         <div class="pick"><span class="k">${t('callLang')}</span>
           <div>${Object.entries(LANGS).map(([k, l]) => `<button class="${S.idioma === k ? 'on' : ''}" data-act="lang" data-v="${k}" aria-pressed="${S.idioma === k}">${l.nombre}</button>`).join('')}</div></div>
+        <label class="mail"><span class="k">${t('mailLabel')}</span>
+          <input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="${t('mailPh')}" value="${esc(S.cuidador.email || '')}">
+          <span class="h">${t('mailHint', cuidador())}</span></label>
         <div class="pickup"><button class="round go" data-act="start" aria-label="${t('pickUp')}">${ICON.phone}</button><span>${t('pickUp')}</span></div>
         <p class="small">${notas}</p>
       </div>`;
@@ -288,6 +301,7 @@
             <div class="row"><span class="k">${t('rowTomorrow')}</span><span class="v">${esc(r.recordar)}</span></div>
           </div>
         </div>
+        ${avisoView()}
         <div class="actions">
           <a class="btn block" href="app.html#llamada=${encodeURIComponent(result.id)}">${t('openApp')}</a>
           <button class="btn ghost block" data-act="again">${t('callAgain')}</button>
@@ -448,8 +462,52 @@
     };
     Yaya.guardarLlamada(S, result);
     phase = 'done';
+    aviso = null;
     render();
     announce(resumen.titular);
+    avisarFamilia(resumen);
+  }
+
+  /* Al colgar: el resumen llega a la familia por email. Es el evento «llamada terminada» → /api/aviso. */
+  async function avisarFamilia(resumen) {
+    const para = (S.cuidador.email || '').trim();
+    if (!para) return;
+    aviso = { estado: 'enviando', para };
+    render();
+    const r = await fetch('api/aviso', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ para, nombre: P().nombre, cuidador: S.cuidador.nombre.trim(), lang: ui.lang, resumen })
+    }).catch(() => null);
+    const body = r ? await r.json().catch(() => null) : null;
+    if (!r || !body || r.status === 404 || r.status === 405) aviso = { estado: 'sinServidor', para };
+    else if (r.ok && body.enviado) aviso = { estado: 'enviado', para };
+    else if (r.ok) aviso = { estado: 'prueba', para, html: body.html };
+    else if (body.error === 'email_no_valido') aviso = { estado: 'malEmail', para };
+    else aviso = { estado: 'error', para, html: body.html };
+    if (phase === 'done') render();
+  }
+
+  function avisoView() {
+    if (!aviso) return '';
+    const para = esc(aviso.para);
+    const ver = aviso.html ? `<button data-act="verEmail">${t('mailSee')}</button>` : '';
+    const msg = {
+      enviando: t('mailSending', para),
+      enviado: t('mailSent', para),
+      prueba: t('mailTest'),
+      sinServidor: t('mailNoServer'),
+      malEmail: t('mailBad', para),
+      error: t('mailError')
+    }[aviso.estado];
+    const err = ['error', 'malEmail'].includes(aviso.estado) ? ' err' : '';
+    return `<div class="sent${err}" role="status"><span>${msg}</span>${ver}</div>`;
+  }
+
+  function verEmail() {
+    if (!aviso || !aviso.html) return;
+    const url = URL.createObjectURL(new Blob([aviso.html], { type: 'text/html' }));
+    window.open(url, '_blank', 'noopener');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
   app.addEventListener('click', (e) => {
@@ -461,7 +519,13 @@
     else if (act === 'type') { typing = !typing; render(); const i = document.getElementById('said'); if (i && typing) i.focus(); }
     else if (act === 'lang') { S.idioma = el.dataset.v; pickedLang = true; if (!ejemplo) Yaya.save(S); render(); }
     else if (act === 'hangup') finish();
-    else if (act === 'again') { phase = 'intro'; result = null; render(); }
+    else if (act === 'again') { phase = 'intro'; result = null; aviso = null; render(); }
+    else if (act === 'verEmail') verEmail();
+  });
+  app.addEventListener('input', (e) => {
+    if (e.target.id !== 'mail') return;
+    S.cuidador.email = e.target.value.trim();
+    if (!ejemplo) Yaya.save(S);
   });
   app.addEventListener('submit', (e) => {
     e.preventDefault();

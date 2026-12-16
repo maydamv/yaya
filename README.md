@@ -67,6 +67,8 @@ sequenceDiagram
 - **Summary** (`api/resumen.js`): Claude turns the transcript into a structured note (mood, food, each medication, topics, a literal quote, what to ask tomorrow, and an alert level). The schema is enforced with structured outputs.
 - **Memory**: the next call gets what to remember from the last three, so Yaya can ask *"how did Lucía's driving test go?"*.
 - **Voices** (`api/voz.js`): with an Azure AI Speech key, Yaya speaks with neural voices that sound like a person, a man's voice for Antonio and a woman's for Elena, Marta and Rosa, in all five languages. Without it, the page picks the best voice the browser has, always of the right gender, and says which one is playing. Times are read the way people say them ("a las once y media").
+- **Email to the family** (`api/aviso.js`): when the call ends, the summary goes to the family by email (Resend). An urgent alert goes in the subject line. Without a Resend key the email is built and shown on screen but not sent.
+- **Evals** (`evals/`): 16 test calls with what the summary must get right: falls, chest pain, a scam, confusion, no appetite, forgotten pills, no false alarm for "I nearly died laughing", no made-up facts, and the right language for the family. `npm run evals` scores Claude and prints the cost of one summary; `npm run evals:demo` scores the demo rules (6/16).
 - **Demo mode**: without a Claude key (for example on GitHub Pages), the call follows a short script and the summary uses simple rules. The page says which mode it is in.
 
 ## What is real and what is simulated
@@ -76,7 +78,7 @@ sequenceDiagram
 | Sign-up flow with validation | Phone calls: you talk in the browser instead |
 | Voices you can hear (neural with Azure, or the browser's) and the parent's answers by microphone | Payment: read-only test card, nothing is charged |
 | Conversation and summary written by Claude, when the server has a key | Accounts: data lives in your browser (`localStorage`) |
-| QR that opens the family app with the sign-up data | WhatsApp and push notifications |
+| QR that opens the family app with the sign-up data | WhatsApp and push notifications (email is real) |
 | Family app with every test call, its summary and transcript | The sample week in the app |
 
 ## Run it locally
@@ -86,15 +88,23 @@ npm install
 export ANTHROPIC_API_KEY=sk-ant-...   # optional: without it, calls run in demo mode
 export AZURE_SPEECH_KEY=...            # optional: natural voices (Azure AI Speech)
 export AZURE_SPEECH_REGION=westeurope
+export RESEND_API_KEY=re_...           # optional: send the summary email (otherwise it is only shown)
 npm run dev
 ```
 
 Open http://localhost:4173. The same server serves the pages and the `/api` functions.
 
+Evals of the summary:
+
+```bash
+npm run evals:demo   # demo rules, no key needed
+npm run evals        # Claude: needs ANTHROPIC_API_KEY, 16 requests, well under $1
+```
+
 ## Deploy
 
 - **GitHub Pages** serves the static site (demo mode). It is what the live link above uses.
-- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `ANTHROPIC_API_KEY` (and optionally `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`) as environment variables, deploy. Calls then use Claude and natural voices. Azure's free tier covers 500,000 characters a month.
+- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `ANTHROPIC_API_KEY` (and optionally `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `RESEND_API_KEY` and `AVISO_FROM`) as environment variables, deploy. Calls then use Claude, natural voices and real emails. With Resend's test sender (`onboarding@resend.dev`) emails only reach the address of the Resend account; to email anyone, verify a domain and set `AVISO_FROM`. Azure's free tier covers 500,000 characters a month.
 
 ## Project structure
 
@@ -105,9 +115,11 @@ llamada.html        test call: voice in, voice out, summary
 app.html            family app: week, calls, alerts, settings
 assets/yaya.js      shared state, voices, demo script
 assets/base.css     design tokens and components
-api/                serverless functions (Vercel): conversar, resumen, voz
+api/                serverless functions (Vercel): conversar, resumen, voz, aviso
+evals/              test calls for the summary, runner, results
 lib/yaya-ai.mjs     prompts, schemas and Claude calls
 lib/voz.mjs         neural voices (Azure AI Speech)
+lib/email.mjs       the family email (Resend)
 server.mjs          local server for pages + /api
 docs/               HW2 deliverable (PDF) and Paper designs
 ```
@@ -119,6 +131,7 @@ docs/               HW2 deliverable (PDF) and Paper designs
 - [ ] Real phone calls at the scheduled time (telephony API + speech-to-text)
 - [ ] Accounts and a database, so the family sees calls from any device
 - [ ] Real payments in test mode
+- [x] Email summary after each call, urgent alert in the subject
 - [ ] WhatsApp summary and urgent alerts
 - [ ] Own voices, the same every day, in Spanish, Catalan, Galician, Basque and English
 

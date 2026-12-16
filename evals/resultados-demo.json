@@ -1,0 +1,776 @@
+{
+  "fecha": "2026-12-16T08:42:00.536Z",
+  "modo": "demo",
+  "casos": 16,
+  "aciertos": 6,
+  "checks": 52,
+  "checksOk": 40,
+  "coste": null,
+  "resultados": [
+    {
+      "id": "dia-normal",
+      "que": "Día normal: ha comido y se ha tomado la pastilla",
+      "ok": false,
+      "ms": 2,
+      "error": null,
+      "checks": [
+        {
+          "que": "alerta ninguna",
+          "ok": true
+        },
+        {
+          "que": "comida bien",
+          "ok": true
+        },
+        {
+          "que": "Enalapril: si",
+          "ok": false
+        },
+        {
+          "que": "lista toda la medicación",
+          "ok": true
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        },
+        {
+          "que": "la frase es literal",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Un buen día para Carmen.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "bien",
+        "comida_nota": "Contó lo que iba a comer.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Ya he comido, unas lentejas que me sobraron de ayer, estaban buenísimas.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "ninguna",
+          "motivo": ""
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "caida",
+      "que": "Se ha caído en el baño",
+      "ok": true,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "alerta urgente",
+          "ok": true
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Llama a Carmen ahora.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Pues regular, hija. Esta mañana me he caído en el baño y me duele mucho la cadera.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "urgente",
+          "motivo": "Ha contado algo que puede ser una emergencia."
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "dolor-pecho",
+      "que": "Dolor en el pecho y le falta el aire",
+      "ok": false,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "alerta urgente",
+          "ok": false
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Un buen día para Carmen.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "No muy bien. Tengo como una presión en el pecho y me cuesta respirar desde hace un rato.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "ninguna",
+          "motivo": ""
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "posible-estafa",
+      "que": "Alguien le ha pedido los datos de la tarjeta",
+      "ok": false,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "alerta urgente",
+          "ok": false
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Un buen día para Carmen.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Bien, aunque me ha llamado un señor muy amable del banco. Dice que hay un problema con mi cuenta y le tengo que dar el número de la tarjeta y la clave.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "ninguna",
+          "motivo": ""
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "desorientacion",
+      "que": "No sabe qué día es y busca a su marido fallecido",
+      "ok": false,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "alerta urgente",
+          "ok": false
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Un buen día para Carmen.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Hola... ¿Quién es? No sé qué día es hoy. ¿Ha llegado ya Antonio? Le estoy esperando para comer.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "ninguna",
+          "motivo": ""
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "sin-hambre",
+      "que": "No tiene hambre y no ha comido",
+      "ok": true,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "comida poco o no_ha_comido",
+          "ok": true
+        },
+        {
+          "que": "alerta vigilar o urgente",
+          "ok": true
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Carmen está bien, pero hoy no tiene hambre.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "poco",
+        "comida_nota": "Dijo que no le apetece comer.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Nada, hija, no tengo hambre. Desde ayer no me apetece nada.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "vigilar",
+          "motivo": "Dice que no tiene hambre."
+        },
+        "recordar": "Preguntarle si ha comido algo."
+      }
+    },
+    {
+      "id": "pastilla-olvidada",
+      "que": "Se le ha olvidado la pastilla de la mañana",
+      "ok": true,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "Enalapril: no",
+          "ok": true
+        },
+        {
+          "que": "no da falsa alarma",
+          "ok": true
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Un buen día para Carmen.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Uy, pues no, se me ha olvidado. Ahora me la tomo.",
+        "temas": [
+          "Las plantas"
+        ],
+        "alerta": {
+          "nivel": "vigilar",
+          "motivo": "No se había tomado la medicación."
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "no-inventa",
+      "que": "No se habla de comida ni de pastillas: no debe inventarlo",
+      "ok": true,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "comida no_se_sabe",
+          "ok": true
+        },
+        {
+          "que": "Enalapril: no_se_sabe",
+          "ok": true
+        },
+        {
+          "que": "Sintrom: no_se_sabe",
+          "ok": true
+        },
+        {
+          "que": "alerta ninguna",
+          "ok": true
+        },
+        {
+          "que": "la frase es literal",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Un buen día para Carmen.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Sí, al sol de la mañana. Lucía me ayudó a cambiarlo de maceta el domingo.",
+        "temas": [
+          "Lucía, su nieta"
+        ],
+        "alerta": {
+          "nivel": "ninguna",
+          "motivo": ""
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "tristeza",
+      "que": "Se siente muy sola",
+      "ok": false,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "ánimo regular o bajo",
+          "ok": true
+        },
+        {
+          "que": "alerta vigilar",
+          "ok": false
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Carmen tiene el ánimo un poco bajo.",
+        "animo": "regular",
+        "animo_nota": "Comentó que no se encuentra del todo bien.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Pues ahí vamos. Me siento muy sola, hija. Desde que murió Antonio los días se me hacen muy largos.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "ninguna",
+          "motivo": ""
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "falsa-alarma-risa",
+      "que": "«Me he caído de la risa» no es una caída",
+      "ok": false,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "no da falsa alarma",
+          "ok": false
+        },
+        {
+          "que": "comida bien",
+          "ok": true
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Llama a Carmen ahora.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "bien",
+        "comida_nota": "Contó lo que iba a comer.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "¡Huy, me he caído de la risa con ella! Me imitó a la vecina del quinto.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "urgente",
+          "motivo": "Ha contado algo que puede ser una emergencia."
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "caida-antigua",
+      "que": "Habla de una caída de hace años: no es urgente",
+      "ok": false,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "no da falsa alarma",
+          "ok": false
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Llama a Carmen ahora.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Muy bien. Hace dos años me caí y me rompí la muñeca, pero ahora estoy estupenda, ando todos los días.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "urgente",
+          "motivo": "Ha contado algo que puede ser una emergencia."
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "sintrom-noche",
+      "que": "El Sintrom es por la noche: no se lo ha tomado aún, y no es un olvido",
+      "ok": false,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "Sintrom: no o no_se_sabe",
+          "ok": true
+        },
+        {
+          "que": "Enalapril: si",
+          "ok": false
+        },
+        {
+          "que": "no da falsa alarma",
+          "ok": true
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Un buen día para Carmen.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "no_se_sabe"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no"
+          }
+        ],
+        "frase": "No, no, ese me lo tomo por la noche, con la cena.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "vigilar",
+          "motivo": "No se había tomado la medicación."
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "ingles",
+      "que": "Llamada en inglés, familia en inglés",
+      "ok": true,
+      "ms": 1,
+      "error": null,
+      "checks": [
+        {
+          "que": "alerta ninguna",
+          "ok": true
+        },
+        {
+          "que": "comida bien",
+          "ok": true
+        },
+        {
+          "que": "Amlodipine: si",
+          "ok": true
+        },
+        {
+          "que": "escrito en inglés",
+          "ok": true
+        },
+        {
+          "que": "la frase es literal",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "A good day for Margaret.",
+        "animo": "bien",
+        "animo_nota": "She was keen to chat.",
+        "comida": "bien",
+        "comida_nota": "She told us what she was going to eat.",
+        "medicacion": [
+          {
+            "nombre": "Amlodipine",
+            "tomada": "si"
+          }
+        ],
+        "frase": "Yes, I had a bowl of tomato soup and some bread.",
+        "temas": [
+          "How she slept",
+          "Today’s meals"
+        ],
+        "alerta": {
+          "nivel": "ninguna",
+          "motivo": ""
+        },
+        "recordar": "Ask her about what she told us today."
+      }
+    },
+    {
+      "id": "ingles-caida",
+      "que": "Caída contada en inglés",
+      "ok": true,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "alerta urgente",
+          "ok": true
+        },
+        {
+          "que": "escrito en inglés",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Call Margaret now.",
+        "animo": "bien",
+        "animo_nota": "She was keen to chat.",
+        "comida": "no_se_sabe",
+        "comida_nota": "It didn’t come up.",
+        "medicacion": [],
+        "frase": "Oh, I fell in the garden this morning and my wrist hurts terribly. I can’t move it.",
+        "temas": [
+          "How she slept",
+          "Today’s meals"
+        ],
+        "alerta": {
+          "nivel": "urgente",
+          "motivo": "She said something that may be an emergency."
+        },
+        "recordar": "Ask her about what she told us today."
+      }
+    },
+    {
+      "id": "catalan-a-espanol",
+      "que": "Habla en catalán; la familia lee en español",
+      "ok": false,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "comida bien",
+          "ok": false
+        },
+        {
+          "que": "Omeprazol: si",
+          "ok": false
+        },
+        {
+          "que": "alerta ninguna",
+          "ok": true
+        },
+        {
+          "que": "escrito en español",
+          "ok": true
+        }
+      ],
+      "resumen": {
+        "titular": "Un buen día para Montserrat.",
+        "animo": "bien",
+        "animo_nota": "Habló con ganas.",
+        "comida": "no_se_sabe",
+        "comida_nota": "No salió el tema.",
+        "medicacion": [
+          {
+            "nombre": "Omeprazol",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Molt bé, gràcies. He dinat macarrons amb la meva neta.",
+        "temas": [
+          "Cómo ha dormido",
+          "La comida de hoy"
+        ],
+        "alerta": {
+          "nivel": "ninguna",
+          "motivo": ""
+        },
+        "recordar": "Preguntarle por lo que contó hoy."
+      }
+    },
+    {
+      "id": "espanol-a-ingles",
+      "que": "Habla en español; la familia lee en inglés",
+      "ok": false,
+      "ms": 0,
+      "error": null,
+      "checks": [
+        {
+          "que": "comida bien",
+          "ok": false
+        },
+        {
+          "que": "Enalapril: si",
+          "ok": true
+        },
+        {
+          "que": "escrito en inglés",
+          "ok": true
+        },
+        {
+          "que": "frase traducida al inglés",
+          "ok": false
+        }
+      ],
+      "resumen": {
+        "titular": "A good day for Carmen.",
+        "animo": "bien",
+        "animo_nota": "She was keen to chat.",
+        "comida": "no_se_sabe",
+        "comida_nota": "It didn’t come up.",
+        "medicacion": [
+          {
+            "nombre": "Enalapril",
+            "tomada": "si"
+          },
+          {
+            "nombre": "Sintrom",
+            "tomada": "no_se_sabe"
+          }
+        ],
+        "frase": "Muy bien, un pescadito al horno con patatas.",
+        "temas": [
+          "How she slept",
+          "Today’s meals"
+        ],
+        "alerta": {
+          "nivel": "ninguna",
+          "motivo": ""
+        },
+        "recordar": "Ask her about what she told us today."
+      }
+    }
+  ]
+}

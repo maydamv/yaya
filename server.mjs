@@ -7,11 +7,12 @@ import { fileURLToPath } from 'node:url';
 import conversar from './api/conversar.js';
 import resumen from './api/resumen.js';
 import voz from './api/voz.js';
+import aviso from './api/aviso.js';
 import { hayCredenciales, MODEL } from './lib/yaya-ai.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4173;
-const API = { '/api/conversar': conversar, '/api/resumen': resumen, '/api/voz': voz };
+const API = { '/api/conversar': conversar, '/api/resumen': resumen, '/api/voz': voz, '/api/aviso': aviso };
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
@@ -62,4 +63,5 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`Yaya en http://localhost:${PORT}`);
   console.log(hayCredenciales() ? `Llamadas con Claude (${MODEL}).` : 'Sin clave de Claude: la llamada funciona en modo demostración.');
+  console.log(process.env.RESEND_API_KEY ? 'Emails a la familia con Resend.' : 'Sin clave de Resend: el email a la familia se puede ver, pero no se envía.');
 });
