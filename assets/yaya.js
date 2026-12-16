@@ -292,7 +292,7 @@
   }
 
   /* Voces neuronales del servidor, si las hay. */
-  const neural = { ok: false, catalogo: null, cache: new Map(), audio: null };
+  const neural = { ok: false, catalogo: null, cache: new Map(), audio: null, el: null };
   function nombreNeural(pid, lang, offset) {
     const p = persona(pid);
     const lista = neural.catalogo && neural.catalogo[lang] && neural.catalogo[lang][p.g];
@@ -361,13 +361,15 @@
   async function decirNeural(text, o, lang, mio) {
     const url = await audioNeural(text, o, lang);
     if (mio !== turno) return;
-    await new Promise((resolve) => {
-      const a = new Audio(url);
+    /* Si el móvil no deja sonar el audio, se lanza el error y habla la voz del navegador: nunca en silencio. */
+    await new Promise((resolve, reject) => {
+      const a = neural.el || new Audio();
+      a.src = url;
       neural.audio = a;
       a.onended = resolve;
       a.onerror = resolve;
       a.onpause = resolve;
-      a.play().catch(resolve);
+      a.play().catch(reject);
     });
   }
 
@@ -404,6 +406,17 @@
       }
       if (!synth || mio !== turno) return;
       await decirNavegador(t, o, lang, mio);
+    },
+
+    /* Llamar dentro de un toque: en el iPhone, el audio que suena después de esperar a la red
+       solo se oye si ese mismo reproductor ya sonó una vez con el toque. */
+    unlock() {
+      try {
+        if (!neural.el) neural.el = new Audio();
+        neural.el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+        neural.el.play().catch(() => {});
+        if (synth) synth.speak(new SpeechSynthesisUtterance(''));
+      } catch (e) { /* sin audio, la llamada sigue por escrito */ }
     },
 
     cortar() {
@@ -529,7 +542,14 @@
   /* Palabras clave en español e inglés: la persona mayor puede hablar en cualquiera. */
   const URGENTE = /(me he ca[ií]do|me ca[ií]|dolor (en el|de) pecho|me duele (mucho )?el pecho|no puedo respirar|me falta el aire|me ahogo|socorro|i('ve| have)? fallen|i fell|chest pain|my chest hurts|can'?t breathe|help me|я упала|я упал|упала|боль в груди|болит (в )?груд|не могу дышать|задыхаюсь|помогите)/i;
   const ADIOS = /(adi[oó]s|hasta mañana|tengo que colgar|te dejo|cuelgo|goodbye|bye|see you tomorrow|i have to go|до свидания|пока|до завтра|мне пора)/i;
-  const SIN_HAMBRE = /(no tengo hambre|no me apetece|no he comido|no como|me he saltado|no voy a comer|nada de comer|no ceno|not hungry|don'?t feel like eating|haven'?t eaten|skipped (lunch|dinner|breakfast)|не хочу есть|нет аппетита|не ела|не голодна|пропустила)/i;
+  const SIN_HAMBRE = /(no tengo (nada de )?hambre|no me apetece|no he comido|no com[ií]|no como|no he cocinado|no cocin[eé]|no he desayunado|no desayun[eé]|no he almorzado|no almorc[eé]|no he cenado|no cen[eé]|no ceno|me he saltado|me salt[eé]|no voy a comer|nada de comer|no he probado bocado|ni he comido|sin comer|not hungry|don'?t feel like eating|haven'?t eaten|didn'?t eat|i have(n'?t| not) cooked|skipped (lunch|dinner|breakfast)|не хочу есть|нет аппетита|не ела|не голодна|пропустила)/i;
+  /* Respuestas cortas que niegan, para leer la respuesta a la pregunta que se acaba de hacer. */
+  const NIEGA = /^\s*(no|nada|todav[ií]a no|a[uú]n no|pues no|la verdad es que no|qu[eé] va|nope|not yet|nothing|no,? not really)\b/i;
+  const DORMIR_MAL = /(mal|fatal|poco|regular|no he dormido|no dorm[ií]|no he pegado ojo|no pegu[eé] ojo|me he despertado|insomnio|badly|not (very )?well|didn'?t sleep|hardly slept|barely slept|poorly)/i;
+  const PLATOS = {
+    es: ['lentejas', 'sopa', 'potaje', 'cocido', 'guiso', 'tortilla', 'pescado', 'merluza', 'pollo', 'arroz', 'paella', 'caldo', 'ensalada', 'macarrones', 'espaguetis', 'puré', 'verdura', 'judías', 'garbanzos', 'croquetas', 'filete', 'fruta', 'huevos', 'migas', 'gazpacho', 'pasta'],
+    en: ['lentils', 'soup', 'stew', 'fish', 'chicken', 'rice', 'paella', 'salad', 'pasta', 'omelette', 'eggs', 'vegetables', 'fruit', 'steak', 'sandwich', 'toast']
+  };
   const TRISTE = /(triste|sola|solo|mal|cansad[ao]|aburrid[ao]|no he dormido|fatal|sad|lonely|tired|bored|didn'?t sleep|awful|грустно|одиноко|устала|плохо|скучно|не спала)/i;
   const SI = /(\b(s[ií]|ya|claro|por supuesto|me la he tomado|me lo he tomado|me he tomado|tomad[oa]|yes|yeah|of course|i have|i did|i took)\b|(^|\s)(да|конечно|приняла|выпила)(?=$|[\s.,!?]))/i;
   const NO = /(\b(no|todav[ií]a no|a[uú]n no|se me ha olvidado|se me olvid[oó]|not yet|forgot|i haven'?t)\b|(^|\s)(нет|ещё нет|еще нет|забыла)(?=$|[\s.,!?]))/i;
@@ -543,14 +563,23 @@
       urgente: (n, c) => `${n}, no te preocupes, estoy contigo. Si es una emergencia, llama ahora al 112. Yo aviso ahora mismo a ${c || 'tu familia'} para que te llame.`,
       dormirTriste: 'Vaya, lo siento. ¿Has podido descansar algo esta noche?',
       dormir: 'Qué bien oírte. ¿Y qué tal has dormido esta noche?',
-      comer: '¿Y hoy qué vas a comer? ¿Has cocinado algo?',
-      sinHambre: 'Vaya. Aunque no tengas mucha hambre, algo ligero te sentará bien, ¿eh? Un caldito o una fruta.',
-      buenaPinta: 'Qué buena pinta.',
+      noQuiere: 'Lo entiendo. Será solo un ratito cada día y puedes colgar cuando quieras. Oye, ¿y qué tal has dormido esta noche?',
+      comer: 'Me alegro. ¿Y hoy qué vas a comer? ¿Has cocinado algo?',
+      comerMal: 'Vaya, a ver si esta noche descansas mejor. ¿Y hoy qué vas a comer? ¿Has cocinado algo?',
+      sinHambre: '¿No has comido? Hay que comer algo, aunque sea poquito: un caldito, una tortilla o una fruta. ¿Me prometes que luego comes algo?',
+      plato: (x) => `Mmm, ${x}, qué rico.`,
+      comidaVale: 'Muy bien, eso es lo importante.',
       med: (m) => ` Por cierto, ¿te has tomado ya el ${m}?`,
-      cuentame: (g) => ` Cuéntame algo de ${g}.`,
-      quien: (q) => `Muy bien. Oye, ¿y has sabido algo de ${q}?`,
-      gusto: (g) => `Muy bien. Cuéntame algo de ${g}, que me encanta escucharte.`,
-      bonito: 'Qué bonito. Me alegra mucho que me lo cuentes.'
+      tranquila: 'Muy bien, así me quedo más tranquila.',
+      porFavor: 'Hazlo por mí, ¿vale? Aunque sea una fruta.',
+      vale: 'Vale.',
+      otroDia: 'Bueno, ya me lo contarás otro día.',
+      medNo: (m, c) => `Pues tómate el ${m} ahora, que es importante. Se lo diré a ${c || 'tu familia'} para que esté tranquila.`,
+      medSi: 'Muy bien, así me gusta.',
+      quien: (q) => ` Oye, ¿y has sabido algo de ${q}?`,
+      gusto: (g) => ` Cuéntame algo de ${g}, que me encanta escucharte.`,
+      bonito: 'Qué bonito. Me alegra mucho que me lo cuentes.',
+      pronto: 'Bueno, seguro que te llama pronto. Ya sabes que se acuerda mucho de ti.'
     },
     en: {
       tus: (g) => (g || 'your things').toLowerCase().replace(/^(her|his|their) /, 'your '),
@@ -558,14 +587,23 @@
       urgente: (n, c) => `${n}, don't worry, I’m here with you. If it's an emergency, call 112 now. I’m letting ${c || 'your family'} know right away so they can call you.`,
       dormirTriste: 'Oh, I’m sorry to hear that. Did you manage to get some rest last night?',
       dormir: 'It’s so good to hear you. And how did you sleep last night?',
-      comer: 'What are you having to eat today? Have you cooked anything?',
-      sinHambre: 'Oh dear. Even if you’re not very hungry, something light will do you good. A bit of soup or some fruit.',
-      buenaPinta: 'That sounds delicious.',
+      noQuiere: 'I understand. It’s just a little chat each day, and you can hang up whenever you like. So, how did you sleep last night?',
+      comer: 'I’m glad. What are you having to eat today? Have you cooked anything?',
+      comerMal: 'Oh dear, let’s hope you rest better tonight. What are you having to eat today? Have you cooked anything?',
+      sinHambre: 'You haven’t eaten? You need something, even a little: some soup, an omelette or a piece of fruit. Will you promise me you’ll eat something later?',
+      plato: (x) => `Mmm, ${x}, lovely.`,
+      comidaVale: 'Very good, that’s what matters.',
       med: (m) => ` By the way, have you taken your ${m} yet?`,
-      cuentame: (g) => ` Tell me about ${g}.`,
-      quien: (q) => `Very good. Tell me, have you heard from ${q}?`,
-      gusto: (g) => `Very good. Tell me about ${g}, I love hearing about it.`,
-      bonito: 'How lovely. I’m so glad you told me.'
+      tranquila: 'Good, that makes me feel better.',
+      porFavor: 'Do it for me, all right? Even just a piece of fruit.',
+      vale: 'All right.',
+      otroDia: 'Well, you can tell me another day.',
+      medNo: (m, c) => `Then take your ${m} now, it’s important. I’ll let ${c || 'your family'} know so they don’t worry.`,
+      medSi: 'Very good, well done.',
+      quien: (q) => ` Tell me, have you heard from ${q}?`,
+      gusto: (g) => ` Tell me about ${g}, I love hearing about it.`,
+      bonito: 'How lovely. I’m so glad you told me.',
+      pronto: 'Well, I’m sure they’ll call you soon. They think about you a lot.'
     }
   };
 
@@ -587,15 +625,53 @@
       return { texto: G.urgente(p.nombre, p.cuidador), colgar: false, alerta: true };
     }
     if (n > 1 && ADIOS.test(ultimo)) return { texto: adios, colgar: true };
-    if (n === 1) return { texto: TRISTE.test(ultimo) ? G.dormirTriste : G.dormir, colgar: false };
-    if (n === 2) return { texto: G.comer, colgar: false };
-    if (n === 3) {
-      if (SIN_HAMBRE.test(ultimo)) return { texto: G.sinHambre + (med ? G.med(med.nombre) : ''), colgar: false };
-      return { texto: G.buenaPinta + (med ? G.med(med.nombre) : G.cuentame(gusto)), colgar: false };
-    }
-    if (n === 4) return { texto: quien ? G.quien(quien.nombre) : G.gusto(gusto), colgar: false };
-    if (n === 5) return { texto: G.bonito, colgar: false };
-    return { texto: adios, colgar: true };
+
+    /* La conversación sigue un orden (saludo, sueño, comida, pastilla, familia, despedida), pero cada
+       respuesta se lee según la pregunta a la que contesta: «no comí» no puede recibir un «qué rico». */
+    const despues = () => (med ? G.med(med.nombre) : quien ? G.quien(quien.nombre) : G.gusto(gusto));
+    const platos = PLATOS[p.idioma] || PLATOS.es;
+    let pendiente = 'saludo';
+    let respuesta = null;
+    dichos.forEach((d) => {
+      const a = d.texto;
+      if (URGENTE.test(a)) { respuesta = { texto: G.urgente(p.nombre, p.cuidador), colgar: false }; return; }
+      const no = NIEGA.test(a);
+      switch (pendiente) {
+        case 'saludo':
+          respuesta = { texto: TRISTE.test(a) ? G.dormirTriste : no ? G.noQuiere : G.dormir };
+          pendiente = 'dormir';
+          break;
+        case 'dormir':
+          respuesta = { texto: DORMIR_MAL.test(a) || TRISTE.test(a) ? G.comerMal : G.comer };
+          pendiente = 'comer';
+          break;
+        case 'comer': {
+          if (SIN_HAMBRE.test(a) || no) { respuesta = { texto: G.sinHambre }; pendiente = 'prometer'; break; }
+          const plato = platos.find((x) => a.toLowerCase().includes(x));
+          respuesta = { texto: (plato ? G.plato(plato) : G.comidaVale) + despues() };
+          pendiente = med ? 'med' : 'quien';
+          break;
+        }
+        case 'prometer':
+          respuesta = { texto: (no ? G.porFavor : G.tranquila) + despues() };
+          pendiente = med ? 'med' : 'quien';
+          break;
+        case 'med': {
+          const tomada = (NIEGA.test(a) || NO.test(a)) && !/^\s*(s[ií]|yes)\b/i.test(a) ? false : SI.test(a) ? true : null;
+          const sigue = quien ? G.quien(quien.nombre) : G.gusto(gusto);
+          respuesta = { texto: (tomada === false ? G.medNo(med.nombre, p.cuidador) : tomada ? G.medSi : G.vale) + sigue };
+          pendiente = 'quien';
+          break;
+        }
+        case 'quien':
+          respuesta = { texto: no ? (quien ? G.pronto : G.otroDia) : G.bonito };
+          pendiente = 'cierre';
+          break;
+        default:
+          respuesta = { texto: adios, colgar: true };
+      }
+    });
+    return respuesta ? { texto: respuesta.texto.trim(), colgar: !!respuesta.colgar } : { texto: G.dormir, colgar: false };
   }
 
   function demoResumen(S, historial) {

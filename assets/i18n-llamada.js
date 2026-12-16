@@ -76,7 +76,8 @@
       errRefused: 'Yaya no ha podido responder a eso. Prueba a decirlo de otra forma.',
       errGeneric: 'No se ha podido hablar con Yaya.',
       micDenied: 'Sin permiso para el micrófono. Contesta escribiendo.',
-      micMisheard: 'No te he oído bien. Prueba otra vez o escribe.'
+      micMisheard: 'No te he oído bien. Prueba otra vez o escribe.',
+      micNone: 'Este móvil no deja usar el micrófono ahora. Contesta escribiendo.'
     },
 
     en: {
@@ -150,7 +151,8 @@
       errRefused: 'Yaya couldn’t reply to that. Try saying it another way.',
       errGeneric: 'Couldn’t reach Yaya.',
       micDenied: 'No access to the microphone. Answer by typing.',
-      micMisheard: 'I didn’t quite catch that. Try again or type it.'
+      micMisheard: 'I didn’t quite catch that. Try again or type it.',
+      micNone: 'This phone won’t let us use the microphone right now. Answer by typing.'
     }
   });
 })();

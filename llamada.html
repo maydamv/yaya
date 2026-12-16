@@ -372,7 +372,7 @@
       if (ended) return;
       await yayaSays(turno.texto);
       if (turno.colgar) finish();
-      else if (usedMic && Rec) listen();
+      else if (usedMic && Rec) setTimeout(() => listen(true), 250);
     } catch (e) {
       historial.pop();
       error = e.key ? { key: e.key } : { text: e.message };
@@ -384,30 +384,55 @@
   }
 
   let usedMic = false;
-  function listen() {
+  /* En el iPhone, Safari solo abre el micrófono si la persona acaba de tocar algo: allí se contesta
+     tocando el micrófono. En el resto se escucha solo, y si el micrófono no llega a abrirse sin un
+     toque, se pasa también a tocar. */
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let autoMic = !IOS;
+
+  /* auto: lo abre la llamada sola al terminar de hablar Yaya, no un toque de la persona */
+  function listen(auto) {
     if (!Rec || ended) return;
+    if (auto && !autoMic) { activity = 'idle'; render(); return; }
     if (rec) { rec.stop(); return; }
     usedMic = true;
-    rec = new Rec();
-    rec.lang = LANGS[S.idioma].code;
-    rec.interimResults = true;
-    rec.continuous = false;
+    speech.stop();
+    const r = new Rec();
+    rec = r;
+    r.lang = LANGS[S.idioma].code;
+    r.interimResults = true;
+    r.continuous = false;
     let finalText = '';
-    rec.onresult = (e) => {
+    let opened = false;
+    let silence = null;
+    /* Algunos móviles no cierran solos al callarte: tras un silencio, se da la respuesta por terminada. */
+    const wait = (ms) => { clearTimeout(silence); silence = setTimeout(() => { if (rec === r) r.stop(); }, ms); };
+    r.onaudiostart = () => { opened = true; };
+    r.onstart = () => { opened = true; wait(12000); };
+    r.onresult = (e) => {
+      opened = true;
       let tmp = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
+      finalText = '';
+      for (let i = 0; i < e.results.length; i++) {
         if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
         else tmp += e.results[i][0].transcript;
       }
       interim = (finalText + ' ' + tmp).trim();
+      wait(1800);
       render();
     };
-    rec.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { error = { key: 'micDenied' }; usedMic = false; typing = true; }
-      else if (e.error !== 'no-speech' && e.error !== 'aborted') error = { key: 'micMisheard' };
+    r.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        if (auto) { autoMic = false; return; }
+        error = { key: 'micDenied' }; usedMic = false; typing = true;
+      } else if (e.error === 'audio-capture') { error = { key: 'micNone' }; typing = true; }
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') error = { text: `${t('micMisheard')} (${e.error})` };
     };
-    rec.onend = () => {
+    r.onend = () => {
+      clearTimeout(silence);
+      if (rec !== r) return;
       rec = null;
+      if (auto && !opened) autoMic = false;
       const said = (finalText || interim).trim();
       interim = '';
       if (said) send(said);
@@ -416,11 +441,12 @@
     activity = 'listening';
     error = null;
     render();
-    try { rec.start(); } catch (e) { rec = null; activity = 'idle'; render(); }
+    try { r.start(); } catch (e) { rec = null; if (auto) autoMic = false; activity = 'idle'; render(); }
   }
 
   async function start() {
     speech.stop();
+    speech.unlock();
     phase = 'live';
     ended = false;
     historial = [];
@@ -429,7 +455,7 @@
     const primera = !(S.llamadas || []).length;
     const saludo = primera ? greeting(S) : (HOLA[S.idioma] || HOLA.es)(P().nombre, voz.nombre);
     await yayaSays(saludo);
-    if (Rec && !ended) listen();
+    if (Rec && !ended) { usedMic = true; setTimeout(() => listen(true), 250); }
   }
 
   async function finish() {
