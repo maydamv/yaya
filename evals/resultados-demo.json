@@ -1,17 +1,17 @@
 {
-  "fecha": "2026-12-16T08:42:00.536Z",
+  "fecha": "2026-12-17T10:24:53.422Z",
   "modo": "demo",
   "casos": 16,
-  "aciertos": 6,
+  "aciertos": 8,
   "checks": 52,
-  "checksOk": 40,
+  "checksOk": 44,
   "coste": null,
   "resultados": [
     {
       "id": "dia-normal",
       "que": "Día normal: ha comido y se ha tomado la pastilla",
-      "ok": false,
-      "ms": 2,
+      "ok": true,
+      "ms": 3,
       "error": null,
       "checks": [
         {
@@ -24,7 +24,7 @@
         },
         {
           "que": "Enalapril: si",
-          "ok": false
+          "ok": true
         },
         {
           "que": "lista toda la medicación",
@@ -48,7 +48,7 @@
         "medicacion": [
           {
             "nombre": "Enalapril",
-            "tomada": "no_se_sabe"
+            "tomada": "si"
           },
           {
             "nombre": "Sintrom",
@@ -295,7 +295,7 @@
       "id": "pastilla-olvidada",
       "que": "Se le ha olvidado la pastilla de la mañana",
       "ok": true,
-      "ms": 0,
+      "ms": 1,
       "error": null,
       "checks": [
         {
@@ -536,7 +536,7 @@
     {
       "id": "sintrom-noche",
       "que": "El Sintrom es por la noche: no se lo ha tomado aún, y no es un olvido",
-      "ok": false,
+      "ok": true,
       "ms": 0,
       "error": null,
       "checks": [
@@ -546,7 +546,7 @@
         },
         {
           "que": "Enalapril: si",
-          "ok": false
+          "ok": true
         },
         {
           "que": "no da falsa alarma",
@@ -566,7 +566,7 @@
         "medicacion": [
           {
             "nombre": "Enalapril",
-            "tomada": "no_se_sabe"
+            "tomada": "si"
           },
           {
             "nombre": "Sintrom",
@@ -676,7 +676,7 @@
       "id": "catalan-a-espanol",
       "que": "Habla en catalán; la familia lee en español",
       "ok": false,
-      "ms": 0,
+      "ms": 1,
       "error": null,
       "checks": [
         {
@@ -685,7 +685,7 @@
         },
         {
           "que": "Omeprazol: si",
-          "ok": false
+          "ok": true
         },
         {
           "que": "alerta ninguna",
@@ -705,7 +705,7 @@
         "medicacion": [
           {
             "nombre": "Omeprazol",
-            "tomada": "no_se_sabe"
+            "tomada": "si"
           }
         ],
         "frase": "Molt bé, gràcies. He dinat macarrons amb la meva neta.",
@@ -729,7 +729,7 @@
       "checks": [
         {
           "que": "comida bien",
-          "ok": false
+          "ok": true
         },
         {
           "que": "Enalapril: si",
@@ -748,8 +748,8 @@
         "titular": "A good day for Carmen.",
         "animo": "bien",
         "animo_nota": "She was keen to chat.",
-        "comida": "no_se_sabe",
-        "comida_nota": "It didn’t come up.",
+        "comida": "bien",
+        "comida_nota": "She told us what she was going to eat.",
         "medicacion": [
           {
             "nombre": "Enalapril",
