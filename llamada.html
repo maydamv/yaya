@@ -238,7 +238,7 @@
   }
 
   function statusText() {
-    if (activity === 'speaking') return t('speaking', voz.nombre);
+    if (activity === 'speaking') return Rec && !typing ? t('speakingTap', voz.nombre) : t('speaking', voz.nombre);
     if (activity === 'listening') return t('listening');
     if (activity === 'thinking') return t('thinking', voz.nombre);
     if (ended) return t('callEnded');
@@ -247,6 +247,8 @@
 
   function liveView() {
     const busy = activity === 'speaking' || activity === 'thinking' || ended;
+    /* Mientras Yaya habla se la puede interrumpir: solo se bloquea mientras piensa. */
+    const locked = activity === 'thinking' || ended;
     return `
       ${top('<span class="logo">yaya</span>')}
       <div class="live">
@@ -259,11 +261,11 @@
         ${error ? `<p class="err" role="alert">${esc(errText())}</p>` : ''}
         <div class="status ${ended ? '' : activity} ${busy ? '' : 'turn'}" id="status" role="status"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>${statusText()}</span></div>
         ${typing || !Rec ? `<form class="say" data-act="send"><label class="sr" for="said">${t('yourAnswer')}</label>
-          <input id="said" autocomplete="off" placeholder="${t('typeHere')}" ${busy ? 'disabled' : ''}>
-          <button ${busy ? 'disabled' : ''}>${t('send')}</button></form>` : ''}
+          <input id="said" autocomplete="off" placeholder="${t('typeHere')}" ${locked ? 'disabled' : ''}>
+          <button ${locked ? 'disabled' : ''}>${t('send')}</button></form>` : ''}
         <div class="buttons">
           ${Rec ? `<button class="alt" data-act="type">${typing ? t('hideType') : t('typeInstead')}</button>` : '<span></span>'}
-          ${Rec ? `<button class="round mic ${activity === 'listening' ? 'on' : ''}" data-act="mic" aria-label="${activity === 'listening' ? t('stopListening') : t('speak')}" ${busy ? 'disabled' : ''}>${MIC}</button>` : '<span></span>'}
+          ${Rec ? `<button class="round mic ${activity === 'listening' ? 'on' : ''}" data-act="mic" aria-label="${activity === 'listening' ? t('stopListening') : activity === 'speaking' ? t('interrupt') : t('speak')}" ${locked ? 'disabled' : ''}>${MIC}</button>` : '<span></span>'}
           <button class="round end" data-act="hangup" aria-label="${t('hangUp')}">${ICON.phone}</button>
         </div>
       </div>`;
@@ -332,15 +334,21 @@
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   };
 
+  /* Devuelve si Yaya ha terminado de hablar sin que la interrumpan. Cada frase lleva su número:
+     una frase cortada que termina tarde no puede tocar el estado de la siguiente. */
+  let habla = 0;
+  let cortadaId = 0;
   async function yayaSays(texto) {
+    const id = ++habla;
     historial.push({ rol: 'yaya', texto });
     activity = 'speaking';
     render();
     announce(`${voz.nombre}: ${texto}`);
     await speech.say(texto, { voz: S.voz, idioma: S.idioma });
-    if (ended) return;
+    if (ended || cortadaId === id || id !== habla) return false;
     activity = 'idle';
     render();
+    return true;
   }
 
   async function nextTurn() {
@@ -362,7 +370,8 @@
 
   async function send(texto) {
     texto = texto.trim();
-    if (!texto || ended || activity === 'thinking' || activity === 'speaking') return;
+    if (!texto || ended || activity === 'thinking') return;
+    if (activity === 'speaking') { cortadaId = habla; speech.stop(); }
     error = null;
     historial.push({ rol: 'mayor', texto });
     activity = 'thinking';
@@ -370,7 +379,8 @@
     try {
       const turno = await nextTurn();
       if (ended) return;
-      await yayaSays(turno.texto);
+      /* Una despedida interrumpida no cuelga: la persona quería seguir hablando. */
+      if (!(await yayaSays(turno.texto))) return;
       if (turno.colgar) finish();
       else if (usedMic && Rec) setTimeout(() => listen(true), 250);
     } catch (e) {
@@ -392,9 +402,11 @@
 
   /* auto: lo abre la llamada sola al terminar de hablar Yaya, no un toque de la persona */
   function listen(auto) {
-    if (!Rec || ended) return;
+    if (!Rec || ended || activity === 'thinking') return;
+    if (auto && (rec || activity !== 'idle')) return;
     if (auto && !autoMic) { activity = 'idle'; render(); return; }
     if (rec) { rec.stop(); return; }
+    if (activity === 'speaking') cortadaId = habla;
     usedMic = true;
     speech.stop();
     const r = new Rec();
@@ -454,8 +466,7 @@
     timer = setInterval(() => { const t = document.getElementById('timer'); if (t) t.textContent = clock(); }, 1000);
     const primera = !(S.llamadas || []).length;
     const saludo = primera ? greeting(S) : (HOLA[S.idioma] || HOLA.es)(P().nombre, voz.nombre);
-    await yayaSays(saludo);
-    if (Rec && !ended) { usedMic = true; setTimeout(() => listen(true), 250); }
+    if ((await yayaSays(saludo)) && Rec && !ended) { usedMic = true; setTimeout(() => listen(true), 250); }
   }
 
   async function finish() {

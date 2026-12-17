@@ -29,6 +29,8 @@
       'y.res.medMotivo': 'No se había tomado la medicación.',
       'y.res.titUrgente': (n) => `Llama a ${n} ahora.`,
       'y.res.titHambre': (n) => `${n} está bien, pero hoy no tiene hambre.`,
+      'y.res.titComeMal': (n) => `${n} está bien, pero dice que hoy ha comido mal.`,
+      'y.res.comidaMal': 'Dijo que la comida de hoy le ha salido mal.',
       'y.res.titAnimo': (n) => `${n} tiene el ánimo un poco bajo.`,
       'y.res.titBien': (n) => `Un buen día para ${n}.`,
       'y.res.animoRegular': 'Comentó que no se encuentra del todo bien.', 'y.res.animoBien': 'Habló con ganas.',
@@ -56,6 +58,8 @@
       'y.res.medMotivo': 'She hadn’t taken her medication.',
       'y.res.titUrgente': (n) => `Call ${n} now.`,
       'y.res.titHambre': (n) => `${n} is fine, but she isn’t hungry today.`,
+      'y.res.titComeMal': (n) => `${n} is fine, but she says she ate badly today.`,
+      'y.res.comidaMal': 'She said today’s meal turned out badly.',
       'y.res.titAnimo': (n) => `${n} is feeling a bit low.`,
       'y.res.titBien': (n) => `A good day for ${n}.`,
       'y.res.animoRegular': 'She mentioned she isn’t feeling quite right.', 'y.res.animoBien': 'She was keen to chat.',
@@ -109,10 +113,10 @@
   const codeOf = (lang) => (LANGS[lang] || LANGS.es).code;
 
   const PERSONAS = [
-    { id: 'elena', nombre: 'Elena', get desc() { return tr('y.desc.elena'); }, g: 'f', rate: 0.95, pitch: 1 },
-    { id: 'marta', nombre: 'Marta', get desc() { return tr('y.desc.marta'); }, g: 'f', rate: 1.02, pitch: 1.04 },
-    { id: 'antonio', nombre: 'Antonio', get desc() { return tr('y.desc.antonio'); }, g: 'm', rate: 0.93, pitch: 0.97 },
-    { id: 'rosa', nombre: 'Rosa', get desc() { return tr('y.desc.rosa'); }, g: 'f', rate: 0.9, pitch: 0.98 }
+    { id: 'elena', nombre: 'Elena', get desc() { return tr('y.desc.elena'); }, g: 'f', rate: 1.08, pitch: 1 },
+    { id: 'marta', nombre: 'Marta', get desc() { return tr('y.desc.marta'); }, g: 'f', rate: 1.12, pitch: 1.04 },
+    { id: 'antonio', nombre: 'Antonio', get desc() { return tr('y.desc.antonio'); }, g: 'm', rate: 1.05, pitch: 0.97 },
+    { id: 'rosa', nombre: 'Rosa', get desc() { return tr('y.desc.rosa'); }, g: 'f', rate: 1.02, pitch: 0.98 }
   ];
 
   const SAMPLE = {
@@ -347,8 +351,8 @@
       const u = new SpeechSynthesisUtterance(part);
       if (voice) u.voice = voice;
       u.lang = voice ? voice.lang : codeOf(lang);
-      const rate = (o.rate || p.rate) * (corta ? 0.94 : 1) * (i === 0 ? 0.97 : 1) + vaiven(0.025);
-      u.rate = Math.max(0.8, Math.min(1.1, rate));
+      const rate = (o.rate || p.rate) * (corta ? 0.97 : 1) + vaiven(0.02);
+      u.rate = Math.max(0.85, Math.min(1.25, rate));
       /* A las voces neuronales no se les toca el tono: se deforman. */
       u.pitch = fina ? 1 : (o.pitch || p.pitch) + (pregunta ? 0.05 : 0) + vaiven(0.02);
       let hecho = false;
@@ -359,8 +363,8 @@
       synth.speak(u);
     })).then(() => {
       if (mio !== turno || i === parts.length - 1) return null;
-      const base = /\?["»”]?$/.test(part) ? 460 : part.length < 24 ? 200 : /…$/.test(part) ? 520 : 300;
-      return pausa(base + vaiven(70));
+      const base = /\?["»”]?$/.test(part) ? 220 : part.length < 24 ? 90 : /…$/.test(part) ? 260 : 140;
+      return pausa(base + vaiven(40));
     }), Promise.resolve());
   }
 
@@ -557,8 +561,11 @@
     en: ['lentils', 'soup', 'stew', 'fish', 'chicken', 'rice', 'paella', 'salad', 'pasta', 'omelette', 'eggs', 'vegetables', 'fruit', 'steak', 'sandwich', 'toast']
   };
   const TRISTE = /(triste|sola|solo|mal|cansad[ao]|aburrid[ao]|no he dormido|fatal|sad|lonely|tired|bored|didn'?t sleep|awful|грустно|одиноко|устала|плохо|скучно|не спала)/i;
-  const SI = /(\b(s[ií]|ya|claro|por supuesto|me la he tomado|me lo he tomado|me he tomado|tomad[oa]|yes|yeah|of course|i have|i did|i took)\b|(^|\s)(да|конечно|приняла|выпила)(?=$|[\s.,!?]))/i;
-  const NO = /(\b(no|todav[ií]a no|a[uú]n no|se me ha olvidado|se me olvid[oó]|not yet|forgot|i haven'?t)\b|(^|\s)(нет|ещё нет|еще нет|забыла)(?=$|[\s.,!?]))/i;
+  /* Los límites de palabra van con \p{L}: «\b» no entiende las tildes y «Sí» se le escapaba. */
+  const SI = /(^|[^\p{L}])(s[ií]|ya|claro|por supuesto|me la he tomado|me lo he tomado|me he tomado|tomad[oa]|yes|yeah|of course|i have|i did|i took|да|конечно|приняла|выпила)(?=$|[^\p{L}])/iu;
+  const NO = /(^|[^\p{L}])(no|todav[ií]a no|a[uú]n no|se me ha olvidado|se me olvid[oó]|not yet|forgot|i haven'?t|нет|ещё нет|еще нет|забыла)(?=$|[^\p{L}])/iu;
+  const PREG_COMIDA = /(comer|comido|cocinad|desayun|cenad|almorz|eat|eaten|cook|lunch|dinner|breakfast)/i;
+  const QUEJA_COMIDA = /(^|[^\p{L}])(fatal|horrible|quemad[oa]|asco|mal|mala|malo|awful|terrible|burnt|bad|badly)(?=$|[^\p{L}])/iu;
   const COMIDA = /(com[ií]|lentejas|sopa|potaje|cocid|guis|tortilla|pescado|pollo|arroz|caldo|ate|eat|lunch|soup|stew|fish|chicken|rice|lentils|ела|обед|суп|борщ|каша|рыба|курица|рис|чечевиц)/i;
 
   /* Lo que dice Yaya en el modo demostración, en el idioma de la llamada. */
@@ -574,7 +581,9 @@
       comerMal: 'Vaya, a ver si esta noche descansas mejor. ¿Y hoy qué vas a comer? ¿Has cocinado algo?',
       sinHambre: '¿No has comido? Hay que comer algo, aunque sea poquito: un caldito, una tortilla o una fruta. ¿Me prometes que luego comes algo?',
       plato: (x) => `Mmm, ${x}, qué rico.`,
-      comidaVale: 'Muy bien, eso es lo importante.',
+      comidaVale: 'Ya veo. Lo importante es que comas bien.',
+      comidaMal: 'Anda, no digas eso, seguro que no es para tanto. Lo importante es que comas algo.',
+      loSiento: 'Vaya, lo siento. Ya verás como se arregla.',
       med: (m) => ` Por cierto, ¿te has tomado ya el ${m}?`,
       tranquila: 'Muy bien, así me quedo más tranquila.',
       porFavor: 'Hazlo por mí, ¿vale? Aunque sea una fruta.',
@@ -598,7 +607,9 @@
       comerMal: 'Oh dear, let’s hope you rest better tonight. What are you having to eat today? Have you cooked anything?',
       sinHambre: 'You haven’t eaten? You need something, even a little: some soup, an omelette or a piece of fruit. Will you promise me you’ll eat something later?',
       plato: (x) => `Mmm, ${x}, lovely.`,
-      comidaVale: 'Very good, that’s what matters.',
+      comidaVale: 'I see. What matters is that you eat well.',
+      comidaMal: 'Oh, don’t say that, I’m sure it’s not that bad. What matters is that you eat something.',
+      loSiento: 'Oh, I’m sorry. I’m sure it will work out.',
       med: (m) => ` By the way, have you taken your ${m} yet?`,
       tranquila: 'Good, that makes me feel better.',
       porFavor: 'Do it for me, all right? Even just a piece of fruit.',
@@ -654,7 +665,8 @@
         case 'comer': {
           if (SIN_HAMBRE.test(a) || no) { respuesta = { texto: G.sinHambre }; pendiente = 'prometer'; break; }
           const plato = platos.find((x) => a.toLowerCase().includes(x));
-          respuesta = { texto: (plato ? G.plato(plato) : G.comidaVale) + despues() };
+          const queja = QUEJA_COMIDA.test(a);
+          respuesta = { texto: (queja ? G.comidaMal : plato ? G.plato(plato) : G.comidaVale) + despues() };
           pendiente = med ? 'med' : 'quien';
           break;
         }
@@ -670,7 +682,7 @@
           break;
         }
         case 'quien':
-          respuesta = { texto: no ? (quien ? G.pronto : G.otroDia) : G.bonito };
+          respuesta = { texto: no ? (quien ? G.pronto : G.otroDia) : TRISTE.test(a) ? G.loSiento : G.bonito };
           pendiente = 'cierre';
           break;
         default:
@@ -685,8 +697,15 @@
     const dichos = historial.filter((t) => t.rol === 'mayor').map((t) => t.texto);
     const todo = dichos.join(' ');
     const urgente = URGENTE.test(todo);
-    const comida = SIN_HAMBRE.test(todo) ? 'poco' : COMIDA.test(todo) ? 'bien' : 'no_se_sabe';
-    const animo = TRISTE.test(todo) ? 'regular' : dichos.length ? 'bien' : 'no_se_sabe';
+    /* La comida se lee en lo que contestó a la pregunta de la comida, no en palabras sueltas:
+       «fatal, cocino muy mal» habla de la comida aunque no diga «comer», y no del ánimo. */
+    const deComida = historial.filter((t, i) => t.rol === 'mayor' && historial[i - 1] && historial[i - 1].rol === 'yaya' && PREG_COMIDA.test(historial[i - 1].texto)).map((t) => t.texto);
+    const rComida = deComida.join(' ');
+    const resto = dichos.filter((d) => !deComida.includes(d)).join(' ');
+    const sinHambre = SIN_HAMBRE.test(todo) || (deComida.length > 0 && NIEGA.test(deComida[0]));
+    const comeMal = !sinHambre && QUEJA_COMIDA.test(rComida);
+    const comida = sinHambre || comeMal ? 'poco' : COMIDA.test(todo) || rComida.trim() ? 'bien' : 'no_se_sabe';
+    const animo = TRISTE.test(resto) || /(triste|sola|solo|aburrid|sad|lonely|bored)/i.test(rComida) ? 'regular' : dichos.length ? 'bien' : 'no_se_sabe';
     const medicacion = p.meds.map((m) => {
       const i = historial.findIndex((t) => t.rol === 'yaya' && t.texto.includes(m.nombre));
       const r = i >= 0 && historial[i + 1] ? historial[i + 1].texto : '';
@@ -698,16 +717,17 @@
       .concat(p.personas.filter((x) => bajo.includes(x.nombre.toLowerCase())).map((x) => `${x.nombre}, ${x.rel}`))
       .slice(0, 3);
     const alerta = urgente ? { nivel: 'urgente', motivo: tr('y.res.urgenteMotivo') }
-      : comida === 'poco' ? { nivel: 'vigilar', motivo: tr('y.res.hambreMotivo') }
+      : sinHambre ? { nivel: 'vigilar', motivo: tr('y.res.hambreMotivo') }
       : medicacion.some((m) => m.tomada === 'no') ? { nivel: 'vigilar', motivo: tr('y.res.medMotivo') }
       : { nivel: 'ninguna', motivo: '' };
     const titular = urgente ? tr('y.res.titUrgente', p.nombre)
-      : comida === 'poco' ? tr('y.res.titHambre', p.nombre)
+      : sinHambre ? tr('y.res.titHambre', p.nombre)
+      : comeMal && animo !== 'regular' ? tr('y.res.titComeMal', p.nombre)
       : animo === 'regular' ? tr('y.res.titAnimo', p.nombre)
       : tr('y.res.titBien', p.nombre);
     return {
       titular, animo, animo_nota: animo === 'regular' ? tr('y.res.animoRegular') : tr('y.res.animoBien'),
-      comida, comida_nota: comida === 'poco' ? tr('y.res.comidaPoco') : comida === 'bien' ? tr('y.res.comidaBien') : tr('y.res.comidaNada'),
+      comida, comida_nota: comeMal ? tr('y.res.comidaMal') : comida === 'poco' ? tr('y.res.comidaPoco') : comida === 'bien' ? tr('y.res.comidaBien') : tr('y.res.comidaNada'),
       medicacion, frase, temas: temas.length ? temas : tr('y.res.temas').slice(),
       alerta, recordar: comida === 'poco' ? tr('y.res.recordarComer') : tr('y.res.recordarHoy')
     };
