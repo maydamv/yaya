@@ -12,8 +12,7 @@
   --amber-soft: #E9DFC6;
   --amber-ink: #5C3F06;
   --red: #C2362B;
-  --font: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --display: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --green-deep: #2B4229;
 }
 
@@ -129,35 +128,33 @@ a { color: inherit; }
 .langsel button[aria-pressed=true] { background: var(--green); color: var(--bg); }
 
 /* ---------- El aspecto de Yaya ----------
-   Titulares con serifa (Alegreya) y texto en Atkinson Hyperlegible, una letra hecha para leerse
-   bien con poca vista. Botones y opciones son «teclas» de teléfono: redondeadas, con canto debajo,
-   y se hunden al pulsarlas. Los colores no cambian. */
-:root h1, :root h2, :root h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.012em; font-size-adjust: .49; }
-:root .logo { font-family: var(--display); font-style: italic; font-weight: 800; letter-spacing: -.02em; font-size: 30px; }
-:root .logo::after { content: ''; display: inline-block; width: .24em; height: .24em; border-radius: 50%; background: var(--amber); margin-left: .07em; }
-:root .label, :root .grp, :root .pick .k, :root .mail .k { font-family: var(--display); font-style: italic; font-weight: 600; font-size: 16px; line-height: 20px; letter-spacing: 0; text-transform: none; }
-:root .quote, :root .bigquote, :root .quotes .say { font-family: var(--display); font-weight: 500; font-size-adjust: .49; }
-:root .plan .price, :root .timeline time, :root .field.big input, :root .timer { font-family: var(--display); font-size-adjust: .49; }
+   Una sola letra, IBM Plex Sans: sobria y clara, de producto serio. Botones y opciones son «teclas»
+   de teléfono: redondeadas, con un canto fino debajo, y se hunden al pulsarlas. Los colores no cambian. */
+:root h1, :root h2, :root h3 { font-weight: 600; letter-spacing: -.022em; }
+:root .logo { font-weight: 700; letter-spacing: -.035em; font-size: 27px; }
+:root .logo::after { content: ''; display: inline-block; width: .22em; height: .22em; border-radius: 50%; background: var(--amber); margin-left: .06em; }
+:root .label, :root .grp, :root .pick .k, :root .mail .k { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
+:root .plan .price, :root .timeline time, :root .field.big input, :root .timer { font-variant-numeric: tabular-nums; }
 
-:root .btn { border-radius: 999px; font-weight: 700; box-shadow: 0 4px 0 var(--green-deep); transition: transform .08s ease, box-shadow .08s ease, background .12s ease; }
-:root .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-deep); }
-:root .btn.ghost { box-shadow: 0 4px 0 var(--ink); background: var(--bg); }
+:root .btn { border-radius: 999px; font-weight: 600; box-shadow: 0 2px 0 var(--green-deep); transition: transform .08s ease, box-shadow .08s ease, background .12s ease; }
+:root .btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--green-deep); }
+:root .btn.ghost { box-shadow: 0 2px 0 var(--ink); background: var(--bg); }
 :root .btn.ghost:hover { background: #FBF9F4; }
-:root .btn.ghost:active { box-shadow: 0 1px 0 var(--ink); }
-:root .btn.google { box-shadow: 0 4px 0 var(--chip); }
-:root .btn.google:active { box-shadow: 0 1px 0 var(--chip); }
+:root .btn.ghost:active { box-shadow: 0 0 0 var(--ink); }
+:root .btn.google { box-shadow: 0 2px 0 var(--chip); }
+:root .btn.google:active { box-shadow: 0 0 0 var(--chip); }
 :root .btn[disabled] { box-shadow: none; transform: none; }
 
-:root .chip { border-radius: 12px; background: #FBF9F4; box-shadow: 0 3px 0 var(--chip); transition: transform .08s ease, box-shadow .08s ease; }
-:root .chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--chip); }
-:root .chip.on { background: var(--green); box-shadow: 0 3px 0 var(--green-deep); }
-:root .chip.warn.on { background: var(--amber-soft); box-shadow: 0 3px 0 #D2C29A; }
+:root .chip { border-radius: 12px; background: #FBF9F4; box-shadow: 0 2px 0 var(--chip); transition: transform .08s ease, box-shadow .08s ease; }
+:root .chip:active { transform: translateY(2px); box-shadow: 0 0 0 var(--chip); }
+:root .chip.on { background: var(--green); box-shadow: 0 2px 0 var(--green-deep); }
+:root .chip.warn.on { background: var(--amber-soft); box-shadow: 0 2px 0 #D2C29A; }
 :root .langsel { border-radius: 999px; background: #FBF9F4; }
 :root .langsel button { border-radius: 999px; }
 
 :root .box, :root .tile, :root .plan, :root .card { border-radius: 14px; }
 :root .tile { border: 1.5px solid rgba(61, 90, 58, .14); }
 :root .tile.w { border-color: rgba(184, 130, 26, .28); }
-:root .tile .v { font-family: var(--display); font-size: 21px; line-height: 24px; font-weight: 800; }
-:root .avatar { border-radius: 12px; font-family: var(--display); font-size: 19px; font-weight: 800; }
-:root .yicon { font-family: var(--display); font-style: italic; border-radius: 12px; }
+:root .tile .v { font-size: 17px; line-height: 22px; font-weight: 600; }
+:root .avatar { border-radius: 12px; font-weight: 600; }
+:root .yicon { border-radius: 12px; font-weight: 700; }

@@ -3,12 +3,15 @@
 Tú creas las cuentas y pegas las claves; nadie más las ve. Sigue el orden: cada paso usa algo del anterior.
 Apunta cada clave en un sitio seguro mientras avanzas: las pegas todas juntas en Vercel en el paso 5.
 
-## 1. Claude (que Yaya entienda y conteste con sentido)
+## 1. Gemini (que Yaya entienda y conteste con sentido, gratis)
 
-1. Entra en https://console.anthropic.com y crea la cuenta si no la tienes.
-2. **Settings → Billing**: añade algo de saldo (5 € bastan para la demo).
-3. **Settings → API Keys → Create Key**, nombre `yaya`.
-4. Guarda la clave: es `ANTHROPIC_API_KEY`.
+1. Entra en https://aistudio.google.com/apikey con tu cuenta personal de Google.
+2. Pulsa **Create API key**. Si te pide un proyecto, deja que cree uno nuevo.
+3. Copia la clave y guárdala: es `GEMINI_API_KEY`. No hace falta tarjeta.
+
+El nivel gratuito tiene un límite de peticiones por minuto, de sobra para una demo. Google puede
+usar lo que se escribe en el nivel gratuito para mejorar sus productos: en las pruebas no pongas
+datos reales de nadie.
 
 ## 2. ElevenLabs (las voces)
 
@@ -45,7 +48,7 @@ la biblioteca de voces y guárdalo como `ELEVENLABS_VOZ_ELENA` (o `_MARTA`, `_RO
 
    | Nombre | Valor |
    |---|---|
-   | `ANTHROPIC_API_KEY` | la del paso 1 |
+   | `GEMINI_API_KEY` | la del paso 1 |
    | `ELEVENLABS_API_KEY` | la del paso 2 |
    | `SUPABASE_URL` | la del paso 3 |
    | `SUPABASE_ANON_KEY` | la del paso 3 |
@@ -62,11 +65,11 @@ En Supabase → **Authentication → URL Configuration**:
 
 ## 7. Pásame la dirección de Vercel
 
-Con ella compruebo que Claude, las voces y el login funcionan, y actualizo el QR, el README y el pitch.
+Con ella compruebo que la inteligencia artificial, las voces y el login funcionan, y actualizo el QR, el README y el pitch.
 
 ### Si algo no va
 
-- La llamada sigue diciendo «Respuestas con guion»: falta `ANTHROPIC_API_KEY` o no hay saldo. Tras cambiar una variable en Vercel hay que hacer **Redeploy**.
+- La llamada sigue diciendo «Modo demostración»: falta `GEMINI_API_KEY`. Tras añadir o cambiar una variable en Vercel hay que hacer **Redeploy**. Una clave recién creada puede tardar un minuto en funcionar.
 - Las voces suenan robóticas: falta `ELEVENLABS_API_KEY` o se acabaron los créditos gratis.
 - Google dice «redirect_uri_mismatch»: revisa el URI del paso 4.3.
 - Tras entrar con Google vuelves a otra web: revisa el paso 6.

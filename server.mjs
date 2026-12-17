@@ -9,7 +9,7 @@ import resumen from './api/resumen.js';
 import voz from './api/voz.js';
 import aviso from './api/aviso.js';
 import config from './api/config.js';
-import { hayCredenciales, MODEL } from './lib/yaya-ai.mjs';
+import { hayCredenciales, proveedor, modelo } from './lib/yaya-ai.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4173;
@@ -63,6 +63,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Yaya en http://localhost:${PORT}`);
-  console.log(hayCredenciales() ? `Llamadas con Claude (${MODEL}).` : 'Sin clave de Claude: la llamada funciona en modo demostración.');
+  console.log(hayCredenciales() ? `Llamadas con ${proveedor() === 'gemini' ? 'Gemini' : 'Claude'} (${modelo()}).` : 'Sin clave de Gemini ni de Claude: la llamada funciona en modo demostración.');
   console.log(process.env.RESEND_API_KEY ? 'Emails a la familia con Resend.' : 'Sin clave de Resend: el email a la familia se puede ver, pero no se envía.');
 });

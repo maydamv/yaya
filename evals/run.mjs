@@ -9,7 +9,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { CASOS } from './casos.mjs';
-import { MODEL, hayCredenciales, resumir } from '../lib/yaya-ai.mjs';
+import { modelo, proveedor, hayCredenciales, resumir } from '../lib/yaya-ai.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -18,7 +18,7 @@ const PRECIO = { entrada: 4, salida: 20, cacheLeida: 0.2, cacheEscrita: 5 };
 
 const demo = process.argv.includes('--demo');
 if (!demo && !hayCredenciales()) {
-  console.error('Falta ANTHROPIC_API_KEY. Para probar sin clave: node evals/run.mjs --demo');
+  console.error('Falta GEMINI_API_KEY (o ANTHROPIC_API_KEY). Para probar sin clave: node evals/run.mjs --demo');
   process.exit(1);
 }
 
@@ -78,6 +78,8 @@ for (const caso of CASOS) {
   const ok = !error && checks.every((c) => c.ok);
   resultados.push({ id: caso.id, que: caso.que, ok, ms: Date.now() - t0, error, checks, resumen: r });
   const fallos = checks.filter((c) => !c.ok).map((c) => c.que);
+  /* El nivel gratuito de Gemini limita las peticiones por minuto. */
+  if (!demo && proveedor() === 'gemini') await new Promise((ok) => setTimeout(ok, 4500));
   console.log(`${ok ? '✓' : '✗'} ${caso.id.padEnd(20)} ${ok ? '' : error || 'falla: ' + fallos.join('; ')}`);
 }
 
@@ -86,7 +88,7 @@ const checks = resultados.flatMap((r) => r.checks);
 const checksOk = checks.filter((c) => c.ok).length;
 const pct = (a, b) => `${Math.round((100 * a) / b)}%`;
 
-console.log(`\nModo: ${demo ? 'demostración (reglas, sin Claude)' : MODEL}`);
+console.log(`\nModo: ${demo ? 'demostración (reglas, sin IA)' : modelo()}`);
 console.log(`Casos superados: ${aciertos}/${resultados.length} (${pct(aciertos, resultados.length)})`);
 console.log(`Comprobaciones superadas: ${checksOk}/${checks.length} (${pct(checksOk, checks.length)})`);
 
@@ -97,7 +99,8 @@ if (usos.length) {
     entrada: suma('input_tokens'), salida: suma('output_tokens'),
     cacheLeida: suma('cache_read_input_tokens'), cacheEscrita: suma('cache_creation_input_tokens')
   };
-  const total = Object.entries(tokens).reduce((s, [k, n]) => s + (n * PRECIO[k]) / 1e6, 0);
+  /* El nivel gratuito de Gemini no cuesta nada; el precio de la tabla es el de Claude. */
+  const total = proveedor() === 'gemini' ? 0 : Object.entries(tokens).reduce((s, [k, n]) => s + (n * PRECIO[k]) / 1e6, 0);
   coste = {
     peticiones: usos.length,
     tokensMedios: { entrada: Math.round(tokens.entrada / usos.length), salida: Math.round(tokens.salida / usos.length) },
@@ -113,7 +116,7 @@ console.log(`Tiempo: ${((Date.now() - inicio) / 1000).toFixed(1)} s`);
 
 const salida = path.join(ROOT, 'evals', `resultados-${demo ? 'demo' : 'claude'}.json`);
 await writeFile(salida, JSON.stringify({
-  fecha: new Date().toISOString(), modo: demo ? 'demo' : MODEL,
+  fecha: new Date().toISOString(), modo: demo ? 'demo' : modelo(),
   casos: resultados.length, aciertos, checks: checks.length, checksOk, coste, resultados
 }, null, 2) + '\n');
 console.log(`Detalle: ${path.relative(process.cwd(), salida)}`);

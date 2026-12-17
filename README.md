@@ -85,7 +85,8 @@ sequenceDiagram
 
 ```bash
 npm install
-export ANTHROPIC_API_KEY=sk-ant-...   # optional: without it, calls run in demo mode
+export GEMINI_API_KEY=...             # optional: calls with Gemini (free tier). Or ANTHROPIC_API_KEY for Claude.
+                                      # Without either, calls run in demo mode
 export ELEVENLABS_API_KEY=...          # optional: natural voices (ElevenLabs)
 export SUPABASE_URL=https://xxxx.supabase.co   # optional: accounts with Google sign-in
 export SUPABASE_ANON_KEY=...                   # (run supabase/schema.sql in the project first)
@@ -99,13 +100,13 @@ Evals of the summary:
 
 ```bash
 npm run evals:demo   # demo rules, no key needed
-npm run evals        # Claude: needs ANTHROPIC_API_KEY, 16 requests, well under $1
+npm run evals        # the real model: needs GEMINI_API_KEY (free) or ANTHROPIC_API_KEY, 16 requests
 ```
 
 ## Deploy
 
 - **GitHub Pages** serves the static site (demo mode). It is what the live link above uses.
-- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `ANTHROPIC_API_KEY` (and optionally `ELEVENLABS_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `RESEND_API_KEY` and `AVISO_FROM`) as environment variables, deploy. Calls then use Claude, ElevenLabs voices, Google sign-in with data saved in Supabase, and real emails. The step-by-step guide, in Spanish, is in [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md). With Resend's test sender (`onboarding@resend.dev`) emails only reach the address of the Resend account; to email anyone, verify a domain and set `AVISO_FROM`. Azure's free tier covers 500,000 characters a month.
+- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`; and optionally `ELEVENLABS_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `RESEND_API_KEY` and `AVISO_FROM`) as environment variables, deploy. Calls then use Gemini or Claude, ElevenLabs voices, Google sign-in with data saved in Supabase, and real emails. The step-by-step guide, in Spanish, is in [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md). With Resend's test sender (`onboarding@resend.dev`) emails only reach the address of the Resend account; to email anyone, verify a domain and set `AVISO_FROM`. Azure's free tier covers 500,000 characters a month.
 
 ## Project structure
 
