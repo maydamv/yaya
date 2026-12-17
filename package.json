@@ -7,7 +7,7 @@
     "dev": "node dev/servidor.mjs",
     "evals": "node evals/run.mjs",
     "evals:demo": "node evals/run.mjs --demo",
-    "check": "node --check dev/servidor.mjs && node --check lib/yaya-ai.mjs && node --check api/conversar.js && node --check api/resumen.js && node --check api/voz.js && node --check api/aviso.js && node --check api/config.js && node --check assets/cuenta.js && node --check lib/email.mjs && node --check evals/run.mjs && node --check lib/voz.mjs && node --check assets/yaya.js"
+    "check": "node --check dev/servidor.mjs && node --check lib/yaya-ai.mjs && node --check api/conversar.js && node --check api/resumen.js && node --check api/voz.js && node --check api/aviso.js && node --check lib/email.mjs && node --check evals/run.mjs && node --check lib/voz.mjs && node --check assets/yaya.js"
   },
   "engines": {
     "node": ">=20"

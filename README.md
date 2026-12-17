@@ -77,7 +77,7 @@ sequenceDiagram
 | --- | --- |
 | Sign-up flow with validation | Phone calls: you talk in the browser instead |
 | Voices you can hear (ElevenLabs or Azure, or the browser's) and the parent's answers by microphone | Payment: read-only test card, nothing is charged |
-| Conversation and summary written by Claude, when the server has a key | Without Supabase keys, data lives only in your browser (`localStorage`) |
+| Conversation and summary written by Gemini (or Claude), when the server has a key | No accounts yet: data lives only in your browser (`localStorage`) |
 | QR that opens the family app with the sign-up data | WhatsApp and push notifications (email is real) |
 | Family app with every test call, its summary and transcript | The sample week in the app |
 
@@ -88,8 +88,6 @@ npm install
 export GEMINI_API_KEY=...             # optional: calls with Gemini (free tier). Or ANTHROPIC_API_KEY for Claude.
                                       # Without either, calls run in demo mode
 export ELEVENLABS_API_KEY=...          # optional: natural voices (ElevenLabs)
-export SUPABASE_URL=https://xxxx.supabase.co   # optional: accounts with Google sign-in
-export SUPABASE_ANON_KEY=...                   # (run supabase/schema.sql in the project first)
 export RESEND_API_KEY=re_...           # optional: send the summary email (otherwise it is only shown)
 npm run dev
 ```
@@ -106,7 +104,7 @@ npm run evals        # the real model: needs GEMINI_API_KEY (free) or ANTHROPIC_
 ## Deploy
 
 - **GitHub Pages** serves the static site (demo mode). It is what the live link above uses.
-- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`; and optionally `ELEVENLABS_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `RESEND_API_KEY` and `AVISO_FROM`) as environment variables, deploy. Calls then use Gemini or Claude, ElevenLabs voices, Google sign-in with data saved in Supabase, and real emails. The step-by-step guide, in Spanish, is in [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md). With Resend's test sender (`onboarding@resend.dev`) emails only reach the address of the Resend account; to email anyone, verify a domain and set `AVISO_FROM`. Azure's free tier covers 500,000 characters a month.
+- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`; and optionally `ELEVENLABS_API_KEY`, `RESEND_API_KEY` and `AVISO_FROM`) as environment variables, deploy. Calls then use Gemini or Claude, ElevenLabs voices and real emails. It is live at https://yaya-phi-beryl.vercel.app. The step-by-step guide, in Spanish, is in [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md). With Resend's test sender (`onboarding@resend.dev`) emails only reach the address of the Resend account; to email anyone, verify a domain and set `AVISO_FROM`. Azure's free tier covers 500,000 characters a month.
 
 ## Project structure
 
@@ -119,10 +117,8 @@ assets/yaya.js      shared state, voices, demo script
 assets/base.css     design tokens and components
 api/                serverless functions (Vercel): conversar, resumen, voz, aviso
 evals/              test calls for the summary, runner, results
-lib/yaya-ai.mjs     prompts, schemas and Claude calls
+lib/yaya-ai.mjs     prompts, schemas and the Gemini / Claude calls
 lib/voz.mjs         natural voices (ElevenLabs, or Azure AI Speech)
-assets/cuenta.js    account: Google sign-in and cloud save (Supabase)
-supabase/schema.sql the table and its access rules
 lib/email.mjs       the family email (Resend)
 dev/servidor.mjs    local server for pages + /api
 vercel.json         tells Vercel: static pages + functions in /api
@@ -132,9 +128,9 @@ docs/               HW2 deliverable (PDF) and Paper designs
 ## Roadmap
 
 - [x] Website, sign-up and family app
-- [x] Test call with Claude, voice in and out, structured summary
+- [x] Test call with Gemini or Claude, voice in and out, structured summary
 - [ ] Real phone calls at the scheduled time (telephony API + speech-to-text)
-- [x] Accounts with Google sign-in and a database (Supabase), so the family sees calls from any device
+- [ ] Accounts and a database, so the family sees calls from any device
 - [ ] Real payments in test mode
 - [x] Email summary after each call, urgent alert in the subject
 - [ ] WhatsApp summary and urgent alerts

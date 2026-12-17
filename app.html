@@ -120,7 +120,6 @@
 <script src="assets/i18n.js"></script>
 <script src="assets/i18n-app.js"></script>
 <script src="assets/yaya.js"></script>
-<script src="assets/cuenta.js"></script>
 <script>
 (() => {
   const { LANGS, PERSONAS, SAMPLE, ICON, esc, persona, speech } = Yaya;
@@ -172,37 +171,21 @@
   }
   const mainOpen = () => `<main class="${entering ? 'enter' : ''}">`;
 
-  /* Sin datos: la app es la puerta de entrada. Se crea la cuenta y se hace el alta sin salir de ella. */
+  /* Sin datos: la app es la puerta de entrada. El alta se hace sin salir de ella. */
   function emptyView() {
-    const dentro = Cuenta.estado === 'dentro';
-    const fuera = Cuenta.estado === 'fuera';
-    const nombre = dentro ? esc(Cuenta.nombre.split(' ')[0]) : '';
     return `
       <div class="top"><span class="logo">yaya</span><div data-langsel></div></div>
       <div class="empty">
-        <h1>${dentro ? t('helloTitle', nombre) : fuera ? t('welcomeTitle') : t('emptyTitle')}</h1>
-        <p class="lead" style="margin-top:0">${dentro ? t('helloLead') : fuera ? t('welcomeLead') : t('emptyLead')}</p>
-        ${fuera ? `<button class="btn google block" data-act="google">${Cuenta.G}${t('accGoogle')}</button>` : ''}
-        <a class="btn ${fuera ? 'ghost ' : ''}block" href="alta.html?app=1${fuera ? '&sincuenta=1' : ''}">${fuera ? t('accCreate') : t('emptyStart')}</a>
-        <button class="${fuera ? 'link' : 'btn ghost block'}" data-act="demo">${t('emptyDemo')}</button>
-        ${dentro ? `<button class="link" data-act="salir">${t('signOut')}</button>` : ''}
+        <h1>${t('welcomeTitle')}</h1>
+        <p class="lead" style="margin-top:0">${t('welcomeLead')}</p>
+        <a class="btn block" href="alta.html?app=1">${t('emptyStart')}</a>
+        <button class="btn ghost block" data-act="demo">${t('emptyDemo')}</button>
       </div>`;
   }
 
   /* Arriba a la derecha, en todas las pestañas: el idioma de la app y la inicial de la persona. */
   const topRight = () => `<span style="display:flex;align-items:center;gap:10px"><span data-langsel></span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></span>`;
 
-  function cuentaBlock() {
-    if (Cuenta.estado === 'dentro') {
-      return `<div class="group" style="align-items:flex-start"><span class="label">${t('account')}</span>
-        <p class="note">${esc(t('accIn', Cuenta.email))}</p><button class="link" data-act="salir">${t('signOut')}</button></div>`;
-    }
-    if (Cuenta.estado === 'fuera') {
-      return `<div class="group"><span class="label">${t('account')}</span>
-        <p class="note">${t('accOut')}</p><button class="btn google block" data-act="google">${Cuenta.G}${t('accGoogle')}</button></div>`;
-    }
-    return '';
-  }
 
   function semanaView() {
     const CALLS = calls();
@@ -381,7 +364,6 @@
         <div class="group"><span class="label">${t('callLang')}</span><div class="chips">${langChips}</div></div>
         <div class="group"><span class="label">${t('voice')}</span><div class="voices" role="radiogroup" aria-label="${t('voice')}">${list}</div>
           <p class="note"${Yaya.notaVoces(S.idioma, S.voz).aviso ? ' style="color:var(--amber-ink)"' : ''}>${esc(Yaya.notaVoces(S.idioma, S.voz).texto)}</p></div>
-        ${cuentaBlock()}
         <div class="group" style="align-items:flex-start">
           <a class="link" href="alta.html?app=1" data-act="redo">${t('redo')}</a>
           <button class="link" data-act="wipe">${t('wipe')}</button>
@@ -430,9 +412,6 @@
     },
     closeSub: () => nav({}),
     demo: () => { S = Yaya.ejemplo(); save(); nav({ tab: 'semana' }); },
-    google: () => { Cuenta.entrar(); },
-    /* Al salir, este dispositivo se queda sin datos; en la cuenta siguen guardados. */
-    salir: async () => { speech.stop(); await Cuenta.salir(); S = Yaya.reset(); nav({ tab: 'semana' }); },
     noTel: () => { alert(t('noTel')); },
     listen: () => {
       const c = calls()[view.call];
@@ -479,7 +458,6 @@
   speech.onChange(() => { if (view.sub === 'call' || view.sub === 'real' || view.tab === 'ajustes') render(); });
   YayaI18n.onChange(() => { speech.stop(); render(); });
   YayaI18n.apply();
-  Cuenta.onChange((c) => { if (c.datos) S = Yaya.load(); render(); });
   render();
 })();
 </script>

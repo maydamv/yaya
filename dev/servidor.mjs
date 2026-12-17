@@ -9,12 +9,11 @@ import conversar from '../api/conversar.js';
 import resumen from '../api/resumen.js';
 import voz from '../api/voz.js';
 import aviso from '../api/aviso.js';
-import config from '../api/config.js';
 import { hayCredenciales, proveedor, modelo } from '../lib/yaya-ai.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 4173;
-const API = { '/api/conversar': conversar, '/api/resumen': resumen, '/api/voz': voz, '/api/aviso': aviso, '/api/config': config };
+const API = { '/api/conversar': conversar, '/api/resumen': resumen, '/api/voz': voz, '/api/aviso': aviso };
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',

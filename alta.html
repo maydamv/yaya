@@ -66,7 +66,6 @@
 <script src="assets/i18n.js"></script>
 <script src="assets/i18n-alta.js"></script>
 <script src="assets/yaya.js"></script>
-<script src="assets/cuenta.js"></script>
 <script>
 (() => {
   const { LANGS, PERSONAS, SAMPLE, PLANES, ICON, esc, persona, speech, greeting } = Yaya;
@@ -93,10 +92,6 @@
     if (!S.q) S.q = 1;
   }
   cargar();
-  /* La cuenta se ofrece antes de la primera pregunta; quien no la quiera sigue sin ella. */
-  let sinCuenta = false;
-  try { sinCuenta = new URLSearchParams(location.search).has('sincuenta') || sessionStorage.getItem('yaya-sin-cuenta') === '1'; } catch (e) { /* sin almacenamiento */ }
-  const pideCuenta = () => Cuenta.estado === 'fuera' && !sinCuenta && S.step === 1 && S.q === 1 && !S.alta;
   let error = '';
   let paying = false;
   let entering = true;
@@ -245,16 +240,6 @@
       </div>`;
   }
 
-  function cuentaView() {
-    return `${topBar(`<a class="logo" href="${INAPP ? APP_URL : 'index.html'}">yaya</a>`, '')}
-      <main class="${entering ? 'enter' : ''}">
-        <div class="qhead"><h1>${t('accTitle')}</h1><p class="lead">${t('accLead')}</p></div>
-        <div class="group" style="gap:16px;margin-top:8px">
-          <button class="btn google block" data-act="google">${Cuenta.G}${t('accGoogle')}</button>
-          <button class="link" data-act="sinCuenta">${t('accSkip')}</button>
-        </div>
-      </main>`;
-  }
 
   function qrBlock() {
     const url = Yaya.appLink(S);
@@ -296,7 +281,6 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
           <p class="quote">«${esc(greeting(S))}»</p>
           <button class="listen" data-act="greeting"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? t('stop') : t('listenTo', p.nombre)}</button>
         </div>
-        ${Cuenta.estado === 'dentro' ? `<div class="box">${esc(t('accSaved', Cuenta.email))}</div>` : Cuenta.estado === 'fuera' ? `<div class="box" style="display:flex;flex-direction:column;gap:12px"><span>${t('accSave')}</span><button class="btn google block" data-act="google">${Cuenta.G}${t('accGoogle')}</button></div>` : ''}
         ${INAPP ? '' : qrBlock()}
         <div class="rows summary">
           ${row(t('sumPlan'), `${PLANES[S.plan].nombre}, ${PLANES[S.plan].precio} ${PLANES[S.plan].per}`)}
@@ -320,9 +304,7 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
   function render() {
     const app = document.getElementById('app');
     const y = INAPP ? app.scrollTop : window.scrollY;
-    if (pideCuenta()) {
-      app.innerHTML = cuentaView();
-    } else if (S.step >= DONE) {
+    if (S.step >= DONE) {
       app.innerHTML = doneView();
     } else if (S.step === PAY) {
       app.innerHTML = payView();
@@ -331,7 +313,6 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
       const v = q.view();
       const skip = q.optional && q.optional();
       const left = S.q > 1 ? `<button class="back" data-act="back">${ICON.back}${t('back')}</button>` : `<a class="logo" href="${INAPP ? APP_URL : 'index.html'}">yaya</a>`;
-      if (S.q === 1 && Cuenta.estado === 'dentro' && !v.note) v.note = esc(t('accAs', Cuenta.email));
       app.innerHTML = `${topBar(left, `${t(q.sec)} · ${S.q}/${N}`)}
         <div class="progress"><span class="on" style="--w:${Math.round((S.q - 1) / N * 100)}%"></span></div>
         <main class="${entering ? 'enter' : ''}"><div class="qhead"><h1>${v.title}</h1>${v.lead ? `<p class="lead">${v.lead}</p>` : ''}</div>${v.body}</main>
@@ -419,14 +400,8 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
     else S[listKey].push(v);
   }
 
-  const NAV = ['back', 'next', 'edit', 'reset', 'pay', 'google', 'sinCuenta'];
+  const NAV = ['back', 'next', 'edit', 'reset', 'pay'];
   const ACTIONS = {
-    google: () => { Cuenta.entrar(); },
-    sinCuenta: () => {
-      sinCuenta = true;
-      try { sessionStorage.setItem('yaya-sin-cuenta', '1'); } catch (e) { /* sin almacenamiento */ }
-      entering = true; render();
-    },
     back: () => { clearTimeout(autoTimer); if (S.step === PAY) go(1, N); else go(1, Math.max(1, S.q - 1)); },
     next: () => { clearTimeout(autoTimer); next(); },
     rel: (d) => { S.cuidador.relacion = d.v; autoNext(); },
@@ -523,10 +498,7 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
   speech.onChange(() => { if ((S.step === 1 && Q().id === 'voz') || S.step >= DONE) render(); });
   YayaI18n.onChange(() => render());
   YayaI18n.apply();
-  /* Al entrar o salir de la cuenta pueden haber llegado datos nuevos: se vuelven a leer. */
-  Cuenta.onChange((c) => { if (c.datos) cargar(); entering = true; render(); });
-  /* Se espera un momento a saber si hay sesión, para no enseñar una pantalla y cambiarla al instante. */
-  Promise.race([Cuenta.lista, new Promise((r) => setTimeout(r, 1200))]).then(() => { if (!document.querySelector('#app main')) render(); });
+  render();
 })();
 </script>
 </body>
