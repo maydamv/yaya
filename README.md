@@ -124,7 +124,8 @@ lib/voz.mjs         natural voices (ElevenLabs, or Azure AI Speech)
 assets/cuenta.js    account: Google sign-in and cloud save (Supabase)
 supabase/schema.sql the table and its access rules
 lib/email.mjs       the family email (Resend)
-server.mjs          local server for pages + /api
+dev/servidor.mjs    local server for pages + /api
+vercel.json         tells Vercel: static pages + functions in /api
 docs/               HW2 deliverable (PDF) and Paper designs
 ```
 

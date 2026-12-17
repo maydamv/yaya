@@ -1,17 +1,18 @@
 /* Servidor local: sirve la web y las funciones de /api, igual que Vercel.
-   Uso: npm run dev  (con ANTHROPIC_API_KEY para hablar con Claude de verdad) */
+   Uso: npm run dev  (con GEMINI_API_KEY o ANTHROPIC_API_KEY para hablar con la IA de verdad).
+   Vive en dev/ y no en la raíz: Vercel toma un server.mjs de la raíz por la aplicación entera. */
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import conversar from './api/conversar.js';
-import resumen from './api/resumen.js';
-import voz from './api/voz.js';
-import aviso from './api/aviso.js';
-import config from './api/config.js';
-import { hayCredenciales, proveedor, modelo } from './lib/yaya-ai.mjs';
+import conversar from '../api/conversar.js';
+import resumen from '../api/resumen.js';
+import voz from '../api/voz.js';
+import aviso from '../api/aviso.js';
+import config from '../api/config.js';
+import { hayCredenciales, proveedor, modelo } from '../lib/yaya-ai.mjs';
 
-const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 4173;
 const API = { '/api/conversar': conversar, '/api/resumen': resumen, '/api/voz': voz, '/api/aviso': aviso, '/api/config': config };
 const TYPES = {
@@ -19,7 +20,7 @@ const TYPES = {
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.pdf': 'application/pdf', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.md': 'text/markdown; charset=utf-8'
 };
-const PRIVATE = /^\/(node_modules|lib|api|\.git|server\.mjs|package(-lock)?\.json|\.env)/;
+const PRIVATE = /^\/(node_modules|lib|api|dev|\.git|vercel\.json|package(-lock)?\.json|\.env)/;
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
