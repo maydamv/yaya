@@ -1,4 +1,4 @@
-import { CATALOGO, hayVoces, validar, sintetizar, VozInvalida } from '../lib/voz.mjs';
+import { catalogo, hayVoces, validar, sintetizar, VozInvalida } from '../lib/voz.mjs';
 
 export const config = { maxDuration: 15 };
 
@@ -9,7 +9,7 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     res.end(JSON.stringify(body));
   };
-  if (req.method === 'GET') return json(200, hayVoces() ? { neural: true, catalogo: CATALOGO } : { neural: false });
+  if (req.method === 'GET') return json(200, hayVoces() ? { neural: true, catalogo: catalogo() } : { neural: false });
   if (req.method !== 'POST') return json(405, { error: 'Usa GET o POST.' });
   if (!hayVoces()) return json(503, { error: 'sin_voces' });
   let body = req.body;

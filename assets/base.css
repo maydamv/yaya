@@ -12,7 +12,9 @@
   --amber-soft: #E9DFC6;
   --amber-ink: #5C3F06;
   --red: #C2362B;
-  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --green-deep: #2B4229;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,6 +49,8 @@ a { color: inherit; }
 .btn.ghost:hover { background: rgba(28, 38, 32, .06); }
 .btn.block { display: flex; width: 100%; }
 .btn[disabled] { opacity: .6; cursor: default; }
+.btn.google { background: #fff; color: #1F1F1F; border: 1.5px solid var(--chip); }
+.btn.google:hover { background: #FBF9F4; }
 .link { background: none; border: 0; color: var(--muted); font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 .field { display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
@@ -123,3 +127,37 @@ a { color: inherit; }
 .langsel button { height: 32px; min-width: 38px; padding: 0 8px; border: 0; border-radius: 9px; background: none; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--muted2); cursor: pointer; }
 .langsel button:hover { color: var(--ink); }
 .langsel button[aria-pressed=true] { background: var(--green); color: var(--bg); }
+
+/* ---------- El aspecto de Yaya ----------
+   Titulares con serifa (Alegreya) y texto en Atkinson Hyperlegible, una letra hecha para leerse
+   bien con poca vista. Botones y opciones son «teclas» de teléfono: redondeadas, con canto debajo,
+   y se hunden al pulsarlas. Los colores no cambian. */
+:root h1, :root h2, :root h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.012em; font-size-adjust: .49; }
+:root .logo { font-family: var(--display); font-style: italic; font-weight: 800; letter-spacing: -.02em; font-size: 30px; }
+:root .logo::after { content: ''; display: inline-block; width: .24em; height: .24em; border-radius: 50%; background: var(--amber); margin-left: .07em; }
+:root .label, :root .grp, :root .pick .k, :root .mail .k { font-family: var(--display); font-style: italic; font-weight: 600; font-size: 16px; line-height: 20px; letter-spacing: 0; text-transform: none; }
+:root .quote, :root .bigquote, :root .quotes .say { font-family: var(--display); font-weight: 500; font-size-adjust: .49; }
+:root .plan .price, :root .timeline time, :root .field.big input, :root .timer { font-family: var(--display); font-size-adjust: .49; }
+
+:root .btn { border-radius: 999px; font-weight: 700; box-shadow: 0 4px 0 var(--green-deep); transition: transform .08s ease, box-shadow .08s ease, background .12s ease; }
+:root .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-deep); }
+:root .btn.ghost { box-shadow: 0 4px 0 var(--ink); background: var(--bg); }
+:root .btn.ghost:hover { background: #FBF9F4; }
+:root .btn.ghost:active { box-shadow: 0 1px 0 var(--ink); }
+:root .btn.google { box-shadow: 0 4px 0 var(--chip); }
+:root .btn.google:active { box-shadow: 0 1px 0 var(--chip); }
+:root .btn[disabled] { box-shadow: none; transform: none; }
+
+:root .chip { border-radius: 12px; background: #FBF9F4; box-shadow: 0 3px 0 var(--chip); transition: transform .08s ease, box-shadow .08s ease; }
+:root .chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--chip); }
+:root .chip.on { background: var(--green); box-shadow: 0 3px 0 var(--green-deep); }
+:root .chip.warn.on { background: var(--amber-soft); box-shadow: 0 3px 0 #D2C29A; }
+:root .langsel { border-radius: 999px; background: #FBF9F4; }
+:root .langsel button { border-radius: 999px; }
+
+:root .box, :root .tile, :root .plan, :root .card { border-radius: 14px; }
+:root .tile { border: 1.5px solid rgba(61, 90, 58, .14); }
+:root .tile.w { border-color: rgba(184, 130, 26, .28); }
+:root .tile .v { font-family: var(--display); font-size: 21px; line-height: 24px; font-weight: 800; }
+:root .avatar { border-radius: 12px; font-family: var(--display); font-size: 19px; font-weight: 800; }
+:root .yicon { font-family: var(--display); font-style: italic; border-radius: 12px; }

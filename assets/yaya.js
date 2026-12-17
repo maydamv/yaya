@@ -146,12 +146,18 @@
     return clone(DEFAULT);
   }
 
-  function save(state) {
+  /* _t dice cuándo se cambió por última vez: al entrar con la cuenta gana lo más reciente.
+     soloLocal: lo que acaba de bajar de la cuenta no se vuelve a subir. */
+  function save(state, opts) {
+    const soloLocal = opts && opts.soloLocal;
+    if (!soloLocal) state._t = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* sin almacenamiento */ }
+    if (!soloLocal && window.Cuenta) window.Cuenta.guardar(state);
   }
 
   function reset() {
     try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ }
+    if (window.Cuenta) window.Cuenta.borrar();
     return clone(DEFAULT);
   }
 

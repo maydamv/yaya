@@ -66,7 +66,7 @@ sequenceDiagram
 - **Conversation** (`api/conversar.js`): Claude plays the chosen voice, in the chosen language, with what the family told us. Short spoken sentences, one question at a time. It says it is an AI, never gives medical advice and, if the parent mentions a fall or chest pain, tells them to call 112 and flags it.
 - **Summary** (`api/resumen.js`): Claude turns the transcript into a structured note (mood, food, each medication, topics, a literal quote, what to ask tomorrow, and an alert level). The schema is enforced with structured outputs.
 - **Memory**: the next call gets what to remember from the last three, so Yaya can ask *"how did Lucía's driving test go?"*.
-- **Voices** (`api/voz.js`): with an Azure AI Speech key, Yaya speaks with neural voices that sound like a person, a man's voice for Antonio and a woman's for Elena, Marta and Rosa, in all five languages. Without it, the page picks the best voice the browser has, always of the right gender, and says which one is playing. Times are read the way people say them ("a las once y media").
+- **Voices** (`api/voz.js`): with an ElevenLabs key (or an Azure AI Speech key), Yaya speaks with natural voices that sound like a person, a man's voice for Antonio and a woman's for Elena, Marta and Rosa, in all five languages. Without it, the page picks the best voice the browser has, always of the right gender, and says which one is playing. Times are read the way people say them ("a las once y media").
 - **Email to the family** (`api/aviso.js`): when the call ends, the summary goes to the family by email (Resend). An urgent alert goes in the subject line. Without a Resend key the email is built and shown on screen but not sent.
 - **Evals** (`evals/`): 16 test calls with what the summary must get right: falls, chest pain, a scam, confusion, no appetite, forgotten pills, no false alarm for "I nearly died laughing", no made-up facts, and the right language for the family. `npm run evals` scores Claude and prints the cost of one summary; `npm run evals:demo` scores the demo rules (6/16).
 - **Demo mode**: without a Claude key (for example on GitHub Pages), the call follows a short script and the summary uses simple rules. The page says which mode it is in.
@@ -76,8 +76,8 @@ sequenceDiagram
 | Real | Simulated, for now |
 | --- | --- |
 | Sign-up flow with validation | Phone calls: you talk in the browser instead |
-| Voices you can hear (neural with Azure, or the browser's) and the parent's answers by microphone | Payment: read-only test card, nothing is charged |
-| Conversation and summary written by Claude, when the server has a key | Accounts: data lives in your browser (`localStorage`) |
+| Voices you can hear (ElevenLabs or Azure, or the browser's) and the parent's answers by microphone | Payment: read-only test card, nothing is charged |
+| Conversation and summary written by Claude, when the server has a key | Without Supabase keys, data lives only in your browser (`localStorage`) |
 | QR that opens the family app with the sign-up data | WhatsApp and push notifications (email is real) |
 | Family app with every test call, its summary and transcript | The sample week in the app |
 
@@ -86,8 +86,9 @@ sequenceDiagram
 ```bash
 npm install
 export ANTHROPIC_API_KEY=sk-ant-...   # optional: without it, calls run in demo mode
-export AZURE_SPEECH_KEY=...            # optional: natural voices (Azure AI Speech)
-export AZURE_SPEECH_REGION=westeurope
+export ELEVENLABS_API_KEY=...          # optional: natural voices (ElevenLabs)
+export SUPABASE_URL=https://xxxx.supabase.co   # optional: accounts with Google sign-in
+export SUPABASE_ANON_KEY=...                   # (run supabase/schema.sql in the project first)
 export RESEND_API_KEY=re_...           # optional: send the summary email (otherwise it is only shown)
 npm run dev
 ```
@@ -104,7 +105,7 @@ npm run evals        # Claude: needs ANTHROPIC_API_KEY, 16 requests, well under 
 ## Deploy
 
 - **GitHub Pages** serves the static site (demo mode). It is what the live link above uses.
-- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `ANTHROPIC_API_KEY` (and optionally `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `RESEND_API_KEY` and `AVISO_FROM`) as environment variables, deploy. Calls then use Claude, natural voices and real emails. With Resend's test sender (`onboarding@resend.dev`) emails only reach the address of the Resend account; to email anyone, verify a domain and set `AVISO_FROM`. Azure's free tier covers 500,000 characters a month.
+- **Vercel** runs the site and the `/api` functions with no changes: import the repository, add `ANTHROPIC_API_KEY` (and optionally `ELEVENLABS_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `RESEND_API_KEY` and `AVISO_FROM`) as environment variables, deploy. Calls then use Claude, ElevenLabs voices, Google sign-in with data saved in Supabase, and real emails. The step-by-step guide, in Spanish, is in [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md). With Resend's test sender (`onboarding@resend.dev`) emails only reach the address of the Resend account; to email anyone, verify a domain and set `AVISO_FROM`. Azure's free tier covers 500,000 characters a month.
 
 ## Project structure
 
@@ -118,7 +119,9 @@ assets/base.css     design tokens and components
 api/                serverless functions (Vercel): conversar, resumen, voz, aviso
 evals/              test calls for the summary, runner, results
 lib/yaya-ai.mjs     prompts, schemas and Claude calls
-lib/voz.mjs         neural voices (Azure AI Speech)
+lib/voz.mjs         natural voices (ElevenLabs, or Azure AI Speech)
+assets/cuenta.js    account: Google sign-in and cloud save (Supabase)
+supabase/schema.sql the table and its access rules
 lib/email.mjs       the family email (Resend)
 server.mjs          local server for pages + /api
 docs/               HW2 deliverable (PDF) and Paper designs
@@ -129,7 +132,7 @@ docs/               HW2 deliverable (PDF) and Paper designs
 - [x] Website, sign-up and family app
 - [x] Test call with Claude, voice in and out, structured summary
 - [ ] Real phone calls at the scheduled time (telephony API + speech-to-text)
-- [ ] Accounts and a database, so the family sees calls from any device
+- [x] Accounts with Google sign-in and a database (Supabase), so the family sees calls from any device
 - [ ] Real payments in test mode
 - [x] Email summary after each call, urgent alert in the subject
 - [ ] WhatsApp summary and urgent alerts

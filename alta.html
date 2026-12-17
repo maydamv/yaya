@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500..900;1,500..900&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <style>
   body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
@@ -52,6 +52,11 @@
   .qr p { font-size: 15px; line-height: 22px; color: var(--sage); margin-top: 6px; }
   .qr a { display: inline-block; margin-top: 12px; font-weight: 600; font-size: 15px; color: var(--bg); text-underline-offset: 3px; }
   @media (max-width: 480px) { .qr { flex-direction: column; align-items: flex-start; } }
+  /* El alta dentro de la app: en pantalla grande va en el mismo marco de móvil que app.html. */
+  @media (min-width: 501px) {
+    body.inapp { background: #E4E0D5; align-items: center; justify-content: center; }
+    body.inapp #app { display: flex !important; flex-direction: column; width: 390px; height: 844px; max-height: calc(100vh - 40px); overflow-y: auto; background: var(--bg); border-radius: 44px; box-shadow: 0 0 0 10px var(--ink), 0 30px 80px rgba(0, 0, 0, .25); }
+  }
 </style>
 </head>
 <body>
@@ -61,6 +66,7 @@
 <script src="assets/i18n.js"></script>
 <script src="assets/i18n-alta.js"></script>
 <script src="assets/yaya.js"></script>
+<script src="assets/cuenta.js"></script>
 <script>
 (() => {
   const { LANGS, PERSONAS, SAMPLE, PLANES, ICON, esc, persona, speech, greeting } = Yaya;
@@ -74,10 +80,23 @@
   const GUSTOS = ['Sus nietos', 'La cocina', 'Su pueblo', 'Las plantas', 'La radio', 'El fútbol', 'La música', 'Los viajes'];
   const EVITAR = ['Su pareja fallecida', 'El hospital', 'La política', 'El dinero'];
 
-  let S = Yaya.load();
-  /* Altas guardadas con el flujo anterior (5 pasos con varias preguntas cada uno). */
-  if (S.step >= 2 && S.step <= 5) { S.q = { 2: 2, 3: 6, 4: 10, 5: 14 }[S.step]; S.step = 1; }
-  if (!S.q) S.q = 1;
+  /* ?app=1: el alta se abre desde la app del móvil y al terminar vuelve a ella. */
+  const INAPP = new URLSearchParams(location.search).has('app');
+  if (INAPP) document.body.classList.add('inapp');
+  const APP_URL = 'app.html';
+
+  let S;
+  function cargar() {
+    S = Yaya.load();
+    /* Altas guardadas con el flujo anterior (5 pasos con varias preguntas cada uno). */
+    if (S.step >= 2 && S.step <= 5) { S.q = { 2: 2, 3: 6, 4: 10, 5: 14 }[S.step]; S.step = 1; }
+    if (!S.q) S.q = 1;
+  }
+  cargar();
+  /* La cuenta se ofrece antes de la primera pregunta; quien no la quiera sigue sin ella. */
+  let sinCuenta = false;
+  try { sinCuenta = new URLSearchParams(location.search).has('sincuenta') || sessionStorage.getItem('yaya-sin-cuenta') === '1'; } catch (e) { /* sin almacenamiento */ }
+  const pideCuenta = () => Cuenta.estado === 'fuera' && !sinCuenta && S.step === 1 && S.q === 1 && !S.alta;
   let error = '';
   let paying = false;
   let entering = true;
@@ -226,6 +245,17 @@
       </div>`;
   }
 
+  function cuentaView() {
+    return `${topBar(`<a class="logo" href="${INAPP ? APP_URL : 'index.html'}">yaya</a>`, '')}
+      <main class="${entering ? 'enter' : ''}">
+        <div class="qhead"><h1>${t('accTitle')}</h1><p class="lead">${t('accLead')}</p></div>
+        <div class="group" style="gap:16px;margin-top:8px">
+          <button class="btn google block" data-act="google">${Cuenta.G}${t('accGoogle')}</button>
+          <button class="link" data-act="sinCuenta">${t('accSkip')}</button>
+        </div>
+      </main>`;
+  }
+
   function qrBlock() {
     const url = Yaya.appLink(S);
     const local = location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname);
@@ -266,7 +296,8 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
           <p class="quote">«${esc(greeting(S))}»</p>
           <button class="listen" data-act="greeting"><span class="ic">${playing ? ICON.pause : ICON.play}</span>${playing ? t('stop') : t('listenTo', p.nombre)}</button>
         </div>
-        ${qrBlock()}
+        ${Cuenta.estado === 'dentro' ? `<div class="box">${esc(t('accSaved', Cuenta.email))}</div>` : Cuenta.estado === 'fuera' ? `<div class="box" style="display:flex;flex-direction:column;gap:12px"><span>${t('accSave')}</span><button class="btn google block" data-act="google">${Cuenta.G}${t('accGoogle')}</button></div>` : ''}
+        ${INAPP ? '' : qrBlock()}
         <div class="rows summary">
           ${row(t('sumPlan'), `${PLANES[S.plan].nombre}, ${PLANES[S.plan].precio} ${PLANES[S.plan].per}`)}
           ${row(t('sumVoice'), t('voiceIn', p.nombre, LANGS[S.idioma].nombre))}
@@ -279,7 +310,8 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
         <p class="note">${t('doneNote', esc(cap(nombreMayor())), p.nombre, esc(nombreMayor()))}</p>
       </main>
       <div class="foot">
-        <a class="btn block" href="llamada.html">${t('tryCall')}</a>
+        ${INAPP ? `<a class="btn block" href="${APP_URL}">${t('openApp')}</a>` : ''}
+        <a class="btn ${INAPP ? 'ghost ' : ''}block" href="llamada.html">${t('tryCall')}</a>
         <button class="btn ghost block" data-act="edit">${t('edit')}</button>
         <button class="link" data-act="reset">${t('reset')}</button>
       </div>`;
@@ -287,8 +319,10 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
 
   function render() {
     const app = document.getElementById('app');
-    const y = window.scrollY;
-    if (S.step >= DONE) {
+    const y = INAPP ? app.scrollTop : window.scrollY;
+    if (pideCuenta()) {
+      app.innerHTML = cuentaView();
+    } else if (S.step >= DONE) {
       app.innerHTML = doneView();
     } else if (S.step === PAY) {
       app.innerHTML = payView();
@@ -296,7 +330,8 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
       const q = Q();
       const v = q.view();
       const skip = q.optional && q.optional();
-      const left = S.q > 1 ? `<button class="back" data-act="back">${ICON.back}${t('back')}</button>` : '<a class="logo" href="index.html">yaya</a>';
+      const left = S.q > 1 ? `<button class="back" data-act="back">${ICON.back}${t('back')}</button>` : `<a class="logo" href="${INAPP ? APP_URL : 'index.html'}">yaya</a>`;
+      if (S.q === 1 && Cuenta.estado === 'dentro' && !v.note) v.note = esc(t('accAs', Cuenta.email));
       app.innerHTML = `${topBar(left, `${t(q.sec)} · ${S.q}/${N}`)}
         <div class="progress"><span class="on" style="--w:${Math.round((S.q - 1) / N * 100)}%"></span></div>
         <main class="${entering ? 'enter' : ''}"><div class="qhead"><h1>${v.title}</h1>${v.lead ? `<p class="lead">${v.lead}</p>` : ''}</div>${v.body}</main>
@@ -310,7 +345,9 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
       }
     }
     YayaI18n.mountSelectors();
-    if (entering) window.scrollTo(0, 0); else window.scrollTo(0, y);
+    const top = entering ? 0 : y;
+    window.scrollTo(0, top);
+    app.scrollTop = top;
     entering = false;
   }
 
@@ -382,8 +419,14 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
     else S[listKey].push(v);
   }
 
-  const NAV = ['back', 'next', 'edit', 'reset', 'pay'];
+  const NAV = ['back', 'next', 'edit', 'reset', 'pay', 'google', 'sinCuenta'];
   const ACTIONS = {
+    google: () => { Cuenta.entrar(); },
+    sinCuenta: () => {
+      sinCuenta = true;
+      try { sessionStorage.setItem('yaya-sin-cuenta', '1'); } catch (e) { /* sin almacenamiento */ }
+      entering = true; render();
+    },
     back: () => { clearTimeout(autoTimer); if (S.step === PAY) go(1, N); else go(1, Math.max(1, S.q - 1)); },
     next: () => { clearTimeout(autoTimer); next(); },
     rel: (d) => { S.cuidador.relacion = d.v; autoNext(); },
@@ -480,7 +523,10 @@ ${topBar('<a class="logo" href="index.html">yaya</a>', t('allSet'))}
   speech.onChange(() => { if ((S.step === 1 && Q().id === 'voz') || S.step >= DONE) render(); });
   YayaI18n.onChange(() => render());
   YayaI18n.apply();
-  render();
+  /* Al entrar o salir de la cuenta pueden haber llegado datos nuevos: se vuelven a leer. */
+  Cuenta.onChange((c) => { if (c.datos) cargar(); entering = true; render(); });
+  /* Se espera un momento a saber si hay sesión, para no enseñar una pantalla y cambiarla al instante. */
+  Promise.race([Cuenta.lista, new Promise((r) => setTimeout(r, 1200))]).then(() => { if (!document.querySelector('#app main')) render(); });
 })();
 </script>
 </body>

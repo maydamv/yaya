@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500..900;1,500..900&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <style>
   html, body { height: 100%; }
@@ -69,9 +69,10 @@
   .tomorrow { display: flex; flex-direction: column; gap: 6px; }
   .tomorrow .label { color: var(--green); font-weight: 600; }
   .actions { display: flex; flex-direction: column; gap: 12px; padding: 12px 24px 24px; }
-  .tabs { display: flex; border-top: 1px solid var(--line); padding: 6px 16px calc(18px + env(safe-area-inset-bottom)); }
-  .tabs button { flex: 1; height: 48px; background: none; border: 0; font-size: 15px; font-weight: 500; color: var(--muted); cursor: pointer; border-radius: 12px; }
-  .tabs button.on { font-weight: 700; color: var(--ink); }
+  .tabs { display: flex; gap: 6px; border-top: 1px solid var(--line); padding: 8px 14px calc(14px + env(safe-area-inset-bottom)); background: #FBF9F4; }
+  .tabs button { flex: 1; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: 0; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; border-radius: 14px; }
+  .tabs button svg { width: 22px; height: 22px; }
+  .tabs button.on { font-weight: 700; color: var(--green); background: var(--soft); }
   .time { font-size: 20px; font-weight: 600; height: 44px; border-radius: 12px; border: 1.5px solid var(--chip); background: #FBF9F4; padding: 0 12px; outline: none; }
   .time:focus { border-color: var(--green); }
   .last { display: flex; gap: 14px; align-items: flex-start; width: 100%; text-align: left; border: 0; border-radius: 18px; padding: 16px; background: var(--soft); cursor: pointer; }
@@ -95,7 +96,8 @@
   .wkhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
   .wk { display: flex; gap: 6px; }
   .wk span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; line-height: 16px; color: var(--muted); }
-  .wk i { width: 26px; height: 26px; border-radius: 13px; background: var(--green); }
+  .wk i { width: 100%; height: 34px; border-radius: 10px; background: var(--green); box-shadow: 0 3px 0 var(--green-deep); }
+  .wk .w i { box-shadow: 0 3px 0 #8E6412; }
   .wk .w { color: var(--ink); font-weight: 700; }
   .wk .w i { background: var(--amber); }
   .grp { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
@@ -118,6 +120,7 @@
 <script src="assets/i18n.js"></script>
 <script src="assets/i18n-app.js"></script>
 <script src="assets/yaya.js"></script>
+<script src="assets/cuenta.js"></script>
 <script>
 (() => {
   const { LANGS, PERSONAS, SAMPLE, ICON, esc, persona, speech } = Yaya;
@@ -158,20 +161,47 @@
   const hasData = () => S.alta || S.mayor.nombre.trim() || reales().length;
 
   function tabs() {
-    const b = (id, label) => `<button class="${view.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}" aria-current="${view.tab === id ? 'page' : 'false'}">${label}</button>`;
+    const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const ICONS = {
+      semana: ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+      llamadas: ICON.phone,
+      ajustes: ic('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')
+    };
+    const b = (id, label) => `<button class="${view.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}" aria-current="${view.tab === id ? 'page' : 'false'}">${ICONS[id]}<span>${label}</span></button>`;
     return `<nav class="tabs" aria-label="${t('navAria')}">${b('semana', t('tabWeek'))}${b('llamadas', t('tabCalls'))}${b('ajustes', t('tabSettings'))}</nav>`;
   }
   const mainOpen = () => `<main class="${entering ? 'enter' : ''}">`;
 
+  /* Sin datos: la app es la puerta de entrada. Se crea la cuenta y se hace el alta sin salir de ella. */
   function emptyView() {
+    const dentro = Cuenta.estado === 'dentro';
+    const fuera = Cuenta.estado === 'fuera';
+    const nombre = dentro ? esc(Cuenta.nombre.split(' ')[0]) : '';
     return `
       <div class="top"><span class="logo">yaya</span><div data-langsel></div></div>
       <div class="empty">
-        <h1>${t('emptyTitle')}</h1>
-        <p class="lead" style="margin-top:0">${t('emptyLead')}</p>
-        <a class="btn block" href="alta.html">${t('emptyStart')}</a>
-        <button class="btn ghost block" data-act="demo">${t('emptyDemo')}</button>
+        <h1>${dentro ? t('helloTitle', nombre) : fuera ? t('welcomeTitle') : t('emptyTitle')}</h1>
+        <p class="lead" style="margin-top:0">${dentro ? t('helloLead') : fuera ? t('welcomeLead') : t('emptyLead')}</p>
+        ${fuera ? `<button class="btn google block" data-act="google">${Cuenta.G}${t('accGoogle')}</button>` : ''}
+        <a class="btn ${fuera ? 'ghost ' : ''}block" href="alta.html?app=1${fuera ? '&sincuenta=1' : ''}">${fuera ? t('accCreate') : t('emptyStart')}</a>
+        <button class="${fuera ? 'link' : 'btn ghost block'}" data-act="demo">${t('emptyDemo')}</button>
+        ${dentro ? `<button class="link" data-act="salir">${t('signOut')}</button>` : ''}
       </div>`;
+  }
+
+  /* Arriba a la derecha, en todas las pestañas: el idioma de la app y la inicial de la persona. */
+  const topRight = () => `<span style="display:flex;align-items:center;gap:10px"><span data-langsel></span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></span>`;
+
+  function cuentaBlock() {
+    if (Cuenta.estado === 'dentro') {
+      return `<div class="group" style="align-items:flex-start"><span class="label">${t('account')}</span>
+        <p class="note">${esc(t('accIn', Cuenta.email))}</p><button class="link" data-act="salir">${t('signOut')}</button></div>`;
+    }
+    if (Cuenta.estado === 'fuera') {
+      return `<div class="group"><span class="label">${t('account')}</span>
+        <p class="note">${t('accOut')}</p><button class="btn google block" data-act="google">${Cuenta.G}${t('accGoogle')}</button></div>`;
+    }
+    return '';
   }
 
   function semanaView() {
@@ -179,7 +209,7 @@
     const days = CALLS.map((c) => `<span class="${c.ok ? '' : 'w'}"><i></i>${c.s}</span>`).join('');
     const tile = (k, v, warn) => `<div class="tile ${warn ? 'w' : ''}"><span class="k">${k}</span><span class="v">${v}</span></div>`;
     return `
-      <div class="top"><span class="label">${t('weekRange')}</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      <div class="top"><span class="label">${t('weekRange')}</span>${topRight()}</div>
       ${mainOpen()}
         ${reales().length ? `<p class="sect">${t('weekSample')}</p>` : ''}
         <h1>${t('weekTitle', esc(n()))}</h1>
@@ -256,7 +286,7 @@
       </button>`).join('');
     const chip = (id, label) => `<button class="chip ${(view.filter || 'all') === id ? 'on' : ''}" data-act="filter" data-v="${id}" aria-pressed="${(view.filter || 'all') === id}">${label}</button>`;
     return `
-      <div class="top"><span class="label">${t('tabCalls')}</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      <div class="top"><span class="label">${t('tabCalls')}</span>${topRight()}</div>
       ${mainOpen()}
         <h1>${t('callsH', flagged, total)}</h1>
         <div class="chips" style="margin-top:-8px">${chip('all', t('fAll', total))}${chip('watch', t('fWatch', flagged))}</div>
@@ -342,7 +372,7 @@
         </div>`;
     }).join('');
     return `
-      <div class="top"><span class="label">${t('tabSettings')}</span><span class="avatar">${esc(n().charAt(0).toUpperCase())}</span></div>
+      <div class="top"><span class="label">${t('tabSettings')}</span>${topRight()}</div>
       ${mainOpen()}
         <h1>${t('settingsTitle', esc(n()))}</h1>
         <div class="toggle-row" style="border-top:1px solid var(--line)"><div class="txt"><div class="t">${t('pause')}</div><div class="d">${t('pauseNote')}</div></div>
@@ -351,9 +381,9 @@
         <div class="group"><span class="label">${t('callLang')}</span><div class="chips">${langChips}</div></div>
         <div class="group"><span class="label">${t('voice')}</span><div class="voices" role="radiogroup" aria-label="${t('voice')}">${list}</div>
           <p class="note"${Yaya.notaVoces(S.idioma, S.voz).aviso ? ' style="color:var(--amber-ink)"' : ''}>${esc(Yaya.notaVoces(S.idioma, S.voz).texto)}</p></div>
-        <div class="group" style="align-items:flex-start"><span class="label">${t('appLang')}</span><div data-langsel></div></div>
+        ${cuentaBlock()}
         <div class="group" style="align-items:flex-start">
-          <a class="link" href="alta.html" data-act="redo">${t('redo')}</a>
+          <a class="link" href="alta.html?app=1" data-act="redo">${t('redo')}</a>
           <button class="link" data-act="wipe">${t('wipe')}</button>
         </div>
         <p class="note">${t('protoNote')}</p>
@@ -400,6 +430,9 @@
     },
     closeSub: () => nav({}),
     demo: () => { S = Yaya.ejemplo(); save(); nav({ tab: 'semana' }); },
+    google: () => { Cuenta.entrar(); },
+    /* Al salir, este dispositivo se queda sin datos; en la cuenta siguen guardados. */
+    salir: async () => { speech.stop(); await Cuenta.salir(); S = Yaya.reset(); nav({ tab: 'semana' }); },
     noTel: () => { alert(t('noTel')); },
     listen: () => {
       const c = calls()[view.call];
@@ -446,6 +479,7 @@
   speech.onChange(() => { if (view.sub === 'call' || view.sub === 'real' || view.tab === 'ajustes') render(); });
   YayaI18n.onChange(() => { speech.stop(); render(); });
   YayaI18n.apply();
+  Cuenta.onChange((c) => { if (c.datos) S = Yaya.load(); render(); });
   render();
 })();
 </script>
