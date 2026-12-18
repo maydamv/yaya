@@ -111,11 +111,16 @@
 
   /* 7 · next steps */
   .s7 h1 { margin-top: 46px; }
-  .s7 ol { list-style: none; margin-top: 44px; display: grid; gap: 22px; }
-  .s7 li { display: grid; grid-template-columns: 46px 390px 1fr; align-items: center; gap: 22px; }
-  .s7 .num { width: 46px; height: 46px; font-size: 18px; }
-  .s7 b { font-size: 27px; font-weight: 600; }
-  .s7 span { font-size: 22px; color: var(--sage); }
+  .s7 .next { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 44px; }
+  .s7 .nx { background: var(--night); border-radius: 22px; padding: 30px 34px; height: 340px; display: flex; flex-direction: column; }
+  .s7 .nx-top { display: flex; align-items: center; justify-content: space-between; }
+  .s7 .ic { width: 56px; height: 56px; border-radius: 16px; background: var(--green); color: var(--paper); display: grid; place-items: center; }
+  .s7 .ic svg { width: 28px; height: 28px; }
+  .s7 h3 { font-size: 36px; font-weight: 600; letter-spacing: -.02em; margin-top: 34px; }
+  .s7 .nx p { font-size: 22px; color: var(--sage); margin-top: 10px; }
+  .s7 .nx-now { margin-top: auto; display: flex; align-items: baseline; gap: 12px; padding-top: 18px; border-top: 1px solid rgba(220, 229, 214, .14); }
+  .s7 .nx-now small { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
+  .s7 .nx-now span { font-size: 18px; color: var(--sage); }
 
   /* The phone: the test call and the summary, drawn the way the app draws them. */
   .phone { width: 300px; height: 612px; border-radius: 46px; background: #0E1511; padding: 10px; box-shadow: 0 30px 60px rgba(14, 21, 17, .28), 0 0 0 1.5px rgba(255, 255, 255, .08) inset; }
@@ -291,13 +296,20 @@
   <section class="slide dark s7" aria-label="Next steps">
     <div class="logo">yaya</div>
     <h1 data-a>Next steps</h1>
-    <ol>
-      <li data-a><span class="num">1</span><b>Real phone calls</b><span>On her landline, with a natural voice.</span></li>
-      <li data-a><span class="num">2</span><b>Accounts and a database</b><span>Every call, on any device.</span></li>
-      <li data-a><span class="num">3</span><b>Email and WhatsApp</b><span>Send the summary and urgent alerts.</span></li>
-      <li data-a><span class="num">4</span><b>Evals from real calls</b><span>Run them on every change.</span></li>
-      <li data-a><span class="num">5</span><b>Pilot with 10 families</b><span>Four weeks, on a paid AI tier.</span></li>
-    </ol>
+    <div class="next">
+      <article class="nx" data-a>
+        <div class="nx-top"><span class="num">1</span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span></div>
+        <h3>Real phone calls</h3>
+        <p>On her landline, with a natural voice.</p>
+        <div class="nx-now"><small>Today</small><span>A test call in the browser</span></div>
+      </article>
+      <article class="nx" data-a>
+        <div class="nx-top"><span class="num">2</span><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V5.5M4.5 12v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V12"/></svg></span></div>
+        <h3>Accounts and a database</h3>
+        <p>Every call, on any device.</p>
+        <div class="nx-now"><small>Today</small><span>Saved on one device</span></div>
+      </article>
+    </div>
   </section>
 </div>
 
@@ -319,7 +331,7 @@
     '1 minute. Everything the user sees is static: website, sign-up, test call and family app; the microphone and the voice are the browser’s own. Two small functions on Vercel hold the key: one per turn of the call, one for the summary. One external service: Google Gemini on its free tier writes the conversation and the summary; when a model is busy the call falls back to the next one. GitHub Pages hosts a scripted backup. Trade-off: no database and a free tier kept every test round free and same-day, but data lives on one device and Google may use free-tier content, so test data only.',
     '1 minute. One: an LLM feature with evals. A missed fall or a false alarm ends the product, so every prompt change runs against 16 test calls graded in code. The scripted rules pass 8 of 16; Gemini passes 15 of 16, run against the live site, at no cost. The one it misses: it left the parent’s quote in Spanish when the family reads English. Two: the summary reaches the family. When the call ends, the summary appears on screen and is saved in the family app: the week at a glance, every call with its transcript, and alerts first. Trade-off: it is saved on the device, with no accounts yet, so only that phone sees it; email and WhatsApp are next steps.',
     '1 minute. North Star: calls answered with a summary delivered, per family per week, target 5 of 7. What moves it: the answer rate, families who finish the sign-up, and summaries read within two hours. What we watch in the first weeks: hang-ups in the first minute, false urgent alerts, and cost per call against the nine euro price. A/B hypothesis: a message with the summary right after each call keeps more families checking in, measured by families who read a summary on three or more days in week two.',
-    '30 seconds. Close: the next version makes real phone calls with a natural voice, keeps data in accounts, sends the summary by email and urgent alerts by WhatsApp, and grows the evals with consented real calls. Then a four-week pilot with ten families, on a paid AI tier so their calls are not used for training. Thank you, questions.'
+    '30 seconds. Close with the two next steps. One: real phone calls, on her landline at the scheduled time, with a natural voice; today it is a test call in the browser. Two: accounts and a database, so the family sees every call on any device; today it is saved on one device. After that, a pilot with real families. Thank you, questions.'
   ];
   const stage = document.getElementById('stage');
   const slides = [...document.querySelectorAll('.slide')];
