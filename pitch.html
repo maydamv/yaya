@@ -238,20 +238,20 @@
     <div class="steps">
       <a href="alta.html?lang=en" target="_blank" rel="noopener" data-a><span class="num">1</span><div><b>Sign Carmen up</b><span>One question per screen.</span></div><i>↗</i></a>
       <a href="llamada.html?lang=en" target="_blank" rel="noopener" data-a><span class="num">2</span><div><b>Pick up as Carmen</b><span>Talk to Yaya. The AI answers live.</span></div><i>↗</i></a>
-      <a href="app.html?lang=en" target="_blank" rel="noopener" data-a><span class="num">3</span><div><b>Hang up</b><span>The family sees the summary.</span></div><i>↗</i></a>
+      <a href="app.html?lang=en" target="_blank" rel="noopener" data-a><span class="num">3</span><div><b>Hang up</b><span>The family gets the summary by email.</span></div><i>↗</i></a>
     </div>
     <div class="phone" id="ringPhone" data-scene="ring" role="img" aria-label="The test call screen: Elena is calling you" data-a></div>
   </section>
 
   <section class="slide light s4" aria-label="Architecture">
     <p class="kicker">Architecture</p>
-    <h2 data-a>A static site, two functions, one AI</h2>
+    <h2 data-a>A static site, three functions, one AI</h2>
     <div class="cols">
       <div class="col" data-a><p class="label">Browser</p><div class="box">Website and sign-up</div><div class="box">Test call</div><div class="box">Family app</div><div class="box">Data on the device</div></div>
       <div class="arrow" data-a></div>
-      <div class="col fn" data-a><p class="label">Vercel functions</p><div class="box">Each turn of the call</div><div class="box">The summary</div></div>
+      <div class="col fn" data-a><p class="label">Vercel functions</p><div class="box">Each turn of the call</div><div class="box">The summary</div><div class="box">The family email</div></div>
       <div class="arrow" data-a></div>
-      <div class="col sv" data-a><p class="label">Services</p><div class="box">Google Gemini, free tier</div><div class="box">GitHub Pages, backup</div></div>
+      <div class="col sv" data-a><p class="label">Services</p><div class="box">Google Gemini, free tier</div><div class="box">Resend, email</div><div class="box">GitHub Pages, backup</div></div>
     </div>
     <p class="tradeoff" data-a><b>Trade-off:</b> no database and a free AI tier. Free and fast to change, but data stays on one device.</p>
     <p class="foot">yaya · HW3</p>
@@ -270,10 +270,10 @@
         <p class="tradeoff"><b>Trade-off:</b> graded in code: cheap, but blind to tone.</p>
       </div>
       <div class="card" data-a>
-        <div class="head"><span class="num">2</span>The summary in the family app</div>
-        <p class="flow">Call ends → summary → app</p>
-        <p>Alerts show first.</p>
-        <p class="tradeoff"><b>Trade-off:</b> saved on the device. No accounts yet.</p>
+        <div class="head"><span class="num">2</span>The family email</div>
+        <p class="flow">Call ends → summary → email</p>
+        <p>Urgent alerts go in the subject.</p>
+        <p class="tradeoff"><b>Trade-off:</b> free test sender: only my inbox for now.</p>
       </div>
     </div>
     <p class="foot">yaya · HW3</p>
@@ -292,7 +292,7 @@
       <div class="col" data-a><p class="label">What moves it</p><div class="box">She picks up</div><div class="box">Sign-up finished</div><div class="box">Summary read</div></div>
       <div class="col watch" data-a><p class="label">What we watch</p><div class="box">Early hang-ups</div><div class="box">False alarms</div><div class="box">Cost per call vs €9</div></div>
     </div>
-    <p class="tradeoff" data-a><b>A/B test:</b> does a message after each call keep families checking in?</p>
+    <p class="tradeoff" data-a><b>A/B test:</b> does the email after each call keep families checking in?</p>
     <p class="foot">yaya · HW3</p>
   </section>
 
@@ -352,10 +352,10 @@
   const NOTES = [
     '45 seconds. Start with the problem: adult children whose parent lives alone worry every day whether she is OK, has eaten and has taken her pills. They cannot call every day, and the parent will not learn an app. Around two million people over 65 live alone in Spain.',
     '1 minute. That is Yaya: an AI voice calls the parent every day on the phone she already has, chats for ten minutes, and the family gets a summary. The phone shows it: Elena calls, Carmen says she is not hungry, and Laura gets the summary with a note to keep an eye on it. Who pays: the son or daughter, nine euros a month, first week free. Who uses it: the parent, who needs nothing new. Why we win: one voice that remembers her life and speaks her language: Spanish, Catalan, Galician, Basque or English.',
-    '3 minutes. Each step opens the real page in a new tab. One: sign up as Laura, Carmen’s daughter. Two: pick up as Carmen; the badge must say Live AI. Say you are not hungry and that you slipped in the kitchen, tap the microphone to interrupt her once, type if the room is noisy. Three: hang up, show the summary with its alert, then open the family app, where the call is saved. Leave the email field empty: sending is not switched on. Two rounds of user testing shaped this. Backup if the AI is slow: maydamv.github.io/yaya runs the same call with scripted replies.',
-    '1 minute. Everything the user sees is static: website, sign-up, test call and family app; the microphone and the voice are the browser’s own. Two small functions on Vercel hold the key: one per turn of the call, one for the summary. One external service: Google Gemini on its free tier writes the conversation and the summary; when a model is busy the call falls back to the next one. GitHub Pages hosts a scripted backup. Trade-off: no database and a free tier kept every test round free and same-day, but data lives on one device and Google may use free-tier content, so test data only.',
-    '1 minute. One: an LLM feature with evals. A missed fall or a false alarm ends the product, so every prompt change runs against 16 test calls graded in code. The scripted rules pass 8 of 16; Gemini passes 15 of 16, run against the live site, at no cost. The one it misses: it left the parent’s quote in Spanish when the family reads English. Two: the summary reaches the family. When the call ends, the summary appears on screen and is saved in the family app: the week at a glance, every call with its transcript, and alerts first. Trade-off: it is saved on the device, with no accounts yet, so only that phone sees it; email and WhatsApp are next steps.',
-    '1 minute. North Star: calls answered with a summary delivered, per family per week, target 5 of 7. What moves it: the answer rate, families who finish the sign-up, and summaries read within two hours. What we watch in the first weeks: hang-ups in the first minute, false urgent alerts, and cost per call against the nine euro price. A/B hypothesis: a message with the summary right after each call keeps more families checking in, measured by families who read a summary on three or more days in week two.',
+    '3 minutes. Each step opens the real page in a new tab. One: sign up as Laura, Carmen’s daughter. Two: pick up as Carmen; the badge must say Live AI. Say you are not hungry and that you slipped in the kitchen, tap the microphone to interrupt her once, type if the room is noisy. Before picking up, type your own email in the optional field on the call screen. Three: hang up; the summary appears with its alert and, a few seconds later, the family email arrives: open it on your phone. Then open the family app, where the call is saved. The email goes out from a free test sender, so it only reaches my own inbox. Two rounds of user testing shaped this. Backup if the AI is slow: maydamv.github.io/yaya runs the same call with scripted replies.',
+    '1 minute. Everything the user sees is static: website, sign-up, test call and family app; the microphone and the voice are the browser’s own. Three small functions on Vercel hold the keys: one per turn of the call, one for the summary, one that sends the family email. Two external services: Google Gemini on its free tier writes the conversation and the summary; when a model is busy the call falls back to the next one. and Resend sends the email. GitHub Pages hosts a scripted backup. Trade-off: no database and a free tier kept every test round free and same-day, but data lives on one device and Google may use free-tier content, so test data only.',
+    '1 minute. One: an LLM feature with evals. A missed fall or a false alarm ends the product, so every prompt change runs against 16 test calls graded in code. The scripted rules pass 8 of 16; Gemini passes 15 of 16, run against the live site, at no cost. The one it misses: it left the parent’s quote in Spanish when the family reads English. Two: the family email. When the call ends and the summary is ready, it goes out by email to the family through Resend, with an urgent alert in the subject line. Trade-off: it uses Resend’s free test sender, so for now it only reaches my own inbox; sending to any family needs our own domain.',
+    '1 minute. North Star: calls answered with a summary delivered, per family per week, target 5 of 7. What moves it: the answer rate, families who finish the sign-up, and summaries read within two hours. What we watch in the first weeks: hang-ups in the first minute, false urgent alerts, and cost per call against the nine euro price. A/B hypothesis: an email with the summary right after each call keeps more families checking in, measured by families who read a summary on three or more days in week two.',
     '30 seconds. Close with the two next steps. One: real phone calls, on her landline at the scheduled time, with a natural voice, instead of a test call in the browser. Two: accounts and a database, so the family sees every call on any device, not only on the phone that made it. After that, a pilot with real families. Thank you, questions.'
   ];
   const stage = document.getElementById('stage');
@@ -372,7 +372,7 @@
 
   /* ---------- the phone ---------- */
   const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-  const MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
   const phoneHTML = `<div class="screen">
     <div class="sc sc-ring"><span class="logo">yaya</span><div class="who">E</div><h4>Elena is calling you</h4><p>Warm and unhurried</p><div class="pick">Pick up</div></div>
     <div class="sc sc-call"><div class="callhead"><span class="av">E</span><div><b>Elena</b><small class="timer">00:00</small></div><span class="wave"><i></i><i></i><i></i><i></i><i></i></span></div>
@@ -381,7 +381,7 @@
       <div class="alert"><small>Worth a look</small><b>She says she isn’t hungry</b></div>
       <div class="tiles"><div class="warn"><small>Mood</small><b>So-so</b></div><div class="warn"><small>Food</small><b>Eating little</b></div><div><small>Pills</small><b>Taken</b></div></div>
       <div class="week"><p class="label">This week</p><div class="bars">${[0, 1, 2, 3, 4, 5, 6].map((d) => `<i style="--d:${d}"${d === 6 ? ' class="today"' : ''}></i>`).join('')}</div></div>
-      <div class="mail">${MAIL}<span>Saved in Laura’s app</span></div></div>
+      <div class="mail">${MAIL}<span>Emailed to Laura</span></div></div>
   </div>`;
   const demo = document.getElementById('demoPhone');
   demo.innerHTML = phoneHTML;
